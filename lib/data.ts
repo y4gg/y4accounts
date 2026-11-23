@@ -1,7 +1,7 @@
 import { desc } from "drizzle-orm";
 
 import { application, type Application } from "@/lib/db/schema";
-import { db, ensureDatabaseSchema } from "@/lib/db";
+import { db } from "@/lib/db";
 
 const previewApplications: Application[] = [
   {
@@ -41,7 +41,6 @@ const previewApplications: Application[] = [
 
 export async function getApplications(): Promise<Application[]> {
   try {
-    await ensureDatabaseSchema();
     const rows = await db.select().from(application).orderBy(desc(application.createdAt));
     return rows.length ? rows : previewApplications;
   } catch {

@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
-import { db, ensureDatabaseSchema } from "@/lib/db";
+import { db } from "@/lib/db";
 import { application, user } from "@/lib/db/schema";
 
 function makeSlug(name: string) {
@@ -22,7 +22,6 @@ export async function createApplicationAction(formData: FormData) {
 
   const slug = `${makeSlug(name)}-${randomBytes(2).toString("hex")}`;
   try {
-    await ensureDatabaseSchema();
     await db.insert(application).values({
       id: randomUUID(),
       name,
@@ -44,7 +43,6 @@ export async function createApplicationAction(formData: FormData) {
 }
 
 export async function deleteApplicationAction(id: string) {
-  await ensureDatabaseSchema();
   await db.delete(application).where(eq(application.id, id));
   revalidatePath("/admin");
   revalidatePath("/dashboard");

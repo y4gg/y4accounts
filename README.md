@@ -14,7 +14,7 @@ bun run dev
 
 The root route redirects to `/login`. The main product routes are `/account`, `/dashboard`, `/admin`, and `/docs`.
 
-Set `DATABASE_URL` to your PostgreSQL connection string. The application creates its required tables on first request. `drizzle-kit generate` and `drizzle-kit migrate` are available for managed schema migrations.
+Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` scripts run the checked-in migration before launching Next.js. `drizzle-kit generate` and `drizzle-kit migrate` are available for managed schema migrations.
 
 ```bash
 bun run db:generate
