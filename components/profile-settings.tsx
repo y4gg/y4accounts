@@ -5,7 +5,7 @@ import { Monitor, Smartphone } from "lucide-react";
 
 import { updateProfileAction } from "@/app/actions";
 
-export function ProfileSettings() {
+export function ProfileSettings({ initialName, initialEmail }: { initialName: string; initialEmail: string }) {
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
 
@@ -24,11 +24,11 @@ export function ProfileSettings() {
         <section className="settings-card">
           <h2>Profile details</h2>
           <p>These details are shown anywhere your Y4 identity appears.</p>
-          <div className="profile-avatar"><span className="avatar">AK</span><div><strong>Alex Kim</strong><span>Personal account</span></div></div>
+          <div className="profile-avatar"><span className="avatar">{initialName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span><div><strong>{initialName}</strong><span>Personal account</span></div></div>
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
-              <div className="field"><label htmlFor="profile-name">Full name</label><input id="profile-name" name="name" defaultValue="Alex Kim" required /></div>
-              <div className="field"><label htmlFor="profile-email">Email address</label><input id="profile-email" type="email" defaultValue="alex@y4.dev" disabled /></div>
+              <div className="field"><label htmlFor="profile-name">Full name</label><input id="profile-name" name="name" defaultValue={initialName} required /></div>
+              <div className="field"><label htmlFor="profile-email">Email address</label><input id="profile-email" type="email" defaultValue={initialEmail} disabled /></div>
               <div className="field"><label htmlFor="profile-timezone">Timezone</label><select id="profile-timezone" name="timezone" defaultValue="Europe/Berlin"><option value="Europe/Berlin">Berlin (UTC +01:00)</option><option value="America/New_York">New York (UTC -05:00)</option><option value="Asia/Tokyo">Tokyo (UTC +09:00)</option></select></div>
             </div>
             <div className="settings-actions">{saved ? <p className="form-success">Changes saved</p> : null}<button className="button button-primary" type="submit" disabled={isPending}>{isPending ? "Saving…" : "Save changes"}</button></div>

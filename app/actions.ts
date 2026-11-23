@@ -1,11 +1,13 @@
 "use server";
 
 import { randomBytes, randomUUID } from "node:crypto";
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
+import { auth } from "@/lib/auth";
 import { db, ensureDatabaseSchema } from "@/lib/db";
-import { application } from "@/lib/db/schema";
+import { application, user } from "@/lib/db/schema";
 
 function makeSlug(name: string) {
   return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -50,10 +52,15 @@ export async function deleteApplicationAction(id: string) {
 }
 
 export async function updateProfileAction(formData: FormData) {
-  // Profile writes are intentionally kept server-side so the account screen can later
-  // be connected to the Better Auth session without moving its form contract.
   const name = String(formData.get("name") ?? "").trim();
   const timezone = String(formData.get("timezone") ?? "").trim();
   if (!name) return { ok: false, error: "Your name is required." };
+
+  const currentSession = await auth.api.getSession({ headers: await headers() });
+  if (!currentSession) return { ok: false, error: "Sign in again before saving profile changes." };
+
+  await db.update(user).set({ name, updatedAt: new Date() }).where(eq(user.id, currentSession.user.id));
+  revalidatePath("/account");
+  revalidatePath("/dashboard");
   return { ok: true, name, timezone };
 }
