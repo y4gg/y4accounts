@@ -40,8 +40,8 @@ const previewApplications: Application[] = [
 ];
 
 export async function getApplications(): Promise<Application[]> {
-  ensureDatabaseSchema();
   try {
+    await ensureDatabaseSchema();
     const rows = await db.select().from(application).orderBy(desc(application.createdAt));
     return rows.length ? rows : previewApplications;
   } catch {

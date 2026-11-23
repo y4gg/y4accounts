@@ -7,7 +7,7 @@ import { account, session, user, verification } from "@/lib/db/schema";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
-    provider: "sqlite",
+    provider: "pg",
     schema: { user, session, account, verification },
   }),
   appName: "Y4 Accounts",

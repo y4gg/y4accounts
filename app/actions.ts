@@ -14,7 +14,6 @@ function makeSlug(name: string) {
 }
 
 export async function createApplicationAction(formData: FormData) {
-  ensureDatabaseSchema();
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const websiteUrl = String(formData.get("websiteUrl") ?? "").trim();
@@ -23,6 +22,7 @@ export async function createApplicationAction(formData: FormData) {
 
   const slug = `${makeSlug(name)}-${randomBytes(2).toString("hex")}`;
   try {
+    await ensureDatabaseSchema();
     await db.insert(application).values({
       id: randomUUID(),
       name,
@@ -44,7 +44,7 @@ export async function createApplicationAction(formData: FormData) {
 }
 
 export async function deleteApplicationAction(id: string) {
-  ensureDatabaseSchema();
+  await ensureDatabaseSchema();
   await db.delete(application).where(eq(application.id, id));
   revalidatePath("/admin");
   revalidatePath("/dashboard");
