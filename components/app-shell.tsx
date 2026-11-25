@@ -1,14 +1,10 @@
 import { AppSidebar } from "@/components/app-sidebar";
-import { AppTopbar } from "@/components/app-topbar";
 
-export function AppShell({ children, active, section, name }: { children: React.ReactNode; active: "overview" | "account" | "admin"; section: string; name?: string }) {
+export function AppShell({ children, active }: { children: React.ReactNode; active: "overview" | "account" | "admin" }) {
   return (
     <main className="app-shell">
       <AppSidebar active={active} />
-      <div className="workspace">
-        <AppTopbar section={section} name={name} />
-        {children}
-      </div>
+      <div className="workspace">{children}</div>
     </main>
   );
 }
