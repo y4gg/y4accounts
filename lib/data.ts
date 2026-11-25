@@ -1,4 +1,5 @@
 import { desc } from "drizzle-orm";
+import { connection } from "next/server";
 
 import { application, type Application } from "@/lib/db/schema";
 import { db } from "@/lib/db";
@@ -40,6 +41,7 @@ const previewApplications: Application[] = [
 ];
 
 export async function getApplications(): Promise<Application[]> {
+  await connection();
   try {
     const rows = await db.select().from(application).orderBy(desc(application.createdAt));
     return rows.length ? rows : previewApplications;

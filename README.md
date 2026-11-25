@@ -20,3 +20,9 @@ Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` s
 bun run db:generate
 bun run db:migrate
 ```
+
+## Deploy with Dokploy
+
+Select the Dockerfile build type, use the repository root as the build context, and route traffic to container port `3000`. The image runs `bun run start`, which applies the checked-in PostgreSQL migrations before starting Next.js.
+
+Set `DATABASE_URL`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` in the application's runtime environment. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for email delivery. See [`.env.example`](.env.example) for the variable names and formats.
