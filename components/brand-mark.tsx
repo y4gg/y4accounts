@@ -1,8 +1,10 @@
-export function BrandMark({ showName = true }: { showName?: boolean }) {
+export function BrandMark() {
   return (
-    <div className="brand" aria-label="Y4 Accounts">
-      <span className="brand-mark">Y</span>
-      {showName ? <span>Y4 Accounts</span> : null}
-    </div>
+    <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
+      <span aria-hidden="true" className="grid size-8 place-items-center rounded-md bg-primary text-primary-foreground">
+        Y
+      </span>
+      Y4 Accounts
+    </span>
   );
 }

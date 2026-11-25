@@ -7,12 +7,14 @@ import { auth } from "@/lib/auth";
 export default async function AccountPage() {
   const currentSession = await auth.api.getSession({ headers: await headers() });
   const currentUser = currentSession?.user;
+
   return (
     <AppShell active="account">
-      <div className="content">
-        <div className="page-intro"><div><p className="eyebrow">Your identity</p><h1>Account settings</h1><p>Manage your profile, security, and active sessions.</p></div></div>
-        <ProfileSettings initialName={currentUser?.name ?? "Alex Kim"} initialEmail={currentUser?.email ?? "alex@y4.dev"} />
-      </div>
+      <header className="space-y-1.5">
+        <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
+        <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>
+      </header>
+      <ProfileSettings initialName={currentUser?.name ?? "Alex Kim"} initialEmail={currentUser?.email ?? "alex@y4.dev"} />
     </AppShell>
   );
 }
