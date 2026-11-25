@@ -1,5 +1,28 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# y4accounts
+# Y4 Accounts
 
-Created in [T3 Code](https://t3.codes).
+Y4 Accounts is an identity layer for your apps. It includes Better Auth email/password authentication, a personal account area, and an application dashboard backed by Drizzle and PostgreSQL.
+
+## Run locally
+
+```bash
+bun install
+cp .env.example .env.local
+bun run dev
+```
+
+The root route redirects to `/login`. The main product routes are `/account`, `/dashboard`, `/admin`, and `/docs`.
+
+Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` scripts run the checked-in migration before launching Next.js. `drizzle-kit generate` and `drizzle-kit migrate` are available for managed schema migrations.
+
+```bash
+bun run db:generate
+bun run db:migrate
+```
+
+## Deploy with Dokploy
+
+Select the Dockerfile build type, use the repository root as the build context, and route traffic to container port `3000`. The image runs `bun run start`, which applies the checked-in PostgreSQL migrations before starting Next.js.
+
+Set `DATABASE_URL`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` in the application's runtime environment. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for email delivery. See [`.env.example`](.env.example) for the variable names and formats.
