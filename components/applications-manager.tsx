@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { MoreHorizontal, Plus, X } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { createApplicationAction, deleteApplicationAction } from "@/app/actions";
@@ -42,7 +43,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
     <>
       <div className="section-header">
         <h2>{compact ? "Your applications" : "Applications"}</h2>
-        {compact ? <a href="/admin">Manage all</a> : <button className="button button-primary" type="button" onClick={() => setIsModalOpen(true)}><Plus size={15} /> Add application</button>}
+        {compact ? <Link href="/admin">Manage all</Link> : <button className="button button-primary" type="button" onClick={() => setIsModalOpen(true)}><Plus size={15} /> Add application</button>}
       </div>
       <div className="apps-table">
         <div className="apps-table-head"><span>Application</span><span>Client ID</span><span>Created</span><span>Status</span><span /></div>
