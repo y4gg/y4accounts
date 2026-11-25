@@ -6,6 +6,8 @@ Y4 Accounts is an identity layer for your apps. It includes Better Auth email/pa
 
 ## Run locally
 
+Use the Bun version pinned in `package.json`. The project's `bun run` scripts use Bun as the runtime for Next.js and Drizzle Kit.
+
 ```bash
 bun install
 cp .env.example .env.local
