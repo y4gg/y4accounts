@@ -35,9 +35,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   });
 
   return (
-    <main className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
-      <header className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-svh">
+      <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+        <nav aria-label="Account navigation" className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <BrandMark />
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button asChild variant="outline" size="sm">
@@ -49,22 +49,24 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               </Button>
             ) : null}
           </div>
-        </div>
+        </nav>
+      </header>
+      <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
         <div className="space-y-1.5">
           <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
           <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>
         </div>
-      </header>
-      <ProfileSettings
-        initialName={session.user.name}
-        initialEmail={session.user.email}
-        hasPassword={signInMethods.some((method) => method.providerId === "credential" && method.hasPassword)}
-        providers={enabledSocialProviders.map((id) => ({ id, connected: signInMethods.some((method) => method.providerId === id) }))}
-        providerError={socialAuthError(error, "connect")}
-        twoFactorEnabled={!!session.user.twoFactorEnabled}
-        sessions={sessions}
-        lastLoginMethod={session.user.lastLoginMethod}
-      />
-    </main>
+        <ProfileSettings
+          initialName={session.user.name}
+          initialEmail={session.user.email}
+          hasPassword={signInMethods.some((method) => method.providerId === "credential" && method.hasPassword)}
+          providers={enabledSocialProviders.map((id) => ({ id, connected: signInMethods.some((method) => method.providerId === id) }))}
+          providerError={socialAuthError(error, "connect")}
+          twoFactorEnabled={!!session.user.twoFactorEnabled}
+          sessions={sessions}
+          lastLoginMethod={session.user.lastLoginMethod}
+        />
+      </main>
+    </div>
   );
 }
