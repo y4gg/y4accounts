@@ -1,0 +1,194 @@
+"use client";
+
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { toDataURL } from "qrcode";
+import { useState } from "react";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth-client";
+
+type Step =
+  | { name: "setup" | "manage" | "disable" | "regenerate" }
+  | { name: "verify"; setupKey: string; qrCode: string | null; codes: string[] }
+  | { name: "recovery"; codes: string[] };
+
+const copy = {
+  setup: {
+    title: "Set up two-factor authentication",
+    description: "Enter your password to connect an authenticator app.",
+    action: "Continue",
+  },
+  verify: {
+    title: "Connect your authenticator app",
+    description: "Scan the QR code or enter the setup key in your app, then enter the six-digit code it generates.",
+    action: "Enable two-factor authentication",
+  },
+  recovery: {
+    title: "Save your recovery codes",
+    description: "Store these codes somewhere safe. Each code can be used once to sign in if you lose access to your authenticator app.",
+  },
+  manage: {
+    title: "Two-factor authentication",
+    description: "An authenticator code is required when you sign in with your password.",
+  },
+  disable: {
+    title: "Turn off two-factor authentication?",
+    description: "Enter your password to stop requiring an authenticator code at sign-in.",
+    action: "Turn off two-factor authentication",
+  },
+  regenerate: {
+    title: "Generate new recovery codes",
+    description: "Enter your password to replace your current recovery codes.",
+    action: "Generate codes",
+  },
+};
+
+export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
+  const router = useRouter();
+  const [step, setStep] = useState<Step | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const content = step && copy[step.name];
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!step) return;
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get("password") ?? "");
+    setError("");
+    setPending(true);
+
+    try {
+      switch (step.name) {
+        case "setup": {
+          const result = await authClient.twoFactor.enable({ password, method: "totp" });
+          if (result.error || !result.data || !("totpURI" in result.data)) {
+            setError(result.error?.message || "Setup could not start. Try again.");
+            return;
+          }
+          const { totpURI, backupCodes } = result.data;
+          const setupKey = new URL(totpURI).searchParams.get("secret") ?? "";
+          const qrCode = await toDataURL(totpURI, { width: 192 }).catch(() => null);
+          setStep({ name: "verify", setupKey, qrCode, codes: backupCodes });
+          break;
+        }
+        case "verify": {
+          const { error } = await authClient.twoFactor.verifyTotp({ code: String(data.get("code")) });
+          if (error) {
+            setError(error.message || "That code could not be verified. Try again.");
+            return;
+          }
+          setStep({ name: "recovery", codes: step.codes });
+          router.refresh();
+          break;
+        }
+        case "disable": {
+          const { error } = await authClient.twoFactor.disable({ password });
+          if (error) {
+            setError(error.message || "Two-factor authentication could not be turned off.");
+            return;
+          }
+          setStep(null);
+          router.refresh();
+          break;
+        }
+        case "regenerate": {
+          const { data, error } = await authClient.twoFactor.generateBackupCodes({ password });
+          if (error || !data) {
+            setError(error?.message || "Recovery codes could not be generated.");
+            return;
+          }
+          setStep({ name: "recovery", codes: data.backupCodes });
+          break;
+        }
+      }
+    } catch {
+      setError("Something went wrong. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4 py-4">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">Two-factor authentication</p>
+        <p className="text-xs text-muted-foreground">
+          {enabled ? "On · Authenticator app" : "Require an authenticator code at password sign-in."}
+        </p>
+      </div>
+      <Dialog open={step !== null} onOpenChange={(open) => {
+        if (!pending) {
+          setError("");
+          setStep(open ? { name: enabled ? "manage" : "setup" } : null);
+        }
+      }}>
+        <DialogTrigger asChild>
+          <Button type="button" variant="outline" size="sm">{enabled ? "Manage" : "Set up"}</Button>
+        </DialogTrigger>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto" showCloseButton={!pending}>
+          {step && content ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{content.title}</DialogTitle>
+                <DialogDescription>{content.description}</DialogDescription>
+              </DialogHeader>
+              {step.name === "manage" ? (
+                <div className="grid gap-2 sm:justify-items-start">
+                  <Button type="button" variant="outline" onClick={() => setStep({ name: "regenerate" })}>Generate new recovery codes</Button>
+                  <Button type="button" variant="outline" className="h-auto min-h-9 whitespace-normal py-2" onClick={() => setStep({ name: "disable" })}>Turn off two-factor authentication</Button>
+                </div>
+              ) : step.name === "recovery" ? (
+                <>
+                  <ul className="grid select-text grid-cols-2 gap-2 rounded-md border bg-muted p-4 font-mono text-sm">
+                    {step.codes.map((code) => <li key={code}>{code}</li>)}
+                  </ul>
+                  <DialogFooter>
+                    <DialogClose asChild><Button type="button" autoFocus>Done</Button></DialogClose>
+                  </DialogFooter>
+                </>
+              ) : (
+                <form key={step.name} className="grid gap-4" onSubmit={handleSubmit}>
+                  {step.name === "verify" ? (
+                    <>
+                      {step.qrCode ? (
+                        <Image className="mx-auto rounded-md" src={step.qrCode} alt="Authenticator setup QR code" width={192} height={192} unoptimized />
+                      ) : null}
+                      <div className="grid gap-2">
+                        <Label htmlFor="totp-setup-key">Setup key</Label>
+                        <Input id="totp-setup-key" className="font-mono" value={step.setupKey} readOnly />
+                      </div>
+                      <div className="grid gap-2">
+                        <Label htmlFor="totp-setup-code">Authenticator code</Label>
+                        <Input id="totp-setup-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus disabled={pending} />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="grid gap-2">
+                      <Label htmlFor="two-factor-password">Password</Label>
+                      <Input id="two-factor-password" type="password" name="password" autoComplete="current-password" required autoFocus disabled={pending} />
+                    </div>
+                  )}
+                  {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
+                  <DialogFooter>
+                    <DialogClose asChild><Button type="button" variant="outline" disabled={pending}>Cancel</Button></DialogClose>
+                    <Button type="submit" className="h-auto min-h-9 whitespace-normal py-2" variant={step.name === "disable" ? "destructive" : "default"} disabled={pending}>
+                      {pending ? "Working…" : copy[step.name].action}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              )}
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

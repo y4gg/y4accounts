@@ -28,3 +28,5 @@ bun run db:migrate
 Select the Dockerfile build type, use the repository root as the build context, and route traffic to container port `3000`. The image runs `bun run start`, which applies the checked-in PostgreSQL migrations before starting Next.js.
 
 Set `DATABASE_URL`, `BETTER_AUTH_URL`, and `BETTER_AUTH_SECRET` in the application's runtime environment. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for email delivery. See [`.env.example`](.env.example) for the variable names and formats.
+
+Set `BETTER_AUTH_URL` to the public HTTPS origin for passkeys. Local development supports `http://localhost:3000`. Passkeys are tied to the hostname where they were created.
