@@ -13,10 +13,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import type { SocialProvider } from "@/lib/social-auth";
 
-export function ProfileSettings({ initialName, initialEmail, twoFactorEnabled, sessions }: {
+export function ProfileSettings({ initialName, initialEmail, hasPassword, providers, providerError, twoFactorEnabled, sessions }: {
   initialName: string;
   initialEmail: string;
+  hasPassword: boolean;
+  providers: { id: SocialProvider; connected: boolean }[];
+  providerError: string;
   twoFactorEnabled: boolean;
   sessions: AccountSession[];
 }) {
@@ -85,7 +89,7 @@ export function ProfileSettings({ initialName, initialEmail, twoFactorEnabled, s
             </form>
           </CardContent>
         </Card>
-        <AccountSecurity twoFactorEnabled={twoFactorEnabled} />
+        <AccountSecurity hasPassword={hasPassword} providers={providers} providerError={providerError} twoFactorEnabled={twoFactorEnabled} />
       </div>
       <div className="grid gap-4">
         <AccountSessions sessions={sessions} />
@@ -95,7 +99,7 @@ export function ProfileSettings({ initialName, initialEmail, twoFactorEnabled, s
             <CardDescription>Delete your identity and all account data.</CardDescription>
           </CardHeader>
           <CardContent>
-            <DeleteAccount />
+            <DeleteAccount hasPassword={hasPassword} />
           </CardContent>
         </Card>
       </div>

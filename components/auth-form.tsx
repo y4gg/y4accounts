@@ -10,16 +10,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 type AuthMode = "login" | "register";
 type SignInStep = "credentials" | "authenticator" | "recovery";
 
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({ mode, providers, initialError }: { mode: AuthMode; providers: SocialProvider[]; initialError: string }) {
   const isRegister = mode === "register";
   const [showPassword, setShowPassword] = useState(false);
   const [step, setStep] = useState<SignInStep>("credentials");
-  const [pending, setPending] = useState<"form" | "passkey" | null>(null);
-  const [error, setError] = useState("");
+  const [pending, setPending] = useState<"form" | "passkey" | SocialProvider | null>(null);
+  const [error, setError] = useState(initialError);
 
   async function authenticate(
     request: () => Promise<{ data: unknown; error: { code?: string; message?: string } | null }>,
@@ -66,6 +67,24 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       return;
     }
     void authenticate(() => authClient.signIn.passkey(), "passkey");
+  }
+
+  async function signInWithProvider(provider: SocialProvider) {
+    const fallback = `Could not continue with ${socialProviderNames[provider]}. Try again.`;
+    setPending(provider);
+    setError("");
+    try {
+      const { data, error } = await authClient.signIn.social({
+        provider,
+        callbackURL: "/account",
+        errorCallbackURL: isRegister ? "/register" : "/login",
+      });
+      if (error || !data?.url) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);
+    } catch {
+      setError(fallback);
+    } finally {
+      setPending(null);
+    }
   }
 
   const feedback = error ? (
@@ -182,6 +201,16 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {pending === "passkey" ? <LoaderCircle className="animate-spin" /> : <KeyRound />}
           {pending === "passkey" ? "Waiting for your device…" : "Sign in with a passkey"}
         </Button>
+      ) : null}
+      {providers.length ? (
+        <div className="grid gap-2 border-t pt-4">
+          {providers.map((provider) => (
+            <Button key={provider} type="button" variant="outline" disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
+              {pending === provider ? <LoaderCircle className="animate-spin" /> : null}
+              Continue with {socialProviderNames[provider]}
+            </Button>
+          ))}
+        </div>
       ) : null}
     </form>
   );

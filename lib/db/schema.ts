@@ -36,7 +36,7 @@ export const account = pgTable("account", {
   password: text("password"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
-});
+}, (table) => [uniqueIndex("account_provider_account_id_idx").on(table.providerId, table.accountId)]);
 
 export const verification = pgTable("verification", {
   id: text("id").primaryKey(),
