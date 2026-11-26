@@ -39,11 +39,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <header className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <BrandMark />
-          {hasAdminRole(session.user.role) ? (
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <Button asChild variant="outline" size="sm">
-              <Link href="/admin">Admin dashboard</Link>
+              <Link href="/login?switch=true">Sign in another account</Link>
             </Button>
-          ) : null}
+            {hasAdminRole(session.user.role) ? (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/admin">Admin dashboard</Link>
+              </Button>
+            ) : null}
+          </div>
         </div>
         <div className="space-y-1.5">
           <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
