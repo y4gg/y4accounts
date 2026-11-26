@@ -5,6 +5,7 @@ export const user = pgTable("user", {
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
+  lastLoginMethod: text("last_login_method"),
   twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
   image: text("image"),
   role: text("role").notNull().default("user"),
