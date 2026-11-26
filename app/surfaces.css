@@ -175,3 +175,28 @@ body {
     transition-duration: 0ms;
   }
 }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --y4-canvas: #12121b;
+    --y4-surface-top: #29273a;
+    --y4-surface-base: #1b1a27;
+    --y4-text: #f4f3fa;
+    --y4-muted: #b5b2c3;
+    --y4-border: #3c3a50;
+    --y4-rim: #ffffff34;
+    --y4-reflection: #d7d3ff13;
+    --y4-inset: #ffffff0f;
+    --y4-shadow-near: #04040a8c;
+    --y4-shadow-far: #04040ab5;
+    --y4-action: #aaa8ff;
+    --y4-action-hover: #c0bdff;
+    --y4-action-pressed: #9390fa;
+    --y4-action-ink: #1a164b;
+    --y4-accent-soft: #302e4b;
+    --y4-accent-ink: #d1ceff;
+    --y4-danger-soft: #422831;
+    --y4-glass: radial-gradient(ellipse at 14% 0%, var(--y4-reflection), transparent 68%), linear-gradient(150deg, var(--y4-surface-top), var(--y4-surface-base) 78%);
+    --y4-metal: radial-gradient(ellipse at 24% 0%, #ffffffb0, transparent 65%), linear-gradient(155deg, #f5f7fc, #909bae);
+  }
+}
