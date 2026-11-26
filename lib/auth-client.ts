@@ -1,5 +1,19 @@
+import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
   baseURL: typeof window === "undefined" ? "http://localhost:3000" : window.location.origin,
+  plugins: [oauthProviderClient()],
+  disableDefaultFetchPlugins: true,
 });
+
+export function followAuthRedirect(data: unknown) {
+  if (!data || typeof data !== "object" || !("redirect" in data) || data.redirect !== true ||
+      !("url" in data) || typeof data.url !== "string") return false;
+
+  const url = URL.parse(data.url, window.location.origin);
+  if (!url || (url.protocol !== "https:" && url.protocol !== "http:")) return false;
+
+  window.location.assign(url.href);
+  return true;
+}

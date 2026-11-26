@@ -1,45 +1,82 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 
+import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
-export async function AuthShell({ children, mode }: { children: React.ReactNode; mode: "login" | "register" }) {
-  const session = await getCurrentSession();
-  if (session) redirect(getSignedInPath(session));
-
-  const isRegister = mode === "register";
-
+export function AuthShell({ title, description, children, footer, after }: {
+  title: string;
+  description: string;
+  children?: ReactNode;
+  footer?: ReactNode;
+  after?: ReactNode;
+}) {
   return (
     <main className="grid min-h-svh place-items-center bg-muted px-4 py-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="self-center">
-          <BrandMark />
-        </div>
+      <div className="grid w-full max-w-sm gap-6">
+        <div className="justify-self-center"><BrandMark /></div>
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl tracking-tight">
-              <h1>{isRegister ? "Create your account" : "Welcome back"}</h1>
-            </CardTitle>
-            <CardDescription>
-              {isRegister ? "Start with a single identity for all your apps." : "Sign in to continue to your account."}
-            </CardDescription>
+            <CardTitle className="break-words text-xl tracking-tight"><h1>{title}</h1></CardTitle>
+            <CardDescription className="break-words">{description}</CardDescription>
           </CardHeader>
-          <CardContent>{children}</CardContent>
-          <CardFooter className="justify-center text-center text-sm">
-            <p className="text-muted-foreground">
-              {isRegister ? "Already have an account? " : "New to Y4 Accounts? "}
-              <Link className="text-foreground underline underline-offset-4" href={isRegister ? "/login" : "/register"}>
-                {isRegister ? "Sign in" : "Create an account"}
-              </Link>
-            </p>
-          </CardFooter>
+          {children ? <CardContent>{children}</CardContent> : null}
+          {footer ? <CardFooter className="justify-center text-center text-sm">{footer}</CardFooter> : null}
         </Card>
+        {after}
+      </div>
+    </main>
+  );
+}
+
+export function InvalidSignInRequest() {
+  return <AuthShell title="Sign-in request unavailable" description="Return to your app and start sign-in again." />;
+}
+
+export async function AuthPage({ mode, searchParams }: {
+  mode: "login" | "register";
+  searchParams: Promise<AuthSearchParams>;
+}) {
+  const params = await searchParams;
+  const oauthQuery = await getVerifiedOAuthQuery(params);
+  if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
+
+  if (!oauthQuery) {
+    const session = await getCurrentSession();
+    if (session) redirect(getSignedInPath(session));
+  }
+
+  const isRegister = mode === "register";
+  const otherPage = isRegister ? "/login" : "/register";
+  const otherLink = oauthQuery ? `${otherPage}?${oauthQuery.toString()}` : otherPage;
+
+  return (
+    <AuthShell
+      title={isRegister ? "Create your account" : "Welcome back"}
+      description={isRegister ? "Use one Y4 account across all Y4 apps." : "Sign in with your Y4 account."}
+      after={(
         <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
           By continuing, you agree to the Y4 Accounts terms and privacy policy.
         </p>
-      </div>
-    </main>
+      )}
+      footer={(
+        <p className="text-muted-foreground">
+          {isRegister ? "Already have an account? " : "New to Y4 Accounts? "}
+          <Link className="text-foreground underline underline-offset-4" href={otherLink}>
+            {isRegister ? "Sign in" : "Create an account"}
+          </Link>
+        </p>
+      )}
+    >
+      <AuthForm
+        mode={mode}
+        oauthSignIn={!!oauthQuery}
+        promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
+      />
+    </AuthShell>
   );
 }

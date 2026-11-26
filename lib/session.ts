@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { auth, type Session } from "@/lib/auth";
+import { auth, hasAdminRole, type Session } from "@/lib/auth";
 
 export async function getCurrentSession() {
   return auth.api.getSession({
@@ -13,12 +13,8 @@ export async function getCurrentSession() {
   });
 }
 
-export function hasAdminRole(session: Session) {
-  return session.user.role?.split(",").includes("admin") ?? false;
-}
-
 export function getSignedInPath(session: Session) {
-  return hasAdminRole(session) ? "/admin" : "/account";
+  return hasAdminRole(session.user.role) ? "/admin" : "/account";
 }
 
 export async function requireSession() {
@@ -29,5 +25,5 @@ export async function requireSession() {
 
 export const requireAdminSession = cache(async () => {
   const session = await requireSession();
-  if (!hasAdminRole(session)) redirect("/account");
+  if (!hasAdminRole(session.user.role)) redirect("/account");
 });

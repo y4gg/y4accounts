@@ -9,11 +9,15 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
+import { authClient, followAuthRedirect } from "@/lib/auth-client";
 
 type AuthMode = "login" | "register";
 
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({ mode, oauthSignIn, promptCreate }: {
+  mode: AuthMode;
+  oauthSignIn: boolean;
+  promptCreate: boolean;
+}) {
   const isRegister = mode === "register";
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -30,10 +34,18 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
     const result = isRegister
       ? await authClient.signUp.email({ name, email, password, callbackURL: "/" })
-      : await authClient.signIn.email({ email, password, callbackURL: "/" });
+      : await authClient.signIn.email({ email, password, rememberMe: formData.get("remember") === "on", callbackURL: "/" });
 
     if (result.error) {
       setError(result.error.message ?? "Something went wrong. Check your details and try again.");
+      setIsPending(false);
+      return;
+    }
+
+    if (oauthSignIn) {
+      const continuation = promptCreate ? await authClient.oauth2.continue({ created: true }) : result;
+      if (followAuthRedirect(continuation.data)) return;
+      setError("Sign-in could not continue. Return to your app and start again.");
       setIsPending(false);
       return;
     }
