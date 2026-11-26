@@ -47,19 +47,20 @@ export async function AuthPage({ mode, searchParams }: {
   const oauthQuery = await getVerifiedOAuthQuery(params);
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
 
-  if (!oauthQuery) {
+  const switchingAccount = params.switch === "true";
+  if (!oauthQuery && !switchingAccount) {
     const session = await getCurrentSession();
     if (session) redirect(getSignedInPath(session));
   }
 
   const isRegister = mode === "register";
   const otherPage = isRegister ? "/login" : "/register";
-  const otherLink = oauthQuery ? `${otherPage}?${oauthQuery.toString()}` : otherPage;
+  const otherLink = oauthQuery ? `${otherPage}?${oauthQuery.toString()}` : `${otherPage}${switchingAccount ? "?switch=true" : ""}`;
 
   return (
     <AuthShell
-      title={isRegister ? "Create your account" : "Welcome back"}
-      description={isRegister ? "Use one Y4 account across all Y4 apps." : "Sign in with your Y4 account."}
+      title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : isRegister ? "Create your account" : "Welcome back"}
+      description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one Y4 account across all Y4 apps." : "Sign in with your Y4 account."}
       after={(
         <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
           By continuing, you agree to the Y4 Accounts terms and privacy policy.

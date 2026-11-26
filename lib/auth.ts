@@ -5,6 +5,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
 import { jwt } from "better-auth/plugins/jwt";
+import { lastLoginMethod, multiSession } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import "server-only";
 import { randomUUID } from "node:crypto";
@@ -88,6 +89,8 @@ export const auth = betterAuth({
     }),
   },
   plugins: [
+    multiSession({ maximumSessions: 5 }),
+    lastLoginMethod({ storeInDatabase: true }),
     admin({ defaultRole: "user" }),
     jwt({
       jwt: { issuer },

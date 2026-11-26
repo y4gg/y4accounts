@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { KeyRound, LayoutDashboard, PanelLeft, Settings2 } from "lucide-react";
+import { KeyRound, LayoutDashboard, Settings2 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 
 const navigation = [
   {
@@ -57,36 +56,20 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AdminSidebar() {
+  const { setOpenMobile, isMobile } = useSidebar();
+
   return (
-    <aside className="sticky top-0 hidden h-svh w-52 shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground md:block lg:w-60">
-      <div className="px-2 pt-2 pb-6">
+    <Sidebar>
+      <SidebarHeader className="pt-5 pb-6">
         <BrandMark />
-      </div>
-      <AdminNavigation />
-    </aside>
+      </SidebarHeader>
+      <SidebarContent>
+        <AdminNavigation onNavigate={isMobile ? () => setOpenMobile(false) : undefined} />
+      </SidebarContent>
+    </Sidebar>
   );
 }
 
 export function AdminMobileNavigation() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className="md:hidden">
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button variant="outline" size="icon" aria-label="Open admin navigation">
-            <PanelLeft aria-hidden="true" />
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" className="w-64 max-w-[calc(100%-2rem)] overflow-y-auto bg-sidebar text-sidebar-foreground" aria-describedby={undefined}>
-          <SheetHeader>
-            <SheetTitle><BrandMark /></SheetTitle>
-          </SheetHeader>
-          <div className="px-3 pb-4">
-            <AdminNavigation onNavigate={() => setOpen(false)} />
-          </div>
-        </SheetContent>
-      </Sheet>
-    </div>
-  );
+  return <SidebarTrigger className="md:hidden" aria-label="Open admin navigation" />;
 }
