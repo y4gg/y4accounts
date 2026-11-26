@@ -15,6 +15,13 @@
       "when": 1795703771562,
       "tag": "0001_better_auth_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795708782324,
+      "tag": "0002_y4_openid_connect",
+      "breakpoints": true
     }
   ]
 }

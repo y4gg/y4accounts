@@ -1,13 +1,21 @@
 import { desc, gt } from "drizzle-orm";
 
-import { application, session, user, type Application } from "@/lib/db/schema";
+import { oauthClient, session, user, type ApplicationSummary } from "@/lib/db/schema";
 import { db } from "@/lib/db";
 import { requireAdminSession } from "@/lib/session";
 
-export async function getApplications(): Promise<Application[] | null> {
+export async function getApplications(): Promise<ApplicationSummary[] | null> {
   await requireAdminSession();
   try {
-    return await db.select().from(application).orderBy(desc(application.createdAt));
+    return await db.select({
+      id: oauthClient.id,
+      name: oauthClient.name,
+      clientId: oauthClient.clientId,
+      redirectUris: oauthClient.redirectUris,
+      createdAt: oauthClient.createdAt,
+      disabled: oauthClient.disabled,
+      metadata: oauthClient.metadata,
+    }).from(oauthClient).orderBy(desc(oauthClient.createdAt));
   } catch (error) {
     console.error("Could not load applications.", error);
     return null;

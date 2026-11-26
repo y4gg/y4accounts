@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { ProfileSettings } from "@/components/profile-settings";
 import { Button } from "@/components/ui/button";
-import { hasAdminRole, requireSession } from "@/lib/session";
+import { hasAdminRole } from "@/lib/auth";
+import { requireSession } from "@/lib/session";
 
 export default async function AccountPage() {
   const session = await requireSession();
@@ -13,7 +14,7 @@ export default async function AccountPage() {
       <header className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <BrandMark />
-          {hasAdminRole(session) ? (
+          {hasAdminRole(session.user.role) ? (
             <Button asChild variant="outline" size="sm">
               <Link href="/admin">Admin dashboard</Link>
             </Button>
