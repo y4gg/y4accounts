@@ -22,6 +22,13 @@
       "when": 1795708782324,
       "tag": "0002_y4_openid_connect",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795723343760,
+      "tag": "0003_account_security",
+      "breakpoints": true
     }
   ]
 }

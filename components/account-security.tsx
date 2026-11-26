@@ -1,0 +1,234 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { setPasswordAction } from "@/app/actions";
+import { AccountActionDialog } from "@/components/account-action-dialog";
+import { SocialProviderIcon } from "@/components/social-provider-icon";
+import { TwoFactorSettings } from "@/components/two-factor-settings";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { authClient, followAuthRedirect } from "@/lib/auth-client";
+import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
+
+type ProviderConnection = { id: SocialProvider; connected: boolean };
+
+export function AccountSecurity({ hasPassword, providers, providerError, twoFactorEnabled }: {
+  hasPassword: boolean;
+  providers: ProviderConnection[];
+  providerError: string;
+  twoFactorEnabled: boolean;
+}) {
+  const router = useRouter();
+  const [passwordStatus, setPasswordStatus] = useState("");
+  const passwordAction = hasPassword ? "Change password" : "Add password";
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle><h2>Security</h2></CardTitle>
+      </CardHeader>
+      <CardContent className="divide-y">
+        <div className="grid gap-3 pb-4">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium">Password</p>
+            <AccountActionDialog
+              trigger={<Button type="button" variant="outline" size="sm">{hasPassword ? "Change" : "Add password"}</Button>}
+              title={passwordAction}
+              description={hasPassword ? "Changing your password signs out your other sessions." : "Add a password to sign in with your email address."}
+              pendingLabel="Saving password…"
+              onConfirm={async (data) => {
+                setPasswordStatus("");
+                const newPassword = String(data.get("new-password"));
+                if (hasPassword) {
+                  const { error } = await authClient.changePassword({
+                    currentPassword: String(data.get("current-password")),
+                    newPassword,
+                    revokeOtherSessions: true,
+                  });
+                  if (error) return error.message || "Your password could not be changed.";
+                } else {
+                  const { error } = await setPasswordAction(newPassword);
+                  if (error) return error;
+                }
+                setPasswordStatus(hasPassword ? "Password changed." : "Password added.");
+                router.refresh();
+              }}
+            >
+              {hasPassword ? (
+                <div className="grid gap-2">
+                  <Label htmlFor="current-password">Current password</Label>
+                  <Input id="current-password" name="current-password" type="password" autoComplete="current-password" required />
+                </div>
+              ) : null}
+              <div className="grid gap-2">
+                <Label htmlFor="new-password">New password</Label>
+                <Input id="new-password" name="new-password" type="password" autoComplete="new-password" minLength={8} required />
+              </div>
+            </AccountActionDialog>
+          </div>
+          {passwordStatus ? <p role="status" className="text-xs text-muted-foreground">{passwordStatus}</p> : null}
+        </div>
+        {hasPassword ? <TwoFactorSettings enabled={twoFactorEnabled} /> : (
+          <div className="space-y-1 py-4">
+            <p className="text-sm font-medium">Two-factor authentication</p>
+            <p className="text-xs text-muted-foreground">Add a password to set up an authenticator app for password sign-in.</p>
+          </div>
+        )}
+        {providers.length ? <ConnectedProviders providers={providers} initialError={providerError} /> : null}
+        <PasskeySettings />
+      </CardContent>
+    </Card>
+  );
+}
+
+function ConnectedProviders({ providers, initialError }: { providers: ProviderConnection[]; initialError: string }) {
+  const [pending, setPending] = useState<SocialProvider | null>(null);
+  const [error, setError] = useState(initialError);
+
+  async function connect(provider: SocialProvider) {
+    setError("");
+    setPending(provider);
+    try {
+      const result = await authClient.linkSocial({ provider, callbackURL: "/account", errorCallbackURL: "/account" });
+      if (result.error && "code" in result.error && result.error.code === "SESSION_NOT_FRESH") {
+        setError("Sign out and sign back in before connecting a provider.");
+      } else if (result.error || !followAuthRedirect(result.data)) {
+        setError(`Could not connect ${socialProviderNames[provider]}. Try again.`);
+      }
+    } catch {
+      setError(`Could not connect ${socialProviderNames[provider]}. Try again.`);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  return (
+    <div className="grid gap-3 py-4">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">Connected sign-in providers</p>
+        <p className="text-xs text-muted-foreground">Connect a provider that uses your Y4 email address.</p>
+      </div>
+      <ul className="divide-y rounded-md border">
+        {providers.map(({ id, connected }) => (
+          <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
+            <span id={`connect-provider-${id}`} className="flex items-center gap-2 text-sm">
+              <SocialProviderIcon provider={id} />
+              {socialProviderNames[id]}
+            </span>
+            {connected ? <Badge variant="secondary">Connected</Badge> : (
+              <Button type="button" variant="outline" size="sm" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+                {pending === id ? "Connecting…" : "Connect"}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
+    </div>
+  );
+}
+
+function PasskeySettings() {
+  const { data: passkeys, error: listError, isPending, refetch } = authClient.useListPasskeys();
+  const [message, setMessage] = useState("");
+
+  return (
+    <div className="grid gap-3 pt-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-sm font-medium">Passkeys</p>
+          <p className="text-xs text-muted-foreground">Sign in with your device or a security key.</p>
+        </div>
+        <AccountActionDialog
+          trigger={<Button type="button" size="sm" variant="outline">Add passkey</Button>}
+          title="Add passkey"
+          description="Choose where to save your passkey when your browser prompts you."
+          pendingLabel="Waiting for your device…"
+          onConfirm={async (data) => {
+            setMessage("");
+            if (!window.PublicKeyCredential) return "Use a browser and connection that support passkeys.";
+            const name = String(data.get("name")).trim();
+            const { error } = await authClient.passkey.addPasskey({ name: name || undefined });
+            if (error && "code" in error && error.code === "SESSION_NOT_FRESH") {
+              return "Sign out and sign back in before adding a passkey.";
+            }
+            if (error) return error.message || "Your passkey could not be added.";
+            setMessage("Passkey added.");
+          }}
+        >
+          <div className="grid gap-2">
+            <Label htmlFor="passkey-name">Name (optional)</Label>
+            <Input id="passkey-name" name="name" placeholder="Work laptop" maxLength={80} />
+          </div>
+        </AccountActionDialog>
+      </div>
+      {listError ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            <p>Passkeys could not be loaded.</p>
+            <Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {isPending && !passkeys ? <p role="status" className="text-xs text-muted-foreground">Loading passkeys…</p> : null}
+      {passkeys?.length === 0 ? <p className="text-xs text-muted-foreground">No passkeys added.</p> : null}
+      {passkeys?.length ? (
+        <ul className="divide-y rounded-md border">
+          {passkeys.map(({ id, name }) => (
+            <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
+              <span className="min-w-0 break-words text-sm">{name || "Passkey"}</span>
+              <AccountActionDialog
+                trigger={<Button type="button" variant="ghost" size="sm" aria-label={`Remove ${name || "passkey"}`}>Remove</Button>}
+                title="Remove passkey"
+                description={`You won’t be able to sign in with ${name ? `“${name}”` : "this passkey"} after removing it.`}
+                pendingLabel="Removing…"
+                destructive
+                onConfirm={async () => {
+                  setMessage("");
+                  const { error } = await authClient.passkey.deletePasskey({ id });
+                  if (error) return error.message || "Your passkey could not be removed.";
+                  setMessage("Passkey removed.");
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {message ? <p role="status" className="text-xs text-muted-foreground">{message}</p> : null}
+    </div>
+  );
+}
+
+export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
+  const warning = "This permanently deletes your Y4 account and signs you out on every device.";
+
+  return (
+    <AccountActionDialog
+      trigger={<Button type="button" variant="destructive">Delete account</Button>}
+      title="Delete your account?"
+      description={hasPassword ? `${warning} Enter your password to confirm.` : warning}
+      confirmLabel="Delete account"
+      pendingLabel="Deleting account…"
+      destructive
+      onConfirm={async (data) => {
+        const { error } = await authClient.deleteUser(hasPassword ? { password: String(data.get("password")) } : {});
+        if (error && "code" in error && error.code === "SESSION_EXPIRED") return "Sign out and sign back in before deleting your account.";
+        if (error) return error.message || "Your account could not be deleted.";
+        window.location.replace("/login");
+      }}
+    >
+      {hasPassword ? (
+        <div className="grid gap-2">
+          <Label htmlFor="delete-account-password">Password</Label>
+          <Input id="delete-account-password" name="password" type="password" autoComplete="current-password" required />
+        </div>
+      ) : null}
+    </AccountActionDialog>
+  );
+}

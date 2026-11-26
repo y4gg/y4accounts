@@ -1,19 +1,29 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CircleAlert, CircleCheck, Monitor, Smartphone } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 
 import { updateProfileAction } from "@/app/actions";
+import { AccountSecurity, DeleteAccount } from "@/components/account-security";
+import { AccountSessions, type AccountSession } from "@/components/account-sessions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import type { SocialProvider } from "@/lib/social-auth";
 
-export function ProfileSettings({ initialName, initialEmail }: { initialName: string; initialEmail: string }) {
+export function ProfileSettings({ initialName, initialEmail, hasPassword, providers, providerError, twoFactorEnabled, sessions }: {
+  initialName: string;
+  initialEmail: string;
+  hasPassword: boolean;
+  providers: { id: SocialProvider; connected: boolean }[];
+  providerError: string;
+  twoFactorEnabled: boolean;
+  sessions: AccountSession[];
+}) {
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const initials = initialName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
@@ -79,69 +89,17 @@ export function ProfileSettings({ initialName, initialEmail }: { initialName: st
             </form>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle><h2>Security</h2></CardTitle>
-            <CardDescription>Keep your account protected with a few simple controls.</CardDescription>
-          </CardHeader>
-          <CardContent className="divide-y">
-            <div className="flex items-center justify-between gap-4 pb-4">
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Password</p>
-                <p className="text-xs text-muted-foreground">Last changed 2 months ago</p>
-              </div>
-              <Button type="button" variant="outline" size="sm">Change</Button>
-            </div>
-            <div className="flex items-center justify-between gap-4 pt-4">
-              <div className="space-y-1">
-                <p className="text-sm font-medium">Two-factor authentication</p>
-                <p className="text-xs text-muted-foreground">Add an extra layer of protection.</p>
-              </div>
-              <Button type="button" variant="outline" size="sm">Set up</Button>
-            </div>
-          </CardContent>
-        </Card>
+        <AccountSecurity hasPassword={hasPassword} providers={providers} providerError={providerError} twoFactorEnabled={twoFactorEnabled} />
       </div>
       <div className="grid gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle><h2>Active sessions</h2></CardTitle>
-            <CardDescription>Devices currently signed in to your account.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <ul className="grid gap-4">
-              <li className="flex items-center gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
-                  <Monitor aria-hidden="true" className="size-4" />
-                </span>
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium">Chrome on macOS</p>
-                    <Badge variant="secondary">Current</Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Berlin, Germany · Just now</p>
-                </div>
-              </li>
-              <li className="flex items-center gap-3">
-                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
-                  <Smartphone aria-hidden="true" className="size-4" />
-                </span>
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">Safari on iPhone</p>
-                  <p className="text-xs text-muted-foreground">Berlin, Germany · 2 days ago</p>
-                </div>
-              </li>
-            </ul>
-            <Button type="button" variant="outline" className="w-full">Sign out other sessions</Button>
-          </CardContent>
-        </Card>
+        <AccountSessions sessions={sessions} />
         <Card>
           <CardHeader>
             <CardTitle><h2>Danger zone</h2></CardTitle>
             <CardDescription>Delete your identity and all account data.</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button type="button" variant="destructive">Delete account</Button>
+            <DeleteAccount hasPassword={hasPassword} />
           </CardContent>
         </Card>
       </div>

@@ -5,7 +5,9 @@ import type { ReactNode } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { enabledSocialProviders } from "@/lib/auth";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
+import { socialAuthError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
 export function AuthShell({ title, description, children, footer, after }: {
@@ -76,6 +78,8 @@ export async function AuthPage({ mode, searchParams }: {
         mode={mode}
         oauthSignIn={!!oauthQuery}
         promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
+        providers={enabledSocialProviders}
+        initialError={socialAuthError(params.error, "sign-in")}
       />
     </AuthShell>
   );
