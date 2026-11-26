@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleAlert, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
-import { createApplicationAction, deleteApplicationAction } from "@/app/actions";
+import { createApplicationAction, deleteApplicationAction } from "@/app/admin/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -26,18 +26,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
-import type { Application } from "@/lib/db/schema";
+import type { ApplicationSummary } from "@/lib/db/schema";
 
-export function ApplicationsManager({ applications, compact = false }: { applications: Application[] | null; compact?: boolean }) {
+export function ApplicationsManager({ applications, compact = false }: { applications: ApplicationSummary[] | null; compact?: boolean }) {
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
   const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
 
   function handleOpenChange(open: boolean) {
-    if (open && isPending) return;
-    if (open) setError("");
+    if (isPending) return;
+    setError("");
+    setCredentials(null);
     setIsDialogOpen(open);
   }
 
@@ -49,17 +52,22 @@ export function ApplicationsManager({ applications, compact = false }: { applica
     startTransition(async () => {
       const result = await createApplicationAction(formData);
       if (!result.ok) {
-        setError(result.error ?? "Could not create application.");
+        setError(result.error);
         return;
       }
-      setIsDialogOpen(false);
+      setCredentials(result);
       router.refresh();
     });
   }
 
   function handleDelete(id: string) {
+    setDeleteError("");
     startTransition(async () => {
-      await deleteApplicationAction(id);
+      const result = await deleteApplicationAction(id);
+      if (!result.ok) {
+        setDeleteError(result.error);
+        return;
+      }
       router.refresh();
     });
   }
@@ -70,7 +78,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-3xl font-semibold tracking-tight">Applications</h1>
-            <p className="text-sm text-muted-foreground">Connect your products to the Y4 Accounts identity layer.</p>
+            <p className="text-sm text-muted-foreground">Register Y4 apps that use OpenID Connect for sign-in.</p>
           </div>
           <DialogTrigger asChild>
             <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
@@ -79,12 +87,18 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           </DialogTrigger>
         </header>
       ) : null}
+      {deleteError ? (
+        <Alert variant="destructive" role="alert">
+          <CircleAlert />
+          <AlertDescription>{deleteError}</AlertDescription>
+        </Alert>
+      ) : null}
       <Card className="gap-4 overflow-hidden py-0">
         {compact ? (
           <CardHeader className="flex items-center justify-between px-4 pt-4 sm:px-6">
             <CardTitle><h2>Your applications</h2></CardTitle>
             <Button asChild variant="outline" size="sm">
-              <Link href="/admin">Manage all</Link>
+              <Link href="/admin/applications">Manage all</Link>
             </Button>
           </CardHeader>
         ) : null}
@@ -102,6 +116,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
               <TableRow>
                 <TableHead scope="col" className="h-10 pl-4 sm:pl-6">Application</TableHead>
                 <TableHead scope="col">Client ID</TableHead>
+                {!compact ? <TableHead scope="col">Callback URLs</TableHead> : null}
                 <TableHead scope="col">Created</TableHead>
                 <TableHead scope="col">Status</TableHead>
                 <TableHead scope="col" className="w-12"><span className="sr-only">Actions</span></TableHead>
@@ -113,21 +128,30 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                   <TableCell className="py-3 pl-4 sm:pl-6">
                     <div className="flex items-center gap-3">
                       <Avatar aria-hidden="true" className="rounded-md">
-                        <AvatarFallback className="rounded-md font-medium">{app.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                        <AvatarFallback className="rounded-md font-medium">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
                       </Avatar>
                       <div className="max-w-36 min-w-0 lg:max-w-56">
-                        <p className="truncate font-medium" title={app.name}>{app.name}</p>
-                        <p className="truncate text-xs text-muted-foreground" title={app.description}>{app.description}</p>
+                        <p className="truncate font-medium" title={app.name ?? undefined}>{app.name ?? "Unnamed application"}</p>
+                        <p className="truncate text-xs text-muted-foreground" title={app.metadata?.description}>{app.metadata?.description}</p>
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">{app.clientId}</TableCell>
+                  {!compact ? (
+                    <TableCell className="min-w-40 whitespace-normal break-all font-mono text-xs text-muted-foreground">
+                      {app.redirectUris.length ? (
+                        <ul className="space-y-1">
+                          {app.redirectUris.map((uri) => <li key={uri}>{uri}</li>)}
+                        </ul>
+                      ) : "—"}
+                    </TableCell>
+                  ) : null}
                   <TableCell className="text-muted-foreground">
-                    {app.createdAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+                    {app.createdAt?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={app.status === "paused" ? "outline" : "secondary"}>
-                      {app.status === "paused" ? "Paused" : "Active"}
+                    <Badge variant={app.disabled ? "outline" : "secondary"}>
+                      {app.disabled ? "Inactive" : "Active"}
                     </Badge>
                   </TableCell>
                   <TableCell className="pr-4 sm:pr-6">
@@ -161,35 +185,64 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           </div>
         )}
       </Card>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-        <DialogHeader className="pr-6 text-left">
-          <DialogTitle>Add an application</DialogTitle>
-          <DialogDescription>Give your app an identity and Y4 will issue its client credentials.</DialogDescription>
-        </DialogHeader>
-        <form onSubmit={handleCreate} className="grid gap-5">
-          <div className="grid gap-2">
-            <Label htmlFor="app-name">Application name</Label>
-            <Input id="app-name" name="name" required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="app-description">Description</Label>
-            <Textarea id="app-description" name="description" placeholder="What is this app for?" className="resize-y" required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="app-website">Website URL <span className="text-muted-foreground">(optional)</span></Label>
-            <Input id="app-website" name="websiteUrl" type="url" placeholder="https://yourapp.com" />
-          </div>
-          {error ? (
-            <Alert variant="destructive">
-              <CircleAlert />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
-          <DialogFooter>
-            <DialogClose asChild><Button type="button" variant="outline">Cancel</Button></DialogClose>
-            <Button type="submit" disabled={isPending}>{isPending ? "Creating…" : "Create application"}</Button>
-          </DialogFooter>
-        </form>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" showCloseButton={!isPending}>
+        {credentials ? (
+          <>
+            <DialogHeader className="pr-6 text-left">
+              <DialogTitle>Application registered</DialogTitle>
+              <DialogDescription>Save the client secret in your app’s server environment. It is shown only once.</DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="new-client-id">Client ID</Label>
+                <Input id="new-client-id" className="font-mono" readOnly value={credentials.clientId} onFocus={(event) => event.currentTarget.select()} />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="new-client-secret">Client secret</Label>
+                <Input id="new-client-secret" className="font-mono" readOnly value={credentials.clientSecret} onFocus={(event) => event.currentTarget.select()} />
+              </div>
+            </div>
+            <DialogFooter>
+              <DialogClose asChild><Button type="button" disabled={isPending}>Done</Button></DialogClose>
+            </DialogFooter>
+          </>
+        ) : (
+          <>
+            <DialogHeader className="pr-6 text-left">
+              <DialogTitle>Add an application</DialogTitle>
+              <DialogDescription>Register a Y4 app you control. Signed-in users will go straight back to the app.</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleCreate} className="grid gap-5">
+              <div className="grid gap-2">
+                <Label htmlFor="app-name">Application name</Label>
+                <Input id="app-name" name="name" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="app-description">Description</Label>
+                <Textarea id="app-description" name="description" placeholder="What is this app for?" className="resize-y" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="app-website">Website URL <span className="text-muted-foreground">(optional)</span></Label>
+                <Input id="app-website" name="websiteUrl" type="url" placeholder="https://yourapp.com" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="app-callbacks">Callback URLs</Label>
+                <Textarea id="app-callbacks" name="redirectUris" className="font-mono" placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required />
+                <p id="app-callbacks-help" className="text-xs text-muted-foreground">Enter one exact URL per line.</p>
+              </div>
+              {error ? (
+                <Alert variant="destructive">
+                  <CircleAlert />
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              ) : null}
+              <DialogFooter>
+                <DialogClose asChild><Button type="button" variant="outline" disabled={isPending}>Cancel</Button></DialogClose>
+                <Button type="submit" disabled={isPending}>{isPending ? "Creating…" : "Create application"}</Button>
+              </DialogFooter>
+            </form>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

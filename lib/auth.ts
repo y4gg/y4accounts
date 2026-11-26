@@ -1,7 +1,10 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
+import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
+import { admin } from "better-auth/plugins/admin";
+import { jwt } from "better-auth/plugins/jwt";
 import { twoFactor } from "better-auth/plugins/two-factor";
 
 import { sendVerificationEmail } from "@/lib/email";
@@ -9,7 +12,9 @@ import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
-const baseURL = new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000");
+const issuer = new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000").origin;
+const usesLoopbackHttp = issuer.startsWith("http:") && isLoopbackHost(new URL(issuer).hostname);
+export const oidcScopes = ["openid", "profile", "email"];
 
 function oauthCredentials(clientId: string | undefined, clientSecret: string | undefined) {
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
@@ -21,8 +26,15 @@ const socialProviders = {
   discord: oauthCredentials(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_CLIENT_SECRET),
 };
 
-export const enabledSocialProviders = (Object.keys(socialProviderNames) as SocialProvider[])
-  .filter((provider) => !!socialProviders[provider]);
+export const enabledSocialProviders = (Object.keys(socialProviderNames) as SocialProvider[]).filter((provider) => !!socialProviders[provider]);
+
+function isLoopbackHost(hostname: string) {
+  return ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+}
+
+export function hasAdminRole(role: unknown) {
+  return typeof role === "string" && role.split(",").includes("admin");
+}
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -31,17 +43,16 @@ export const auth = betterAuth({
     transaction: true,
   }),
   appName: "Y4 Accounts",
-  baseURL: baseURL.href,
-  secret: process.env.BETTER_AUTH_SECRET ?? "y4-accounts-local-development-secret-change-me",
-  trustedOrigins: [baseURL.origin],
+  baseURL: issuer,
+  secret: process.env.BETTER_AUTH_SECRET || "y4-accounts-local-development-secret-change-me",
+  trustedOrigins: [issuer],
   socialProviders,
   account: {
     accountLinking: { disableImplicitLinking: true },
     encryptOAuthTokens: true,
   },
-  onAPIError: {
-    errorURL: new URL("/login", baseURL).href,
-  },
+  onAPIError: { errorURL: new URL("/login", issuer).href },
+  disabledPaths: ["/token", "/oauth2/create-client"],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
@@ -61,20 +72,36 @@ export const auth = betterAuth({
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path === "/link-social") await freshSessionMiddleware(ctx);
       if (ctx.path !== "/delete-user" || ctx.body?.password) return;
-
       const currentSession = await getAuthoritativeSessionFromCtx(ctx);
       if (!currentSession) return;
       const credential = await ctx.context.internalAdapter.findCredentialAccount(currentSession.user.id);
-      if (credential?.password) {
-        throw new APIError("BAD_REQUEST", { message: "Enter your password to delete your account." });
-      }
+      if (credential?.password) throw new APIError("BAD_REQUEST", { message: "Enter your password to delete your account." });
     }),
   },
   plugins: [
+    admin({ defaultRole: "user" }),
+    jwt({
+      jwt: { issuer },
+      jwks: { keyPairConfig: { alg: "RS256" } },
+      disableSettingJwtHeader: true,
+    }),
+    // Complete password-based two-factor challenges before continuing app sign-in.
     twoFactor(),
+    oauthProvider({
+      loginPage: "/login",
+      signup: { page: "/register" },
+      consentPage: "/consent",
+      scopes: oidcScopes,
+      requireOpenId: true,
+      grantTypes: ["authorization_code"],
+      allowDynamicClientRegistration: false,
+      clientPrivileges: ({ action, user }) => action === "create" && hasAdminRole(user?.role),
+      storeClientSecret: "hashed",
+      allowInsecureRedirectUri: (url) => usesLoopbackHttp && url.protocol === "http:" && isLoopbackHost(url.hostname),
+    }),
     passkey({
-      rpID: baseURL.hostname,
-      origin: baseURL.origin,
+      rpID: new URL(issuer).hostname,
+      origin: issuer,
       authenticatorSelection: { userVerification: "required" },
     }),
   ],

@@ -10,13 +10,19 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient } from "@/lib/auth-client";
+import { authClient, followAuthRedirect } from "@/lib/auth-client";
 import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 type AuthMode = "login" | "register";
 type SignInStep = "credentials" | "authenticator" | "recovery";
 
-export function AuthForm({ mode, providers, initialError }: { mode: AuthMode; providers: SocialProvider[]; initialError: string }) {
+export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false }: {
+  mode: AuthMode;
+  providers: SocialProvider[];
+  initialError: string;
+  oauthSignIn?: boolean;
+  promptCreate?: boolean;
+}) {
   const isRegister = mode === "register";
   const [showPassword, setShowPassword] = useState(false);
   const [step, setStep] = useState<SignInStep>("credentials");
@@ -41,7 +47,13 @@ export function AuthForm({ mode, providers, initialError }: { mode: AuthMode; pr
         setStep("authenticator");
         return;
       }
-      window.location.assign("/account");
+      if (oauthSignIn) {
+        const continuation = promptCreate ? await authClient.oauth2.continue({ created: true }) : { data };
+        if (followAuthRedirect(continuation.data)) return;
+        setError("Sign-in could not continue. Return to your app and start again.");
+        return;
+      }
+      window.location.assign("/");
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
@@ -58,8 +70,8 @@ export function AuthForm({ mode, providers, initialError }: { mode: AuthMode; pr
     const rememberMe = formData.has("remember");
 
     await authenticate(() => isRegister
-      ? authClient.signUp.email({ name, email, password, callbackURL: "/account" })
-      : authClient.signIn.email({ email, password, rememberMe, callbackURL: "/account" }));
+      ? authClient.signUp.email({ name, email, password, callbackURL: "/" })
+      : authClient.signIn.email({ email, password, rememberMe, callbackURL: "/" }));
   }
 
   function signInWithPasskey() {
@@ -77,10 +89,10 @@ export function AuthForm({ mode, providers, initialError }: { mode: AuthMode; pr
     try {
       const { data, error } = await authClient.signIn.social({
         provider,
-        callbackURL: "/account",
+        callbackURL: "/",
         errorCallbackURL: isRegister ? "/register" : "/login",
       });
-      if (error || !data?.url) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);
+      if (error || !followAuthRedirect(data)) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);
     } catch {
       setError(fallback);
     } finally {

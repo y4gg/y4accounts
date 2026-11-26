@@ -1,0 +1,52 @@
+import { APIError } from "better-auth/api";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { AuthShell, InvalidSignInRequest } from "@/components/auth-shell";
+import { ConsentForm } from "@/components/consent-form";
+import { auth } from "@/lib/auth";
+import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
+import { getCurrentSession } from "@/lib/session";
+
+const scopeLabels: Record<string, string> = {
+  openid: "Your Y4 account ID",
+  profile: "Your name and profile picture",
+  email: "Your email address and verification status",
+};
+
+export default async function ConsentPage({ searchParams }: { searchParams: Promise<AuthSearchParams> }) {
+  const query = await getVerifiedOAuthQuery(await searchParams);
+  const clientId = query?.get("client_id");
+  const callback = URL.parse(query?.get("redirect_uri") ?? "");
+  if (!query || !clientId || !callback) return <InvalidSignInRequest />;
+
+  const session = await getCurrentSession();
+  if (!session) redirect(`/login?${query.toString()}`);
+
+  let name: string;
+  try {
+    const client = await auth.api.getOAuthClientPublic({
+      query: { client_id: clientId },
+      headers: await headers(),
+    });
+    name = client.client_name ?? callback.host;
+  } catch (error) {
+    if (error instanceof APIError) return <InvalidSignInRequest />;
+    throw error;
+  }
+
+  const scopes = (query.get("scope") ?? "openid").split(/\s+/).filter(Boolean);
+  const requestedClaims = query.get("claims");
+  const userInfoClaims = requestedClaims ? Object.keys(JSON.parse(requestedClaims)?.userinfo ?? {}) : [];
+
+  return (
+    <AuthShell title={`Continue to ${name}`} description={`Sign in at ${callback.host} with ${session.user.email}.`}>
+      <p className="text-sm">This app is requesting</p>
+      <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
+        {scopes.map((scope) => <li key={scope}>{scopeLabels[scope] ?? scope}</li>)}
+        {userInfoClaims.length ? <li>Profile fields ({userInfoClaims.join(", ")})</li> : null}
+      </ul>
+      <ConsentForm />
+    </AuthShell>
+  );
+}

@@ -12,15 +12,22 @@
     {
       "idx": 1,
       "version": "7",
-      "when": 1795706110607,
-      "tag": "0001_account_security",
+      "when": 1795703771562,
+      "tag": "0001_better_auth_admin_roles",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1795707074497,
-      "tag": "0002_oauth_account_identity",
+      "when": 1795708782324,
+      "tag": "0002_y4_openid_connect",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795723343760,
+      "tag": "0003_account_security",
       "breakpoints": true
     }
   ]
