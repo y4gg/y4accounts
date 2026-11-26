@@ -28,12 +28,12 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { Textarea } from "@/components/ui/textarea";
 import type { Application } from "@/lib/db/schema";
 
-export function ApplicationsManager({ applications, compact = false }: { applications: Application[]; compact?: boolean }) {
+export function ApplicationsManager({ applications, compact = false }: { applications: Application[] | null; compact?: boolean }) {
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
-  const visibleApplications = compact ? applications.slice(0, 4) : applications;
+  const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
 
   function handleOpenChange(open: boolean) {
     if (open && isPending) return;
@@ -88,7 +88,14 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             </Button>
           </CardHeader>
         ) : null}
-        {visibleApplications.length ? (
+        {visibleApplications === null ? (
+          <div className="p-4 sm:p-6">
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertDescription>Applications couldn’t be loaded. Refresh the page to try again.</AlertDescription>
+            </Alert>
+          </div>
+        ) : visibleApplications.length ? (
           <Table className="min-w-[36rem]">
             <TableCaption className="sr-only">Registered applications</TableCaption>
             <TableHeader className="bg-muted/50">
@@ -162,7 +169,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         <form onSubmit={handleCreate} className="grid gap-5">
           <div className="grid gap-2">
             <Label htmlFor="app-name">Application name</Label>
-            <Input id="app-name" name="name" placeholder="e.g. Y4 Studio" required />
+            <Input id="app-name" name="name" required />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="app-description">Description</Label>

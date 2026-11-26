@@ -12,7 +12,7 @@ export default async function DashboardPage() {
         <h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
         <p className="text-sm text-muted-foreground">See what’s happening across your identity layer.</p>
       </header>
-      <OverviewStats applicationCount={applications.length} />
+      <OverviewStats applicationCount={applications?.length ?? null} />
       <ApplicationsManager applications={applications} compact />
     </AppShell>
   );

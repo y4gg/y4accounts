@@ -2,11 +2,16 @@ import { Activity, ArrowUpRight, CircleCheck, Users } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
-export function OverviewStats({ applicationCount }: { applicationCount: number }) {
+export function OverviewStats({ applicationCount }: { applicationCount: number | null }) {
   const metrics = [
     { label: "Total users", value: "2,840", detail: "+12.4% this month", icon: Users },
     { label: "Sign-ins", value: "18.6k", detail: "+8.2% this month", icon: Activity },
-    { label: "Applications", value: applicationCount, detail: "All environments", icon: ArrowUpRight },
+    {
+      label: "Applications",
+      value: applicationCount ?? "—",
+      detail: applicationCount === null ? "Unavailable" : "All environments",
+      icon: ArrowUpRight,
+    },
     { label: "System uptime", value: "99.99%", detail: "All systems healthy", icon: CircleCheck },
   ];
 
