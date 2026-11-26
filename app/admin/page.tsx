@@ -1,9 +1,9 @@
 import { ApplicationsManager } from "@/components/applications-manager";
 import { OverviewStats } from "@/components/overview-stats";
-import { getApplications } from "@/lib/data";
+import { getApplications, getOverviewCounts } from "@/lib/data";
 
 export default async function AdminPage() {
-  const applications = await getApplications();
+  const [applications, counts] = await Promise.all([getApplications(), getOverviewCounts()]);
 
   return (
     <>
@@ -11,7 +11,11 @@ export default async function AdminPage() {
         <h1 className="text-3xl font-semibold tracking-tight">Admin dashboard</h1>
         <p className="text-sm text-muted-foreground">See what’s happening across your identity layer.</p>
       </header>
-      <OverviewStats applicationCount={applications?.length ?? null} />
+      <OverviewStats
+        userCount={counts?.userCount ?? null}
+        activeSessionCount={counts?.activeSessionCount ?? null}
+        applicationCount={applications?.length ?? null}
+      />
       <ApplicationsManager applications={applications} compact />
     </>
   );

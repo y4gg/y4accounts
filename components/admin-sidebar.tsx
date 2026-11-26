@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BookOpen, KeyRound, LayoutDashboard, PanelLeft, Settings2 } from "lucide-react";
+import { KeyRound, LayoutDashboard, PanelLeft, Settings2 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,6 @@ const navigation = [
     items: [
       { href: "/admin", label: "Overview", icon: LayoutDashboard },
       { href: "/admin/applications", label: "Applications", icon: KeyRound },
-      { href: "/admin/docs", label: "Documentation", icon: BookOpen },
     ],
   },
   {
