@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle } from "lucide-react";
 
@@ -169,11 +168,6 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="password">Password</Label>
-          {!isRegister ? (
-            <Link className="text-xs underline-offset-4 hover:underline" href="/login?forgot=true">
-              Forgot password?
-            </Link>
-          ) : null}
         </div>
         <div className="relative">
           <Input
@@ -183,6 +177,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
             type={showPassword ? "text" : "password"}
             placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
             minLength={8}
+            maxLength={128}
             autoComplete={isRegister ? "new-password" : "current-password"}
             required
           />

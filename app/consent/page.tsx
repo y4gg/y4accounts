@@ -37,7 +37,16 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
 
   const scopes = (query.get("scope") ?? "openid").split(/\s+/).filter(Boolean);
   const requestedClaims = query.get("claims");
-  const userInfoClaims = requestedClaims ? Object.keys(JSON.parse(requestedClaims)?.userinfo ?? {}) : [];
+  let userInfoClaims: string[] = [];
+  if (requestedClaims) {
+    try {
+      const claims = JSON.parse(requestedClaims);
+      const userinfo = claims && typeof claims === "object" && !Array.isArray(claims) ? claims.userinfo : null;
+      userInfoClaims = userinfo && typeof userinfo === "object" && !Array.isArray(userinfo) ? Object.keys(userinfo) : [];
+    } catch {
+      return <InvalidSignInRequest />;
+    }
+  }
 
   return (
     <AuthShell title={`Continue to ${name}`} description={`Sign in at ${callback.host} with ${session.user.email}.`}>

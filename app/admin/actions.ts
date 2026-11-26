@@ -10,6 +10,17 @@ import { db } from "@/lib/db";
 import { oauthClient } from "@/lib/db/schema";
 import { requireAdminSession } from "@/lib/session";
 
+const issuer = new URL(auth.options.baseURL);
+
+function isAllowedApplicationUrl(value: string) {
+  if (/[*#\\\s]/.test(value)) return false;
+
+  const url = URL.parse(value);
+  if (!url || url.username || url.password || url.hash) return false;
+  if (url.protocol === "https:") return true;
+  return url.protocol === "http:" && issuer.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+}
+
 export async function createApplicationAction(formData: FormData) {
   await requireAdminSession();
   const requestHeaders = await headers();
@@ -22,8 +33,13 @@ export async function createApplicationAction(formData: FormData) {
   const websiteUrl = String(formData.get("websiteUrl") ?? "").trim();
   const redirectUris = [...new Set(String(formData.get("redirectUris") ?? "").split(/\r?\n/).map((uri) => uri.trim()).filter(Boolean))];
 
-  if (!name || !description) return { ok: false as const, error: "Add a name and short description." };
-  if (!redirectUris.length || redirectUris.some((uri) => !/^https?:\/\//i.test(uri) || /[*#\\\s]/.test(uri) || !URL.canParse(uri))) {
+  if (!name || name.length > 120 || !description || description.length > 1000) {
+    return { ok: false as const, error: "Add a name up to 120 characters and a description up to 1,000 characters." };
+  }
+  if (websiteUrl && (websiteUrl.length > 2048 || !isAllowedApplicationUrl(websiteUrl))) {
+    return { ok: false as const, error: "Enter a valid HTTPS website URL without credentials or fragments." };
+  }
+  if (!redirectUris.length || redirectUris.length > 20 || redirectUris.some((uri) => uri.length > 2048 || !isAllowedApplicationUrl(uri))) {
     return { ok: false as const, error: "Enter exact callback URLs, one per line, without wildcards or fragments." };
   }
 

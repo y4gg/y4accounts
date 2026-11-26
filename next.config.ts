@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async redirects() {
     return [
       { source: "/dashboard", destination: "/admin", permanent: false },
@@ -26,7 +27,28 @@ export default function config(phase: string): NextConfig {
     if ((process.env.BETTER_AUTH_SECRET?.trim().length ?? 0) < 32) {
       throw new Error("Set BETTER_AUTH_SECRET to a random secret of at least 32 characters.");
     }
+
+    if (!process.env.DATABASE_URL?.trim()) {
+      throw new Error("Set DATABASE_URL to the production PostgreSQL connection string.");
+    }
   }
 
-  return nextConfig;
+  const headers = [
+    { key: "X-Frame-Options", value: "DENY" },
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=()" },
+    { key: "X-DNS-Prefetch-Control", value: "off" },
+  ];
+
+  if (phase === PHASE_PRODUCTION_SERVER && process.env.BETTER_AUTH_URL?.startsWith("https://")) {
+    headers.push({ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" });
+  }
+
+  return {
+    ...nextConfig,
+    async headers() {
+      return [{ source: "/(.*)", headers }];
+    },
+  };
 }

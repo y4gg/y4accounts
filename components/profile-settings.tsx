@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { SocialProvider } from "@/lib/social-auth";
 
 export function ProfileSettings({ initialName, initialEmail, hasPassword, providers, providerError, twoFactorEnabled, sessions }: {
@@ -63,19 +62,11 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
               <div className="grid gap-2">
                 <Label htmlFor="profile-name">Full name</Label>
-                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} required />
+                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="profile-email">Email address</Label>
                 <Input id="profile-email" type="email" defaultValue={initialEmail} disabled />
-              </div>
-              <div className="col-span-full grid gap-2">
-                <Label htmlFor="profile-timezone">Timezone</Label>
-                <NativeSelect id="profile-timezone" name="timezone" defaultValue="Europe/Berlin">
-                  <NativeSelectOption value="Europe/Berlin">Berlin (UTC +01:00)</NativeSelectOption>
-                  <NativeSelectOption value="America/New_York">New York (UTC -05:00)</NativeSelectOption>
-                  <NativeSelectOption value="Asia/Tokyo">Tokyo (UTC +09:00)</NativeSelectOption>
-                </NativeSelect>
               </div>
               {feedback ? (
                 <Alert className="col-span-full" role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>

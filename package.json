@@ -2,12 +2,18 @@
   "name": "y4accounts",
   "version": "0.1.0",
   "private": true,
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "predev": "bun run db:migrate",
     "build": "next build",
     "start": "next start",
-    "prestart": "bun run db:migrate",
+    "prestart": "bun run db:migrate:runtime",
+    "db:migrate:runtime": "bun run scripts/migrate.ts",
     "lint": "oxlint --nextjs-plugin --react-plugin",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
