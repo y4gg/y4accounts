@@ -1,19 +1,20 @@
 "use server";
 
 import { randomBytes, randomUUID } from "node:crypto";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { application, user } from "@/lib/db/schema";
+import { getCurrentSession, requireAdminSession } from "@/lib/session";
 
 function makeSlug(name: string) {
   return name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
 export async function createApplicationAction(formData: FormData) {
+  await requireAdminSession();
+
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const websiteUrl = String(formData.get("websiteUrl") ?? "").trim();
@@ -43,6 +44,8 @@ export async function createApplicationAction(formData: FormData) {
 }
 
 export async function deleteApplicationAction(id: string) {
+  await requireAdminSession();
+
   await db.delete(application).where(eq(application.id, id));
   revalidatePath("/admin");
   revalidatePath("/dashboard");
@@ -54,7 +57,7 @@ export async function updateProfileAction(formData: FormData) {
   const timezone = String(formData.get("timezone") ?? "").trim();
   if (!name) return { ok: false, error: "Your name is required." };
 
-  const currentSession = await auth.api.getSession({ headers: await headers() });
+  const currentSession = await getCurrentSession();
   if (!currentSession) return { ok: false, error: "Sign in again before saving profile changes." };
 
   await db.update(user).set({ name, updatedAt: new Date() }).where(eq(user.id, currentSession.user.id));

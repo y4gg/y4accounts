@@ -29,8 +29,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const name = String(formData.get("name") ?? "");
 
     const result = isRegister
-      ? await authClient.signUp.email({ name, email, password, callbackURL: "/account" })
-      : await authClient.signIn.email({ email, password, callbackURL: "/account" });
+      ? await authClient.signUp.email({ name, email, password, callbackURL: "/" })
+      : await authClient.signIn.email({ email, password, callbackURL: "/" });
 
     if (result.error) {
       setError(result.error.message ?? "Something went wrong. Check your details and try again.");
@@ -38,7 +38,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       return;
     }
 
-    window.location.assign("/account");
+    window.location.assign("/");
   }
 
   return (

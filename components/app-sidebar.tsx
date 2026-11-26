@@ -10,12 +10,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 
 export type WorkspacePage = "overview" | "account" | "admin" | "docs";
 
-const navigation = [
+type NavigationProps = { active: WorkspacePage; isAdmin: boolean };
+
+const accountItem = { id: "account", href: "/account", label: "Account", icon: Settings2 };
+
+const adminNavigation = [
   {
     label: "Workspace",
     items: [
       { id: "overview", href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-      { id: "account", href: "/account", label: "Account", icon: Settings2 },
+      accountItem,
     ],
   },
   {
@@ -27,7 +31,9 @@ const navigation = [
   },
 ];
 
-function WorkspaceNavigation({ active, onNavigate }: { active: WorkspacePage; onNavigate?: () => void }) {
+function WorkspaceNavigation({ active, isAdmin, onNavigate }: NavigationProps & { onNavigate?: () => void }) {
+  const navigation = isAdmin ? adminNavigation : [{ label: "Workspace", items: [accountItem] }];
+
   return (
     <nav aria-label="Main navigation" className="grid gap-5">
       {navigation.map(({ label, items }) => (
@@ -56,18 +62,18 @@ function WorkspaceNavigation({ active, onNavigate }: { active: WorkspacePage; on
   );
 }
 
-export function AppSidebar({ active }: { active: WorkspacePage }) {
+export function AppSidebar({ active, isAdmin }: NavigationProps) {
   return (
     <aside className="sticky top-0 hidden h-svh w-52 shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 text-sidebar-foreground md:block lg:w-60">
       <div className="px-2 pt-2 pb-6">
         <BrandMark />
       </div>
-      <WorkspaceNavigation active={active} />
+      <WorkspaceNavigation active={active} isAdmin={isAdmin} />
     </aside>
   );
 }
 
-export function AppMobileNavigation({ active }: { active: WorkspacePage }) {
+export function AppMobileNavigation({ active, isAdmin }: NavigationProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -83,7 +89,7 @@ export function AppMobileNavigation({ active }: { active: WorkspacePage }) {
             <SheetTitle><BrandMark /></SheetTitle>
           </SheetHeader>
           <div className="px-3 pb-4">
-            <WorkspaceNavigation active={active} onNavigate={() => setOpen(false)} />
+            <WorkspaceNavigation active={active} isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>

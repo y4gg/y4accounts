@@ -4,10 +4,13 @@ import { ArrowLeft, Check, Terminal } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireAdminSession } from "@/lib/session";
 
-export default function DocsPage() {
+export default async function DocsPage() {
+  await requireAdminSession();
+
   return (
-    <AppShell active="docs">
+    <AppShell active="docs" isAdmin>
       <header className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Connect an app</h1>
         <p className="text-sm text-muted-foreground">Give your product a secure identity layer in a few minutes.</p>

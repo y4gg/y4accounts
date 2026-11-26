@@ -7,7 +7,7 @@ export default async function DashboardPage() {
   const applications = await getApplications();
 
   return (
-    <AppShell active="overview">
+    <AppShell active="overview" isAdmin>
       <header className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Overview</h1>
         <p className="text-sm text-muted-foreground">See what’s happening across your identity layer.</p>

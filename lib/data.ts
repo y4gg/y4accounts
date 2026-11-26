@@ -1,11 +1,11 @@
 import { desc } from "drizzle-orm";
-import { connection } from "next/server";
 
 import { application, type Application } from "@/lib/db/schema";
 import { db } from "@/lib/db";
+import { requireAdminSession } from "@/lib/session";
 
 export async function getApplications(): Promise<Application[] | null> {
-  await connection();
+  await requireAdminSession();
   try {
     return await db.select().from(application).orderBy(desc(application.createdAt));
   } catch (error) {

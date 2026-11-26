@@ -6,7 +6,7 @@ export default async function AdminPage() {
   const applications = await getApplications();
 
   return (
-    <AppShell active="admin">
+    <AppShell active="admin" isAdmin>
       <ApplicationsManager applications={applications} />
     </AppShell>
   );
