@@ -1,14 +1,59 @@
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Terminal } from "lucide-react";
+import { ArrowLeft, Check, Terminal } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function DocsPage() {
   return (
-    <AppShell active="admin">
-      <div className="content">
-        <div className="page-intro"><div><p className="eyebrow">Build with Y4</p><h1>Connect an app</h1><p>Give your product a secure identity layer in a few minutes.</p></div></div>
-        <div className="profile-grid"><section className="settings-card"><h2>Quick start</h2><p>Install the Y4 SDK and point your app at the application credentials from your dashboard.</p><div style={{ display: "grid", gap: 10, marginBottom: 23 }}><div className="security-item"><span className="session-icon"><Check size={15} /></span><div><strong>Create an application</strong><span>Generate client credentials in Applications.</span></div></div><div className="security-item"><span className="session-icon"><Terminal size={15} /></span><div><strong>Install the SDK</strong><span>Use the package for your framework.</span></div></div></div><div style={{ position: "relative", border: "1px solid var(--line)", borderRadius: 8, padding: "18px 42px 18px 17px", background: "#0c1119", color: "#c7d1dc", fontFamily: "Space Mono, monospace", fontSize: 11 }}>bun add @y4/accounts<button className="icon-button" style={{ position: "absolute", top: 10, right: 10 }} type="button" aria-label="Copy install command"><Copy size={13} /></button></div></section><section className="settings-card"><h2>Need a hand?</h2><p>Read the integration guide or reach out to the team behind Y4.</p><Link className="button button-primary" href="/admin">View your applications</Link><Link className="button button-secondary" style={{ width: "100%", marginTop: 10 }} href="/dashboard"><ArrowLeft size={14} /> Back to overview</Link></section></div>
+    <AppShell active="docs">
+      <header className="space-y-1.5">
+        <h1 className="text-3xl font-semibold tracking-tight">Connect an app</h1>
+        <p className="text-sm text-muted-foreground">Give your product a secure identity layer in a few minutes.</p>
+      </header>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,1fr)]">
+        <Card>
+          <CardHeader>
+            <CardTitle><h2>Quick start</h2></CardTitle>
+            <CardDescription>Install the Y4 SDK and point your app at the application credentials from your dashboard.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ol className="divide-y">
+              <li className="flex items-center gap-3 pb-4">
+                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                  <Check aria-hidden="true" className="size-4" />
+                </span>
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Create an application</p>
+                  <p className="text-xs text-muted-foreground">Generate client credentials in Applications.</p>
+                </div>
+              </li>
+              <li className="flex items-center gap-3 pt-4">
+                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                  <Terminal aria-hidden="true" className="size-4" />
+                </span>
+                <div className="space-y-1">
+                  <p className="text-sm font-medium">Install the SDK</p>
+                  <p className="text-xs text-muted-foreground">Use the package for your framework.</p>
+                </div>
+              </li>
+            </ol>
+            <pre className="overflow-x-auto rounded-md border bg-muted/50 p-3 text-sm"><code>bun add @y4/accounts</code></pre>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle><h2>Need a hand?</h2></CardTitle>
+            <CardDescription>Read the integration guide or reach out to the team behind Y4.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-2">
+            <Button asChild><Link href="/admin">View your applications</Link></Button>
+            <Button asChild variant="outline">
+              <Link href="/dashboard"><ArrowLeft /> Back to overview</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </AppShell>
   );

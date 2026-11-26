@@ -2,8 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, LoaderCircle } from "lucide-react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
 type AuthMode = "login" | "register";
@@ -37,35 +42,65 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   }
 
   return (
-    <form className="form-stack" onSubmit={handleSubmit}>
+    <form className="grid gap-5" onSubmit={handleSubmit}>
       {isRegister ? (
-        <div className="field">
-          <label htmlFor="name">Your name</label>
-          <input id="name" name="name" type="text" placeholder="Ada Lovelace" autoComplete="name" required />
+        <div className="grid gap-2">
+          <Label htmlFor="name">Your name</Label>
+          <Input id="name" name="name" placeholder="Ada Lovelace" autoComplete="name" required />
         </div>
       ) : null}
-      <div className="field">
-        <label htmlFor="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="you@company.com" autoComplete="email" required />
+      <div className="grid gap-2">
+        <Label htmlFor="email">Email address</Label>
+        <Input id="email" name="email" type="email" placeholder="you@company.com" autoComplete="email" required />
       </div>
-      <div className="field">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <label htmlFor="password">Password</label>
-          {!isRegister ? <Link className="text-link" href="/login?forgot=true" style={{ fontSize: 11 }}>Forgot password?</Link> : null}
+      <div className="grid gap-2">
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="password">Password</Label>
+          {!isRegister ? (
+            <Link className="text-xs underline-offset-4 hover:underline" href="/login?forgot=true">
+              Forgot password?
+            </Link>
+          ) : null}
         </div>
-        <div className="field-input">
-          <input id="password" name="password" type={showPassword ? "text" : "password"} placeholder={isRegister ? "At least 8 characters" : "Enter your password"} minLength={8} autoComplete={isRegister ? "new-password" : "current-password"} required />
-          <button className="password-toggle" type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)}>
-            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
+        <div className="relative">
+          <Input
+            className="pr-11"
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
+            minLength={8}
+            autoComplete={isRegister ? "new-password" : "current-password"}
+            required
+          />
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="absolute top-0.5 right-0.5 text-muted-foreground"
+            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            onClick={() => setShowPassword((visible) => !visible)}
+          >
+            {showPassword ? <EyeOff /> : <Eye />}
+          </Button>
         </div>
       </div>
-      {!isRegister ? <label className="check"><input type="checkbox" name="remember" /> <span>Keep me signed in</span></label> : null}
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
-      <button className="button button-primary button-full" type="submit" disabled={isPending}>
-        {isPending ? <LoaderCircle size={16} className="spin" /> : null}
+      {!isRegister ? (
+        <div className="flex items-center gap-2">
+          <Checkbox id="remember" name="remember" />
+          <Label htmlFor="remember" className="font-normal">Keep me signed in</Label>
+        </div>
+      ) : null}
+      {error ? (
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      ) : null}
+      <Button type="submit" disabled={isPending} className="w-full">
+        {isPending ? <LoaderCircle className="animate-spin" /> : null}
         {isPending ? "Working…" : isRegister ? "Create account" : "Sign in"}
-      </button>
+      </Button>
     </form>
   );
 }
