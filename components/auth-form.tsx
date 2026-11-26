@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle } from "lucide-react";
 
+import { SocialProviderIcon } from "@/components/social-provider-icon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -206,7 +207,7 @@ export function AuthForm({ mode, providers, initialError }: { mode: AuthMode; pr
         <div className="grid gap-2 border-t pt-4">
           {providers.map((provider) => (
             <Button key={provider} type="button" variant="outline" disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
-              {pending === provider ? <LoaderCircle className="animate-spin" /> : null}
+              {pending === provider ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <SocialProviderIcon provider={provider} />}
               Continue with {socialProviderNames[provider]}
             </Button>
           ))}

@@ -13,6 +13,7 @@ ENV NODE_ENV=production PORT=3000
 COPY --from=build /app/package.json /app/bunfig.toml /app/next.config.ts /app/drizzle.config.ts ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/drizzle ./drizzle
+COPY --from=build /app/assets/oauth/LICENSE /app/assets/oauth/NOTICE ./licenses/dashboard-icons/
 COPY --from=build --chown=bun:bun /app/.next ./.next
 USER bun
 EXPOSE 3000

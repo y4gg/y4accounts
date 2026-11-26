@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { setPasswordAction } from "@/app/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
+import { SocialProviderIcon } from "@/components/social-provider-icon";
 import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -116,7 +117,10 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
       <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
           <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
-            <span className="text-sm">{socialProviderNames[id]}</span>
+            <span className="flex items-center gap-2 text-sm">
+              <SocialProviderIcon provider={id} />
+              {socialProviderNames[id]}
+            </span>
             {connected ? <Badge variant="secondary">Connected</Badge> : (
               <Button type="button" variant="outline" size="sm" disabled={pending !== null} onClick={() => void connect(id)}>
                 {pending === id ? "Connecting…" : `Connect ${socialProviderNames[id]}`}
