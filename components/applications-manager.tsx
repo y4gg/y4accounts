@@ -215,19 +215,19 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             <form onSubmit={handleCreate} className="grid gap-5">
               <div className="grid gap-2">
                 <Label htmlFor="app-name">Application name</Label>
-                <Input id="app-name" name="name" required />
+                <Input id="app-name" name="name" maxLength={120} required />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="app-description">Description</Label>
-                <Textarea id="app-description" name="description" placeholder="What is this app for?" className="resize-y" required />
+                <Textarea id="app-description" name="description" placeholder="What is this app for?" className="resize-y" maxLength={1000} required />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="app-website">Website URL <span className="text-muted-foreground">(optional)</span></Label>
-                <Input id="app-website" name="websiteUrl" type="url" placeholder="https://yourapp.com" />
+                <Input id="app-website" name="websiteUrl" type="url" maxLength={2048} placeholder="https://yourapp.com" />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="app-callbacks">Callback URLs</Label>
-                <Textarea id="app-callbacks" name="redirectUris" className="font-mono" placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required />
+                <Textarea id="app-callbacks" name="redirectUris" className="font-mono" maxLength={40960} placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required />
                 <p id="app-callbacks-help" className="text-xs text-muted-foreground">Enter one exact URL per line.</p>
               </div>
               {error ? (
