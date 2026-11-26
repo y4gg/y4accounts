@@ -117,13 +117,13 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
       <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
           <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
-            <span className="flex items-center gap-2 text-sm">
+            <span id={`connect-provider-${id}`} className="flex items-center gap-2 text-sm">
               <SocialProviderIcon provider={id} />
               {socialProviderNames[id]}
             </span>
             {connected ? <Badge variant="secondary">Connected</Badge> : (
-              <Button type="button" variant="outline" size="sm" disabled={pending !== null} onClick={() => void connect(id)}>
-                {pending === id ? "Connecting…" : `Connect ${socialProviderNames[id]}`}
+              <Button type="button" variant="outline" size="sm" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+                {pending === id ? "Connecting…" : "Connect"}
               </Button>
             )}
           </li>
