@@ -1,5 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins/admin";
 
 import { sendVerificationEmail } from "@/lib/email";
 import { db } from "@/lib/db";
@@ -23,6 +24,7 @@ export const auth = betterAuth({
       await sendVerificationEmail(user.email, url);
     },
   },
+  plugins: [admin({ defaultRole: "user" })],
 });
 
 export type Session = typeof auth.$Infer.Session;

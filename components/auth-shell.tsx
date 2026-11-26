@@ -1,9 +1,14 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
-export function AuthShell({ children, mode }: { children: React.ReactNode; mode: "login" | "register" }) {
+export async function AuthShell({ children, mode }: { children: React.ReactNode; mode: "login" | "register" }) {
+  const session = await getCurrentSession();
+  if (session) redirect(getSignedInPath(session));
+
   const isRegister = mode === "register";
 
   return (

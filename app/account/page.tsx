@@ -1,20 +1,30 @@
-import { headers } from "next/headers";
+import Link from "next/link";
 
-import { AppShell } from "@/components/app-shell";
+import { BrandMark } from "@/components/brand-mark";
 import { ProfileSettings } from "@/components/profile-settings";
-import { auth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { hasAdminRole, requireSession } from "@/lib/session";
 
 export default async function AccountPage() {
-  const currentSession = await auth.api.getSession({ headers: await headers() });
-  const currentUser = currentSession?.user;
+  const session = await requireSession();
 
   return (
-    <AppShell active="account">
-      <header className="space-y-1.5">
-        <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
-        <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>
+    <main className="mx-auto flex min-h-svh w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
+      <header className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <BrandMark />
+          {hasAdminRole(session) ? (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin">Admin dashboard</Link>
+            </Button>
+          ) : null}
+        </div>
+        <div className="space-y-1.5">
+          <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
+          <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>
+        </div>
       </header>
-      <ProfileSettings initialName={currentUser?.name ?? "Alex Kim"} initialEmail={currentUser?.email ?? "alex@y4.dev"} />
-    </AppShell>
+      <ProfileSettings initialName={session.user.name} initialEmail={session.user.email} />
+    </main>
   );
 }

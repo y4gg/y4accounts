@@ -14,7 +14,7 @@ cp .env.example .env.local
 bun run dev
 ```
 
-The root route redirects to `/login`. The main product routes are `/account`, `/dashboard`, `/admin`, and `/docs`.
+The entry page sends guests to `/login`, regular users to `/account`, and admins to `/admin`. The personal account page is available to all signed-in users. The admin dashboard and application management (`/admin/applications`) require the Better Auth `admin` role.
 
 Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` scripts run the checked-in migration before launching Next.js. `drizzle-kit generate` and `drizzle-kit migrate` are available for managed schema migrations.
 
@@ -22,6 +22,16 @@ Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` s
 bun run db:generate
 bun run db:migrate
 ```
+
+## Assign the first admin
+
+After applying the migrations, use a trusted PostgreSQL connection to assign the `admin` role to an existing account. Replace the example email with the account you intend to promote.
+
+```sql
+UPDATE "user" SET "role" = 'admin' WHERE "email" = 'admin@example.com';
+```
+
+Existing accounts and new signups receive the `user` role by default. An admin can assign roles to other accounts through Better Auth's `setRole` API.
 
 ## Deploy with Dokploy
 

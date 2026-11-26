@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleAlert, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
-import { createApplicationAction, deleteApplicationAction } from "@/app/actions";
+import { createApplicationAction, deleteApplicationAction } from "@/app/admin/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -84,7 +84,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           <CardHeader className="flex items-center justify-between px-4 pt-4 sm:px-6">
             <CardTitle><h2>Your applications</h2></CardTitle>
             <Button asChild variant="outline" size="sm">
-              <Link href="/admin">Manage all</Link>
+              <Link href="/admin/applications">Manage all</Link>
             </Button>
           </CardHeader>
         ) : null}
