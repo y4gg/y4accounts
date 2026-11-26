@@ -14,7 +14,7 @@ cp .env.example .env.local
 bun run dev
 ```
 
-The entry page sends guests to `/login`, users with the `user` role to `/account`, and admins to `/dashboard`. Application management (`/admin`), statistics (`/dashboard`), and integration documentation (`/docs`) require the Better Auth `admin` role.
+The entry page sends guests to `/login`, regular users to `/account`, and admins to `/admin`. The personal account page is available to all signed-in users. The admin dashboard, application management (`/admin/applications`), and integration documentation (`/admin/docs`) require the Better Auth `admin` role.
 
 Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` scripts run the checked-in migration before launching Next.js. `drizzle-kit generate` and `drizzle-kit migrate` are available for managed schema migrations.
 

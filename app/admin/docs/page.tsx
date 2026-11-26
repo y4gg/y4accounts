@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Check, Terminal } from "lucide-react";
 
-import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAdminSession } from "@/lib/session";
@@ -10,7 +9,7 @@ export default async function DocsPage() {
   await requireAdminSession();
 
   return (
-    <AppShell active="docs" isAdmin>
+    <>
       <header className="space-y-1.5">
         <h1 className="text-3xl font-semibold tracking-tight">Connect an app</h1>
         <p className="text-sm text-muted-foreground">Give your product a secure identity layer in a few minutes.</p>
@@ -51,13 +50,13 @@ export default async function DocsPage() {
             <CardDescription>Read the integration guide or reach out to the team behind Y4.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
-            <Button asChild><Link href="/admin">View your applications</Link></Button>
+            <Button asChild><Link href="/admin/applications">View your applications</Link></Button>
             <Button asChild variant="outline">
-              <Link href="/dashboard"><ArrowLeft /> Back to overview</Link>
+              <Link href="/admin"><ArrowLeft /> Back to overview</Link>
             </Button>
           </CardContent>
         </Card>
       </div>
-    </AppShell>
+    </>
   );
 }
