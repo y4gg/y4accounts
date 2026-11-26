@@ -43,7 +43,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <SidebarProvider>
       <AccountSidebar isAdmin={isAdmin} />
       <div className="min-h-svh min-w-0 flex-1">
-        <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
+        <header className="y4-account-header sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
           <nav aria-label="Account navigation" className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <SidebarTrigger className="md:hidden" aria-label="Open account navigation" />
@@ -67,7 +67,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           </nav>
         </header>
-        <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
+        <main className="y4-account-main mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
           <div className="space-y-1.5">
             <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
             <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>

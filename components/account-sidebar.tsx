@@ -13,12 +13,12 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div className="md:hidden">
-      <Sidebar>
-        <SidebarHeader className="pt-5 pb-6">
+      <Sidebar className="y4-account-sidebar">
+        <SidebarHeader className="y4-account-sidebar-header pt-5 pb-6">
           <BrandMark />
         </SidebarHeader>
         <SidebarContent>
-          <nav aria-label="Account navigation" className="grid gap-1">
+          <nav aria-label="Account navigation" className="y4-account-nav grid gap-1">
             <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal" aria-current="page">
               <Link href="/account" onNavigate={closeOnMobile}>
                 <Settings2 aria-hidden="true" />

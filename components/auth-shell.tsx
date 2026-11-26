@@ -18,8 +18,8 @@ export function AuthShell({ title, description, children, footer, after }: {
   after?: ReactNode;
 }) {
   return (
-    <main className="grid min-h-svh place-items-center bg-muted px-4 py-10">
-      <div className="grid w-full max-w-sm gap-6">
+    <main className="y4-auth-page grid min-h-svh place-items-center bg-muted px-4 py-10">
+      <div className="y4-auth-content grid w-full max-w-sm gap-6">
         <div className="justify-self-center"><BrandMark /></div>
         <Card>
           <CardHeader>

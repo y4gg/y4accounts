@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./surfaces.css";
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
@@ -129,4 +130,33 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Keep the existing Tailwind semantic roles aligned with the y4 material layer. */
+:root {
+  --background: var(--y4-canvas);
+  --foreground: var(--y4-text);
+  --card: var(--y4-surface-top);
+  --card-foreground: var(--y4-text);
+  --popover: var(--y4-surface-top);
+  --popover-foreground: var(--y4-text);
+  --primary: var(--y4-action);
+  --primary-foreground: var(--y4-action-ink);
+  --secondary: var(--y4-surface-base);
+  --secondary-foreground: var(--y4-text);
+  --muted: var(--y4-surface-base);
+  --muted-foreground: var(--y4-muted);
+  --accent: var(--y4-accent-soft);
+  --accent-foreground: var(--y4-accent-ink);
+  --border: var(--y4-border);
+  --input: var(--y4-border);
+  --ring: var(--y4-action);
+  --sidebar: var(--y4-surface-base);
+  --sidebar-foreground: var(--y4-text);
+  --sidebar-primary: var(--y4-action);
+  --sidebar-primary-foreground: var(--y4-action-ink);
+  --sidebar-accent: var(--y4-accent-soft);
+  --sidebar-accent-foreground: var(--y4-accent-ink);
+  --sidebar-border: var(--y4-border);
+  --sidebar-ring: var(--y4-action);
 }
