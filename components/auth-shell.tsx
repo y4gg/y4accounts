@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { enabledSocialProviders } from "@/lib/auth";
+import { auth, enabledSocialProviders } from "@/lib/auth";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
+import { getSamlCallbackURL } from "@/lib/saml-idp";
 import { socialAuthError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
@@ -47,15 +48,25 @@ export async function AuthPage({ mode, searchParams }: {
   const oauthQuery = await getVerifiedOAuthQuery(params);
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
 
+  const samlCallbackURL = getSamlCallbackURL(params.callbackURL, auth.options.baseURL);
+  const samlSignIn = samlCallbackURL !== null;
   const switchingAccount = params.switch === "true";
-  if (!oauthQuery && !switchingAccount) {
+  if (!oauthQuery && !samlSignIn && !switchingAccount) {
     const session = await getCurrentSession();
     if (session) redirect(getSignedInPath(session));
   }
 
   const isRegister = mode === "register";
   const otherPage = isRegister ? "/login" : "/register";
-  const otherLink = oauthQuery ? `${otherPage}?${oauthQuery.toString()}` : `${otherPage}${switchingAccount ? "?switch=true" : ""}`;
+  const otherQuery = new URLSearchParams();
+  if (oauthQuery) {
+    oauthQuery.forEach((value, key) => otherQuery.append(key, value));
+  } else if (samlCallbackURL) {
+    otherQuery.set("callbackURL", new URL(samlCallbackURL, auth.options.baseURL).href);
+  } else if (switchingAccount) {
+    otherQuery.set("switch", "true");
+  }
+  const otherLink = otherQuery.size ? `${otherPage}?${otherQuery.toString()}` : otherPage;
 
   return (
     <AuthShell
@@ -79,6 +90,7 @@ export async function AuthPage({ mode, searchParams }: {
         mode={mode}
         oauthSignIn={!!oauthQuery}
         promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
+        callbackURL={samlCallbackURL ?? "/"}
         providers={enabledSocialProviders}
         initialError={socialAuthError(params.error, "sign-in")}
       />

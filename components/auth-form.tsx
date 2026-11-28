@@ -15,12 +15,13 @@ import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 type AuthMode = "login" | "register";
 type SignInStep = "credentials" | "authenticator" | "recovery";
 
-export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false }: {
+export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false, callbackURL = "/" }: {
   mode: AuthMode;
   providers: SocialProvider[];
   initialError: string;
   oauthSignIn?: boolean;
   promptCreate?: boolean;
+  callbackURL?: string;
 }) {
   const isRegister = mode === "register";
   const [showPassword, setShowPassword] = useState(false);
@@ -52,7 +53,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
         setError("Sign-in could not continue. Return to your app and start again.");
         return;
       }
-      window.location.assign("/");
+      window.location.assign(callbackURL);
     } catch {
       setError("Something went wrong. Try again.");
     } finally {
@@ -69,8 +70,8 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
     const rememberMe = formData.has("remember");
 
     await authenticate(() => isRegister
-      ? authClient.signUp.email({ name, email, password, callbackURL: "/" })
-      : authClient.signIn.email({ email, password, rememberMe, callbackURL: "/" }));
+      ? authClient.signUp.email({ name, email, password, callbackURL })
+      : authClient.signIn.email({ email, password, rememberMe, callbackURL }));
   }
 
   function signInWithPasskey() {
@@ -88,7 +89,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
     try {
       const { data, error } = await authClient.signIn.social({
         provider,
-        callbackURL: "/",
+        callbackURL,
         errorCallbackURL: isRegister ? "/register" : "/login",
       });
       if (error || !followAuthRedirect(data)) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);

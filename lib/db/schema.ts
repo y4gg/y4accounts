@@ -180,6 +180,14 @@ export const oauthClientResource = pgTable(
   ],
 );
 
+export const samlIdpSeenRequest = pgTable("saml_idp_seen_request", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  spId: text("sp_id").notNull(),
+  requestId: text("request_id").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => [index("saml_idp_seen_request_expires_at_idx").on(table.expiresAt)]);
+
 export const oauthRefreshToken = pgTable(
   "oauth_refresh_token",
   {

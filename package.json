@@ -24,6 +24,7 @@
     "@better-auth/oauth-provider": "^1.7.28",
     "@better-auth/passkey": "^1.7.28",
     "better-auth": "^1.7.28",
+    "better-auth-saml-idp": "1.8.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",

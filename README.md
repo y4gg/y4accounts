@@ -2,7 +2,7 @@
 
 # Y4 Accounts
 
-Y4 Accounts is the central sign-in and registration service for Y4 apps. It provides single sign-on through OpenID Connect, with Better Auth, Drizzle, and PostgreSQL.
+Y4 Accounts is the central sign-in and registration service for Y4 apps. It provides single sign-on through OpenID Connect and optional SAML 2.0, with Better Auth, Drizzle, and PostgreSQL.
 
 ## Run locally
 
@@ -50,6 +50,35 @@ Existing accounts and new signups receive the `user` role by default. An admin c
 Let your OIDC library generate and validate `state` and `nonce` and verify the ID token using the discovered signing keys. Use the issuer (`iss`) and subject (`sub`) together to identify the Y4 user. Fetch profile and email fields from the discovered UserInfo endpoint and check `email_verified` before using email as proof of ownership. For apps with existing users, link a Y4 identity only after verifying control of the existing app account. Each app creates its own session and manages its own roles and permissions.
 
 To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loopback issuer accepts exact HTTP loopback callbacks. Deployed HTTPS issuers require HTTPS callbacks.
+
+## Use Y4 Accounts as a SAML identity provider
+
+Y4 Accounts can issue SAML 2.0 assertions to one configured service provider, such as a Notion workspace. The integration is opt-in and uses the community `better-auth-saml-idp` Better Auth plugin. Better Auth’s official `@better-auth/sso` plugin accepts SAML providers for an application, while this plugin provides the identity-provider role required by Notion.
+
+Generate an RSA key pair and certificate with the plugin CLI. Keep the private key in the deployment secret store.
+
+```bash
+npx better-auth-saml-idp keygen --cert-out saml-idp.crt --key-out saml-idp.key
+```
+
+Set these variables in the Y4 Accounts runtime environment. `SAML_SP_ACS_URLS` accepts one exact Assertion Consumer Service URL per line. The entity ID and ACS URL come from the service provider’s SAML setup screen or metadata.
+
+```bash
+SAML_IDP_PRIVATE_KEY="<contents of saml-idp.key>"
+SAML_IDP_CERTIFICATE="<contents of saml-idp.crt>"
+SAML_SP_ENTITY_ID="<service provider entity ID>"
+SAML_SP_ACS_URLS="<service provider ACS URL>"
+SAML_SP_ID=notion
+SAML_IDP_EMAIL_DOMAIN=y4.gg
+```
+
+Run the checked-in migration, then give the service provider these IdP values. The default entity ID is `https://account.y4.gg/api/auth/saml2/idp`, the metadata URL is `https://account.y4.gg/api/auth/saml2/idp/metadata`, and the SSO URL is `https://account.y4.gg/api/auth/saml2/idp/sso`. Users must have a verified email address ending in `@y4.gg`.
+
+```bash
+bun run db:migrate
+```
+
+The provider’s metadata URL can be used when it supports metadata import. Otherwise enter the entity ID, SSO URL, and signing certificate from the metadata document manually. Notion also requires ownership verification for `y4.gg` and the domain to be assigned to its SAML configuration. SAML SSO is available on Business and Enterprise workspaces. [Notion SAML SSO configuration](https://www.notion.com/help/saml-sso-configuration)
 
 ## Deploy with Dokploy
 

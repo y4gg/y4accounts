@@ -13,6 +13,7 @@ import { randomUUID } from "node:crypto";
 import { sendVerificationEmail } from "@/lib/email";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
+import { createSamlIdpPlugin } from "@/lib/saml-idp";
 import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 const issuer = new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000").origin;
@@ -33,6 +34,8 @@ const socialProviders = {
   google: oauthCredentials(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET),
   discord: oauthCredentials(process.env.DISCORD_CLIENT_ID, process.env.DISCORD_CLIENT_SECRET),
 };
+
+const samlIdpPlugin = createSamlIdpPlugin(issuer);
 
 export const enabledSocialProviders = (Object.keys(socialProviderNames) as SocialProvider[]).filter((provider) => !!socialProviders[provider]);
 
@@ -99,6 +102,7 @@ export const auth = betterAuth({
     }),
     // Complete password-based two-factor challenges before continuing app sign-in.
     twoFactor(),
+    ...(samlIdpPlugin ? [samlIdpPlugin] : []),
     oauthProvider({
       loginPage: "/login",
       signup: { page: "/register" },

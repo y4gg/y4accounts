@@ -3,6 +3,7 @@ import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["better-auth-saml-idp"],
   async redirects() {
     return [
       { source: "/dashboard", destination: "/admin", permanent: false },
