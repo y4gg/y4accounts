@@ -67,6 +67,10 @@
   --y4-accent-soft: #323542;
   --y4-accent-ink: #e2e4ee;
   --y4-danger-soft: #422831;
+  --glass: radial-gradient(ellipse at 14% 0%, var(--reflection), transparent 68%), linear-gradient(150deg, var(--glass-top), var(--glass-base) 78%);
+  --panel-shadow: inset 0 1px var(--glass-inset), 0 2px 5px var(--shadow-near), 0 16px 30px -16px var(--shadow-far);
+  --control-shadow: inset 0 1px var(--glass-inset), 0 2px 4px var(--shadow-near);
+  --metal: radial-gradient(ellipse at 24% 0%, #ffffffb0, transparent 65%), linear-gradient(155deg, var(--metal-light), var(--metal-base));
 }
 
 :root {
@@ -524,5 +528,9 @@
     --y4-accent-soft: #323542;
     --y4-accent-ink: #e2e4ee;
     --y4-danger-soft: #422831;
+    --glass: radial-gradient(ellipse at 14% 0%, var(--reflection), transparent 68%), linear-gradient(150deg, var(--glass-top), var(--glass-base) 78%);
+    --panel-shadow: inset 0 1px var(--glass-inset), 0 2px 5px var(--shadow-near), 0 16px 30px -16px var(--shadow-far);
+    --control-shadow: inset 0 1px var(--glass-inset), 0 2px 4px var(--shadow-near);
+    --metal: radial-gradient(ellipse at 24% 0%, #ffffffb0, transparent 65%), linear-gradient(155deg, var(--metal-light), var(--metal-base));
   }
 }
