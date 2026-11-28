@@ -110,7 +110,7 @@
   border: 1px solid var(--glass-edge);
   border-top-color: var(--glass-rim);
   border-radius: var(--radius);
-  background: var(--glass);
+  background: var(--card);
   box-shadow: var(--panel-shadow);
 }
 
@@ -218,7 +218,7 @@
   border: 1px solid var(--glass-edge);
   border-top-color: var(--glass-rim);
   border-radius: var(--radius);
-  background: var(--glass);
+  background: var(--card);
   box-shadow: var(--control-shadow);
 }
 
@@ -325,7 +325,7 @@
 .gym-nav-item:is([aria-current="page"], [data-state="open"]) {
   border-color: var(--glass-edge);
   border-top-color: var(--glass-rim);
-  background: var(--glass);
+  background: var(--card);
   box-shadow: var(--control-shadow);
   color: var(--foreground);
 }
@@ -361,7 +361,8 @@
   border-color: var(--glass-edge);
   border-top-color: var(--glass-rim);
   border-radius: var(--radius);
-  background: var(--glass);
+  background: var(--card);
+  color: var(--card-foreground);
   box-shadow: var(--panel-shadow);
 }
 
@@ -400,7 +401,7 @@
 }
 
 [data-slot="button"][data-variant="outline"] {
-  background: var(--glass);
+  background: var(--card);
 }
 
 [data-slot="button"][data-variant="destructive"] {
@@ -423,7 +424,7 @@
 
 .y4-account-header {
   border-color: var(--glass-edge);
-  background: color-mix(in srgb, var(--glass-base) 82%, transparent);
+  background: color-mix(in srgb, var(--background) 82%, transparent);
   box-shadow: inset 0 -1px var(--glass-rim), 0 6px 18px var(--shadow-near);
 }
 
@@ -433,7 +434,7 @@
 
 .y4-account-sidebar {
   border-color: var(--glass-edge);
-  background: var(--glass);
+  background: var(--card);
   box-shadow: var(--panel-shadow);
 }
 
@@ -462,7 +463,7 @@
 .y4-account-nav [aria-current="page"] {
   border-color: var(--glass-edge);
   border-top-color: var(--glass-rim);
-  background: var(--glass);
+  background: var(--card);
   box-shadow: var(--control-shadow);
   color: var(--foreground);
 }
@@ -479,7 +480,7 @@
 }
 
 [data-slot="sidebar-trigger"] {
-  background: var(--glass);
+  background: var(--card);
 }
 
 @media (prefers-color-scheme: dark) {
