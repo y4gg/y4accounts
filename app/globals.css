@@ -177,7 +177,11 @@
 
   body {
     @apply bg-background text-foreground;
-    background-image: var(--canvas-light);
+    background-image: radial-gradient(
+      ellipse 70rem 38rem at 68% 0%,
+      color-mix(in srgb, var(--border) 55%, var(--background)),
+      transparent
+    );
   }
 
   button:not(:disabled),

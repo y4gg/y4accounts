@@ -107,8 +107,8 @@
 
 .gym-panel {
   min-width: 0;
-  border: 1px solid var(--glass-edge);
-  border-top-color: var(--glass-rim);
+  border: 1px solid var(--border);
+  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--panel-shadow);
@@ -215,8 +215,8 @@
 
 .gym-row {
   min-width: 0;
-  border: 1px solid var(--glass-edge);
-  border-top-color: var(--glass-rim);
+  border: 1px solid var(--border);
+  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: var(--control-shadow);
@@ -323,8 +323,8 @@
 }
 
 .gym-nav-item:is([aria-current="page"], [data-state="open"]) {
-  border-color: var(--glass-edge);
-  border-top-color: var(--glass-rim);
+  border-color: var(--border);
+  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
   background: var(--card);
   box-shadow: var(--control-shadow);
   color: var(--foreground);
@@ -358,8 +358,8 @@
 [data-slot="card"] {
   position: relative;
   overflow: hidden;
-  border-color: var(--glass-edge);
-  border-top-color: var(--glass-rim);
+  border-color: var(--border);
+  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
   border-radius: var(--radius);
   background: var(--card);
   color: var(--card-foreground);
@@ -384,7 +384,7 @@
 
 [data-slot="button"] {
   min-height: var(--target-size);
-  border-color: var(--glass-edge);
+  border-color: var(--border);
   box-shadow: var(--control-shadow);
   transition: background-color var(--feedback-duration) ease, border-color var(--feedback-duration) ease, box-shadow var(--feedback-duration) ease, color var(--feedback-duration) ease;
 }
@@ -412,7 +412,7 @@
 
 [data-slot="input"] {
   min-height: var(--target-size);
-  border-color: var(--glass-edge);
+  border-color: var(--border);
   background: color-mix(in srgb, var(--background) 70%, transparent);
   box-shadow: var(--control-shadow);
 }
@@ -423,9 +423,9 @@
 }
 
 .y4-account-header {
-  border-color: var(--glass-edge);
+  border-color: var(--border);
   background: color-mix(in srgb, var(--background) 82%, transparent);
-  box-shadow: inset 0 -1px var(--glass-rim), 0 6px 18px var(--shadow-near);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--border) 70%, var(--background)), 0 6px 18px var(--shadow-near);
 }
 
 .y4-account-main {
@@ -433,13 +433,13 @@
 }
 
 .y4-account-sidebar {
-  border-color: var(--glass-edge);
+  border-color: var(--border);
   background: var(--card);
   box-shadow: var(--panel-shadow);
 }
 
 .y4-account-sidebar-header {
-  border-bottom: 1px solid var(--glass-edge);
+  border-bottom: 1px solid var(--border);
 }
 
 .y4-account-nav {
@@ -461,8 +461,8 @@
 }
 
 .y4-account-nav [aria-current="page"] {
-  border-color: var(--glass-edge);
-  border-top-color: var(--glass-rim);
+  border-color: var(--border);
+  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
   background: var(--card);
   box-shadow: var(--control-shadow);
   color: var(--foreground);
