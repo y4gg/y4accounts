@@ -12,42 +12,40 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
   const closeOnMobile = isMobile ? () => setOpenMobile(false) : undefined;
 
   return (
-    <div className="md:hidden">
-      <Sidebar className="y4-account-sidebar">
-        <SidebarHeader className="y4-account-sidebar-header pt-5 pb-6">
-          <BrandMark />
-        </SidebarHeader>
-        <SidebarContent>
-          <nav aria-label="Account navigation" className="y4-account-nav grid gap-1">
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal" aria-current="page">
-              <Link href="/account" onNavigate={closeOnMobile}>
-                <Settings2 aria-hidden="true" />
-                Account settings
+    <Sidebar className="y4-account-sidebar">
+      <SidebarHeader className="y4-account-sidebar-header px-5 pt-6 pb-6">
+        <BrandMark />
+      </SidebarHeader>
+      <SidebarContent className="px-4 pt-4">
+        <nav aria-label="Account navigation" className="y4-account-nav grid">
+          <Button asChild variant="ghost" size="sm" className="w-full" aria-current="page">
+            <Link href="/account" onNavigate={closeOnMobile}>
+              <Settings2 aria-hidden="true" />
+              Account settings
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="w-full">
+            <a href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
+              <ExternalLink aria-hidden="true" />
+              Y4 websites
+            </a>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="w-full">
+            <Link href="/login?switch=true" onNavigate={closeOnMobile}>
+              <LogIn aria-hidden="true" />
+              Sign in another account
+            </Link>
+          </Button>
+          {isAdmin ? (
+            <Button asChild variant="ghost" size="sm" className="w-full">
+              <Link href="/admin" onNavigate={closeOnMobile}>
+                <LayoutDashboard aria-hidden="true" />
+                Admin dashboard
               </Link>
             </Button>
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal">
-              <a href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
-                <ExternalLink aria-hidden="true" />
-                Y4 websites
-              </a>
-            </Button>
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal">
-              <Link href="/login?switch=true" onNavigate={closeOnMobile}>
-                <LogIn aria-hidden="true" />
-                Sign in another account
-              </Link>
-            </Button>
-            {isAdmin ? (
-              <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal">
-                <Link href="/admin" onNavigate={closeOnMobile}>
-                  <LayoutDashboard aria-hidden="true" />
-                  Admin dashboard
-                </Link>
-              </Button>
-            ) : null}
-          </nav>
-        </SidebarContent>
-      </Sidebar>
-    </div>
+          ) : null}
+        </nav>
+      </SidebarContent>
+    </Sidebar>
   );
 }

@@ -7,9 +7,9 @@ export default async function AdminPage() {
 
   return (
     <>
-      <header className="space-y-1.5">
-        <h1 className="text-3xl font-semibold tracking-tight">Admin dashboard</h1>
-        <p className="text-sm text-muted-foreground">See what’s happening across your identity layer.</p>
+      <header className="gym-panel gym-hero grid gap-2">
+        <h1 className="gym-page-title">Admin dashboard</h1>
+        <p className="max-w-xl text-base text-muted-foreground">See what’s happening across your identity layer.</p>
       </header>
       <OverviewStats
         userCount={counts?.userCount ?? null}

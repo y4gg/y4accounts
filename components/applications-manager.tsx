@@ -75,10 +75,10 @@ export function ApplicationsManager({ applications, compact = false }: { applica
   return (
     <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
       {!compact ? (
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <h1 className="text-3xl font-semibold tracking-tight">Applications</h1>
-            <p className="text-sm text-muted-foreground">Register Y4 apps that use OpenID Connect for sign-in.</p>
+        <header className="gym-panel gym-hero flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-2">
+            <h1 className="gym-page-title">Applications</h1>
+            <p className="max-w-xl text-base text-muted-foreground">Register Y4 apps that use OpenID Connect for sign-in.</p>
           </div>
           <DialogTrigger asChild>
             <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">

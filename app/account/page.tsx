@@ -67,10 +67,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           </nav>
         </header>
-        <main className="y4-account-main mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
-          <div className="space-y-1.5">
-            <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
-            <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>
+        <main className="y4-account-main mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
+          <div className="gym-panel gym-hero grid gap-2">
+            <h1 className="gym-page-title">Account settings</h1>
+            <p className="max-w-xl text-base text-muted-foreground">Manage your profile, security, and active sessions.</p>
           </div>
           <ProfileSettings
             initialName={session.user.name}
