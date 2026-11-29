@@ -59,21 +59,23 @@
 
   --background: var(--y4-canvas);
   --foreground: var(--y4-text);
-  --card: var(--y4-surface-top);
+  --card: #ffffff;
   --card-foreground: var(--y4-text);
   --popover: var(--y4-surface-top);
   --popover-foreground: var(--y4-text);
   --primary: var(--y4-action);
   --primary-foreground: var(--y4-action-ink);
-  --secondary: var(--y4-surface-base);
+  --secondary: #edeef2;
   --secondary-foreground: var(--y4-text);
-  --muted: var(--y4-surface-base);
+  --muted: #edeef2;
   --muted-foreground: var(--y4-muted);
   --accent: var(--y4-accent-soft);
   --accent-foreground: var(--y4-accent-ink);
-  --border: var(--y4-border);
-  --input: var(--y4-border);
-  --ring: var(--y4-action);
+  --border: #dfe0e7;
+  --input: #777c8b;
+  --ring: #565a6a;
+  --action-hover: #20222b;
+  --action-pressed: #15171d;
   --destructive: #a92739;
   --danger-surface: var(--y4-danger-soft);
   --success: #12654b;
@@ -114,6 +116,8 @@
     --popover-foreground: #f3f4f7;
     --primary: #e7e8ee;
     --primary-foreground: #22242c;
+    --action-hover: #ffffff;
+    --action-pressed: #ccced8;
     --secondary: #292c37;
     --secondary-foreground: #f3f4f7;
     --muted: #292c37;
@@ -145,6 +149,8 @@
   --popover-foreground: #f3f4f7;
   --primary: #e7e8ee;
   --primary-foreground: #22242c;
+  --action-hover: #ffffff;
+  --action-pressed: #ccced8;
   --secondary: #292c37;
   --secondary-foreground: #f3f4f7;
   --muted: #292c37;
@@ -177,11 +183,7 @@
 
   body {
     @apply bg-background text-foreground;
-    background-image: radial-gradient(
-      ellipse 70rem 38rem at 68% 0%,
-      color-mix(in srgb, var(--border) 55%, var(--background)),
-      transparent
-    );
+    background-image: var(--canvas-light);
   }
 
   button:not(:disabled),

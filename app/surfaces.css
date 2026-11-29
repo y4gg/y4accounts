@@ -107,10 +107,10 @@
 
 .gym-panel {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
+  border: 1px solid var(--glass-edge);
+  border-top-color: var(--glass-rim);
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--glass);
   box-shadow: var(--panel-shadow);
 }
 
@@ -215,10 +215,10 @@
 
 .gym-row {
   min-width: 0;
-  border: 1px solid var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
+  border: 1px solid var(--glass-edge);
+  border-top-color: var(--glass-rim);
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--glass);
   box-shadow: var(--control-shadow);
 }
 
@@ -323,9 +323,9 @@
 }
 
 .gym-nav-item:is([aria-current="page"], [data-state="open"]) {
-  border-color: var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
-  background: var(--card);
+  border-color: var(--glass-edge);
+  border-top-color: var(--glass-rim);
+  background: var(--glass);
   box-shadow: var(--control-shadow);
   color: var(--foreground);
 }
@@ -358,21 +358,12 @@
 [data-slot="card"] {
   position: relative;
   overflow: hidden;
-  border-color: var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
+  border-color: var(--glass-edge);
+  border-top-color: var(--glass-rim);
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--glass);
   color: var(--card-foreground);
   box-shadow: var(--panel-shadow);
-}
-
-[data-slot="card"]::before {
-  position: absolute;
-  inset: 0 10% auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--glass-rim), transparent);
-  content: "";
-  pointer-events: none;
 }
 
 [data-slot="card-header"],
@@ -383,15 +374,7 @@
 }
 
 [data-slot="button"] {
-  min-height: var(--target-size);
-  border-color: var(--border);
-  box-shadow: var(--control-shadow);
   transition: background-color var(--feedback-duration) ease, border-color var(--feedback-duration) ease, box-shadow var(--feedback-duration) ease, color var(--feedback-duration) ease;
-}
-
-[data-slot="button"]:hover:not(:disabled) {
-  border-color: var(--ring);
-  box-shadow: var(--control-shadow), 0 7px 14px var(--shadow-near);
 }
 
 [data-slot="button"][data-variant="default"] {
@@ -411,21 +394,15 @@
 }
 
 [data-slot="input"] {
-  min-height: var(--target-size);
-  border-color: var(--border);
-  background: color-mix(in srgb, var(--background) 70%, transparent);
-  box-shadow: var(--control-shadow);
-}
-
-[data-slot="input"]:focus-visible {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 28%, transparent), var(--control-shadow);
+  border-color: var(--input);
+  background-color: var(--well);
+  box-shadow: var(--well-inset);
 }
 
 .y4-account-header {
-  border-color: var(--border);
-  background: color-mix(in srgb, var(--background) 82%, transparent);
-  box-shadow: inset 0 -1px color-mix(in srgb, var(--border) 70%, var(--background)), 0 6px 18px var(--shadow-near);
+  border-color: var(--glass-edge);
+  background: color-mix(in srgb, var(--glass-base) 76%, transparent);
+  box-shadow: inset 0 -1px var(--glass-rim), 0 6px 18px var(--shadow-near);
 }
 
 .y4-account-main {
@@ -433,13 +410,13 @@
 }
 
 .y4-account-sidebar {
-  border-color: var(--border);
-  background: var(--card);
+  border-color: var(--glass-edge);
+  background: var(--glass);
   box-shadow: var(--panel-shadow);
 }
 
 .y4-account-sidebar-header {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-edge);
 }
 
 .y4-account-nav {
@@ -449,10 +426,17 @@
 .y4-account-nav [data-slot="button"] {
   min-height: 3rem;
   justify-content: flex-start;
+  gap: 0.75rem;
+  padding-inline: 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.75rem;
   color: var(--muted-foreground);
   font-weight: 600;
+}
+
+.y4-account-nav [data-slot="button"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .y4-account-nav [data-slot="button"]:hover {
@@ -461,9 +445,9 @@
 }
 
 .y4-account-nav [aria-current="page"] {
-  border-color: var(--border);
-  border-top-color: color-mix(in srgb, var(--border) 70%, var(--card));
-  background: var(--card);
+  border-color: var(--glass-edge);
+  border-top-color: var(--glass-rim);
+  background: var(--glass);
   box-shadow: var(--control-shadow);
   color: var(--foreground);
 }
@@ -480,7 +464,7 @@
 }
 
 [data-slot="sidebar-trigger"] {
-  background: var(--card);
+  background: var(--glass);
 }
 
 @media (prefers-color-scheme: dark) {
