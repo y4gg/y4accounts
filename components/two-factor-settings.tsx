@@ -120,9 +120,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
     <div className="flex items-center justify-between gap-4 py-4">
       <div className="space-y-1">
         <p className="text-sm font-medium">Two-factor authentication</p>
-        <p className="text-xs text-muted-foreground">
-          {enabled ? "On · Authenticator app" : "Require an authenticator code at password sign-in."}
-        </p>
+        {enabled ? <p className="text-xs text-muted-foreground">On · Authenticator app</p> : null}
       </div>
       <Dialog open={step !== null} onOpenChange={(open) => {
         if (!pending) {

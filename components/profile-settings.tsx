@@ -47,7 +47,6 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
         <Card>
           <CardHeader>
             <CardTitle><h2>Profile details</h2></CardTitle>
-            <CardDescription>These details are shown anywhere your Y4 identity appears.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex items-center gap-3">

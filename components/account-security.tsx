@@ -110,10 +110,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
 
   return (
     <div className="grid gap-3 py-4">
-      <div className="space-y-1">
-        <p className="text-sm font-medium">Connected sign-in providers</p>
-        <p className="text-xs text-muted-foreground">Connect a provider that uses your Y4 email address.</p>
-      </div>
+      <p className="text-sm font-medium">Connected sign-in providers</p>
       <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
           <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -141,10 +138,7 @@ function PasskeySettings() {
   return (
     <div className="grid gap-3 pt-4">
       <div className="flex items-center justify-between gap-4">
-        <div className="space-y-1">
-          <p className="text-sm font-medium">Passkeys</p>
-          <p className="text-xs text-muted-foreground">Sign in with your device or a security key.</p>
-        </div>
+        <p className="text-sm font-medium">Passkeys</p>
         <AccountActionDialog
           trigger={<Button type="button" size="sm" variant="outline">Add passkey</Button>}
           title="Add passkey"

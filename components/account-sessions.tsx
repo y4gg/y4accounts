@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 
 export type AccountSession = {
@@ -49,7 +49,6 @@ export function AccountSessions({ sessions }: { sessions: AccountSession[] }) {
     <Card>
       <CardHeader>
         <CardTitle><h2>Active sessions</h2></CardTitle>
-        <CardDescription>Devices currently signed in to your account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ul className="grid gap-4">
