@@ -88,6 +88,39 @@
     linear-gradient(155deg, var(--metal-light), var(--metal-base));
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas-light: radial-gradient(ellipse 70rem 38rem at 68% 0%, #292d3b, transparent);
+    --glass-top: #292d39;
+    --glass-base: #1b1d26;
+    --glass-rim: #ffffff37;
+    --glass-edge: #3a4050;
+    --reflection: #c3ccef14;
+    --glass-inset: #ffffff0e;
+    --shadow-near: #05060b83;
+    --shadow-far: #05060b9c;
+    --well: #161820;
+    --well-shadow: #0007;
+    --metal-light: #f5f7fc;
+    --metal-base: #9da7bb;
+    --metal-ink: #252b37;
+    --action-glint: #ffffff92;
+    --scrim: #080a12a6;
+    --glass:
+      radial-gradient(ellipse at 14% 0%, var(--reflection), transparent 68%),
+      linear-gradient(150deg, var(--glass-top), var(--glass-base) 78%);
+    --panel-shadow:
+      inset 0 1px var(--glass-inset),
+      0 2px 5px var(--shadow-near),
+      0 16px 30px -16px var(--shadow-far);
+    --control-shadow: inset 0 1px var(--glass-inset), 0 2px 4px var(--shadow-near);
+    --well-inset: inset 0 2px 5px var(--well-shadow);
+    --metal:
+      radial-gradient(ellipse at 24% 0%, #ffffffb0, transparent 65%),
+      linear-gradient(155deg, var(--metal-light), var(--metal-base));
+  }
+}
+
 .gym-page {
   width: 100%;
   max-width: 48rem;
