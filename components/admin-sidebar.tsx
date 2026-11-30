@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, KeyRound, LayoutDashboard, Settings2 } from "lucide-react";
+import { ChevronRight, KeyRound, LayoutDashboard, Settings2, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
@@ -12,6 +12,7 @@ const navigation = [
     label: "Administration",
     items: [
       { href: "/admin", label: "Overview", icon: LayoutDashboard },
+      { href: "/admin/users", label: "Users", icon: Users },
       { href: "/admin/applications", label: "Applications", icon: KeyRound },
     ],
   },
@@ -37,7 +38,7 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
                 <Link
                   className="gym-nav-item gym-focus"
                   href={href}
-                  aria-current={href === pathname ? "page" : undefined}
+                  aria-current={href === pathname || (href !== "/admin" && pathname.startsWith(`${href}/`)) ? "page" : undefined}
                   onNavigate={onNavigate}
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />

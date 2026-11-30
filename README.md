@@ -31,7 +31,9 @@ After applying the migrations, use a trusted PostgreSQL connection to assign the
 UPDATE "user" SET "role" = 'admin' WHERE "email" = 'admin@example.com';
 ```
 
-Existing accounts and new signups receive the `user` role by default. An admin can assign roles to other accounts through Better Auth's `setRole` API.
+Existing accounts and new signups receive the `user` role by default. Open **Users** in the admin dashboard (`/admin/users`) to find accounts, update profiles, assign roles, lock profile editing, require two-factor authentication, revoke sessions, or apply and lift bans. Another administrator can manage your own account access.
+
+Requiring two-factor authentication ends the user's existing sessions. At the next sign-in, the user must set up an authenticator app or verify with an authenticator or recovery code before accessing Y4 Accounts or completing a connected app's sign-in. Bans and session revocation invalidate Y4 Accounts sessions and provider-held tokens. Connected apps manage the sessions they have already established.
 
 ## Connect a Y4 app
 

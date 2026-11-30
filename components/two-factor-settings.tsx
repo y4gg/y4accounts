@@ -17,12 +17,12 @@ import { authClient } from "@/lib/auth-client";
 type Step =
   | { name: "setup" | "manage" | "disable" | "regenerate" }
   | { name: "verify"; setupKey: string; qrCode: string | null; codes: string[] }
-  | { name: "recovery"; codes: string[] };
+  | { name: "recovery"; codes: string[]; result?: unknown };
 
 const copy = {
   setup: {
     title: "Set up two-factor authentication",
-    description: "Enter your password to connect an authenticator app.",
+    description: "Connect an authenticator app to your Y4 account.",
     action: "Continue",
   },
   verify: {
@@ -50,7 +50,12 @@ const copy = {
   },
 };
 
-export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
+export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollmentComplete }: {
+  enabled: boolean;
+  required: boolean;
+  hasPassword: boolean;
+  onEnrollmentComplete?: (data: unknown) => Promise<boolean>;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<Step | null>(null);
   const [pending, setPending] = useState(false);
@@ -61,7 +66,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
     event.preventDefault();
     if (!step) return;
     const data = new FormData(event.currentTarget);
-    const password = String(data.get("password") ?? "");
+    const password = hasPassword ? String(data.get("password") ?? "") : undefined;
     setError("");
     setPending(true);
 
@@ -80,13 +85,13 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
           break;
         }
         case "verify": {
-          const { error } = await authClient.twoFactor.verifyTotp({ code: String(data.get("code")) });
+          const { data: result, error } = await authClient.twoFactor.verifyTotp({ code: String(data.get("code")) });
           if (error) {
             setError(error.message || "That code could not be verified. Try again.");
             return;
           }
-          setStep({ name: "recovery", codes: step.codes });
-          router.refresh();
+          setStep({ name: "recovery", codes: step.codes, result });
+          if (!onEnrollmentComplete) router.refresh();
           break;
         }
         case "disable": {
@@ -116,14 +121,28 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
     }
   }
 
+  async function finishEnrollment(result: unknown) {
+    setPending(true);
+    setError("");
+    try {
+      if (await onEnrollmentComplete?.(result)) return;
+    } catch {
+      // Keep the recovery codes visible so the user can retry after saving them.
+    } finally {
+      setPending(false);
+    }
+    setError("Sign-in could not continue. Save your recovery codes, then return to your app and start again.");
+  }
+
+  const finishingEnrollment = step?.name === "recovery" && !!onEnrollmentComplete;
   return (
     <div className="flex items-center justify-between gap-4 py-3">
       <div className="space-y-1">
         <p className="text-sm font-medium">Two-factor authentication</p>
-        {enabled ? <p className="text-xs text-muted-foreground">On · Authenticator app</p> : null}
+        {enabled ? <p className="text-xs text-muted-foreground">{required ? "Required by an administrator" : "On · Authenticator app"}</p> : null}
       </div>
       <Dialog open={step !== null} onOpenChange={(open) => {
-        if (!pending) {
+        if (!pending && !finishingEnrollment) {
           setError("");
           setStep(open ? { name: enabled ? "manage" : "setup" } : null);
         }
@@ -131,25 +150,28 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
         <DialogTrigger asChild>
           <Button type="button" variant="ghost" className="h-9 px-3">{enabled ? "Manage" : "Set up"}</Button>
         </DialogTrigger>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto" showCloseButton={!pending}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto" showCloseButton={!pending && !finishingEnrollment}>
           {step && content ? (
             <>
               <DialogHeader>
                 <DialogTitle>{content.title}</DialogTitle>
-                <DialogDescription>{content.description}</DialogDescription>
+                <DialogDescription>{step.name === "manage" && required ? "An administrator requires two-factor authentication at sign-in." : content.description}</DialogDescription>
               </DialogHeader>
               {step.name === "manage" ? (
                 <div className="grid gap-2 sm:justify-items-start">
                   <Button type="button" variant="outline" onClick={() => setStep({ name: "regenerate" })}>Generate new recovery codes</Button>
-                  <Button type="button" variant="outline" className="h-auto min-h-9 whitespace-normal py-2" onClick={() => setStep({ name: "disable" })}>Turn off two-factor authentication</Button>
+                  {!required ? <Button type="button" variant="outline" className="h-auto min-h-9 whitespace-normal py-2" onClick={() => setStep({ name: "disable" })}>Turn off two-factor authentication</Button> : null}
                 </div>
               ) : step.name === "recovery" ? (
                 <>
                   <ul className="grid select-text grid-cols-2 gap-2 rounded-md border bg-muted p-4 font-mono text-sm">
                     {step.codes.map((code) => <li key={code}>{code}</li>)}
                   </ul>
+                  {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
                   <DialogFooter>
-                    <DialogClose asChild><Button type="button" autoFocus>Done</Button></DialogClose>
+                    {onEnrollmentComplete
+                      ? <Button type="button" autoFocus disabled={pending} onClick={() => void finishEnrollment(step.result)}>{pending ? "Continuing…" : "Done"}</Button>
+                      : <DialogClose asChild><Button type="button" autoFocus>Done</Button></DialogClose>}
                   </DialogFooter>
                 </>
               ) : (
@@ -168,12 +190,12 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
                         <Input id="totp-setup-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus disabled={pending} />
                       </div>
                     </>
-                  ) : (
+                  ) : hasPassword ? (
                     <div className="grid gap-2">
                       <Label htmlFor="two-factor-password">Password</Label>
                       <Input id="two-factor-password" type="password" name="password" autoComplete="current-password" required autoFocus disabled={pending} />
                     </div>
-                  )}
+                  ) : null}
                   {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
                   <DialogFooter>
                     <DialogClose asChild><Button type="button" variant="outline" disabled={pending}>Cancel</Button></DialogClose>

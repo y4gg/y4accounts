@@ -47,10 +47,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <ProfileSettings
             initialName={session.user.name}
             initialEmail={session.user.email}
+            profileLocked={!!session.user.profileLocked}
             hasPassword={signInMethods.some((method) => method.providerId === "credential" && method.hasPassword)}
             providers={enabledSocialProviders.map((id) => ({ id, connected: signInMethods.some((method) => method.providerId === id) }))}
             providerError={socialAuthError(error, "connect")}
             twoFactorEnabled={!!session.user.twoFactorEnabled}
+            twoFactorRequired={!!session.user.twoFactorRequired}
             sessions={sessions}
           />
         </main>

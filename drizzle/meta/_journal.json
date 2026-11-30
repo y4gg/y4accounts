@@ -36,6 +36,13 @@
       "when": 1795724828094,
       "tag": "0004_last_login_method",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796082039967,
+      "tag": "0005_admin_user_policies",
+      "breakpoints": true
     }
   ]
 }

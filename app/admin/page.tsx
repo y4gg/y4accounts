@@ -1,5 +1,8 @@
+import Link from "next/link";
+
 import { ApplicationsManager } from "@/components/applications-manager";
 import { OverviewStats } from "@/components/overview-stats";
+import { Button } from "@/components/ui/button";
 import { getApplications, getOverviewCounts } from "@/lib/data";
 
 export default async function AdminPage() {
@@ -9,7 +12,10 @@ export default async function AdminPage() {
     <>
       <header className="gym-panel gym-hero grid gap-2">
         <h1 className="gym-page-title">Admin dashboard</h1>
-        <p className="max-w-xl text-base text-muted-foreground">See what’s happening across your identity layer.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-base text-muted-foreground">Manage Y4 Accounts users and connected applications.</p>
+          <Button asChild variant="outline" className="h-10 px-4"><Link href="/admin/users">Manage users</Link></Button>
+        </div>
       </header>
       <OverviewStats
         userCount={counts?.userCount ?? null}

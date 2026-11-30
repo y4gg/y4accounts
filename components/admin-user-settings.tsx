@@ -1,0 +1,197 @@
+"use client";
+
+import { useState, useTransition } from "react";
+
+import { manageUserAction } from "@/app/admin/users/actions";
+import { AccountActionDialog } from "@/components/account-action-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { AdminUser } from "@/lib/admin-users";
+
+const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+const dateTimeFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
+const selectClassName = "gym-focus h-10 rounded-lg border border-input bg-background px-2.5 text-sm";
+
+export function AdminUserSettings({ user, isAdmin, isSelf, banned }: {
+  user: AdminUser;
+  isAdmin: boolean;
+  isSelf: boolean;
+  banned: boolean;
+}) {
+  const [pending, startTransition] = useTransition();
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
+
+  async function save(operation: Parameters<typeof manageUserAction>[1], data: FormData, message: string) {
+    setFeedback(null);
+    const result = await manageUserAction(user.id, operation, data);
+    if (!result.error) setFeedback({ message, error: false });
+    return result.error;
+  }
+
+  function submit(event: React.FormEvent<HTMLFormElement>, operation: "profile" | "access", message: string) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(async () => {
+      try {
+        const error = await save(operation, data, message);
+        if (error) setFeedback({ message: error, error: true });
+      } catch {
+        setFeedback({ message: "Could not save your changes. Try again.", error: true });
+      }
+    });
+  }
+
+  return (
+    <div className="grid gap-4">
+      {feedback ? <Alert role={feedback.error ? "alert" : "status"} variant={feedback.error ? "destructive" : "default"}><AlertDescription>{feedback.message}</AlertDescription></Alert> : null}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(17rem,0.8fr)]">
+        <div className="grid gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Profile</h2></CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
+                <div className="grid gap-2">
+                  <Label htmlFor="admin-user-name">Full name</Label>
+                  <Input id="admin-user-name" name="name" defaultValue={user.name} maxLength={200} required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="admin-user-email">Email address</Label>
+                  <Input id="admin-user-email" name="email" type="email" key={user.email} defaultValue={user.email} maxLength={254} required disabled={isSelf} />
+                  <p className="text-xs text-muted-foreground">
+                    {user.emailVerified ? "Verified." : "Unverified."}
+                    {isSelf ? " Another administrator can change this address." : " Changing the email clears verification and signs out all sessions."}
+                  </p>
+                </div>
+                <Button className="h-10 justify-self-start px-4" type="submit" disabled={pending}>Save profile</Button>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Access and sign-in</h2></CardTitle>
+              {isSelf ? <CardDescription>Another administrator can change your access settings.</CardDescription> : null}
+            </CardHeader>
+            <CardContent>
+              <form className="grid gap-4" onSubmit={(event) => submit(event, "access", "Access settings saved.")}>
+                <fieldset className="grid gap-4" disabled={isSelf || pending}>
+                  <div className="grid gap-2">
+                    <Label htmlFor="admin-user-role">Role</Label>
+                    <select className={selectClassName} id="admin-user-role" name="role" defaultValue={isAdmin ? "admin" : "user"}>
+                      <option value="user">User</option>
+                      <option value="admin">Administrator</option>
+                    </select>
+                  </div>
+                  <div className="grid gap-3 divide-y">
+                    <div className="flex items-start gap-3 pb-3">
+                      <Checkbox className="mt-0.5" id="admin-profile-locked" name="profileLocked" defaultChecked={user.profileLocked} aria-describedby="admin-profile-locked-help" />
+                      <div className="grid gap-1">
+                        <Label htmlFor="admin-profile-locked">Lock profile editing</Label>
+                        <p id="admin-profile-locked-help" className="text-sm text-muted-foreground">Only an administrator can edit this user’s profile.</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <Checkbox className="mt-0.5" id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
+                      <div className="grid gap-1">
+                        <Label htmlFor="admin-two-factor-required">Require two-factor authentication</Label>
+                        <p id="admin-two-factor-help" className="text-sm text-muted-foreground">
+                          Require an authenticator app or recovery code at sign-in. {user.twoFactorEnabled ? "The user is enrolled." : "The user will be prompted to enroll."}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+                {!isSelf ? (
+                  <>
+                    <p className="text-xs text-muted-foreground">Changing the role or requiring 2FA signs out all sessions.</p>
+                    <Button className="h-10 justify-self-start px-4" type="submit" disabled={pending}>Save access settings</Button>
+                  </>
+                ) : null}
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid gap-4">
+          <Card>
+            <CardHeader><CardTitle><h2>Account activity</h2></CardTitle></CardHeader>
+            <CardContent className="grid gap-4">
+              <dl className="grid gap-2 text-sm">
+                <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Joined</dt><dd>{dateFormat.format(user.createdAt)}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Last sign-in method</dt><dd className="wrap-anywhere capitalize">{user.lastLoginMethod ?? "Unknown"}</dd></div>
+                <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Active sessions</dt><dd className="tabular-nums">{user.activeSessions}</dd></div>
+              </dl>
+              {!isSelf ? (
+                <AccountActionDialog
+                  trigger={<Button type="button" className="h-10 justify-self-start px-4" variant="outline">Revoke sessions</Button>}
+                  title="Revoke all sessions?"
+                  confirmLabel="Revoke sessions"
+                  description={`Sign out ${user.email} from Y4 Accounts and revoke tokens issued to connected apps.`}
+                  pendingLabel="Revoking…"
+                  onConfirm={(data) => save("revoke", data, "Sessions revoked.")}
+                />
+              ) : null}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>{banned ? "Account banned" : "Account status"}</h2></CardTitle>
+              <CardDescription>
+                {banned
+                  ? user.banExpires ? `Banned until ${dateTimeFormat.format(user.banExpires)} UTC.` : "Permanently banned."
+                  : "This account can sign in."}
+              </CardDescription>
+            </CardHeader>
+            {(banned || !isSelf) ? (
+              <CardContent className="grid gap-4">
+                {banned && user.banReason ? <p className="wrap-anywhere whitespace-pre-wrap text-sm">{user.banReason}</p> : null}
+                {!isSelf && (banned ? (
+                  <AccountActionDialog
+                    trigger={<Button type="button" className="h-10 justify-self-start px-4" variant="outline">Unban user</Button>}
+                    title="Unban user?"
+                    confirmLabel="Unban user"
+                    description={`Restore sign-in access for ${user.email}.`}
+                    pendingLabel="Unbanning…"
+                    onConfirm={(data) => save("unban", data, "Ban lifted.")}
+                  />
+                ) : (
+                  <AccountActionDialog
+                    trigger={<Button type="button" className="h-10 justify-self-start px-4" variant="destructive">Ban user</Button>}
+                    title="Ban user?"
+                    confirmLabel="Ban user"
+                    description={`Block sign-in for ${user.email}, end all Y4 Accounts sessions, and revoke connected-app tokens.`}
+                    pendingLabel="Banning…"
+                    destructive
+                    onConfirm={(data) => save("ban", data, "User banned.")}
+                  >
+                    <div className="grid gap-2">
+                      <Label htmlFor="ban-duration">Duration</Label>
+                      <select id="ban-duration" className={selectClassName} name="duration" defaultValue="permanent">
+                        <option value="permanent">Permanent</option>
+                        <option value="1d">1 day</option>
+                        <option value="7d">7 days</option>
+                        <option value="30d">30 days</option>
+                      </select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="ban-reason">Reason (optional)</Label>
+                      <Textarea id="ban-reason" name="reason" maxLength={500} />
+                    </div>
+                  </AccountActionDialog>
+                ))}
+              </CardContent>
+            ) : null}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

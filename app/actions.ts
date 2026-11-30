@@ -2,12 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { APIError } from "better-auth/api";
 
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { needsTwoFactor } from "@/lib/account-policy";
 import { user } from "@/lib/db/schema";
+import { getCurrentSession } from "@/lib/session";
 
 export async function updateProfileAction(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -17,10 +19,13 @@ export async function updateProfileAction(formData: FormData) {
   if (requestHeaders.get("origin") !== auth.options.baseURL) {
     return { ok: false, error: "Open Account settings in Y4 Accounts and try again." };
   }
-  const currentSession = await auth.api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
+  const currentSession = await getCurrentSession();
   if (!currentSession) return { ok: false, error: "Sign in again before saving profile changes." };
+  if (needsTwoFactor(currentSession)) return { ok: false, error: "Complete two-factor authentication first." };
 
-  await db.update(user).set({ name, updatedAt: new Date() }).where(eq(user.id, currentSession.user.id));
+  const [updated] = await db.update(user).set({ name, updatedAt: new Date() })
+    .where(and(eq(user.id, currentSession.user.id), eq(user.profileLocked, false))).returning({ id: user.id });
+  if (!updated) return { ok: false, error: "An administrator has locked profile editing for this account." };
   revalidatePath("/account");
   return { ok: true, name };
 }
@@ -30,8 +35,9 @@ export async function setPasswordAction(newPassword: string) {
   if (requestHeaders.get("origin") !== auth.options.baseURL) {
     return { error: "Open Account settings in Y4 Accounts and try again." };
   }
-  const currentSession = await auth.api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
+  const currentSession = await getCurrentSession();
   if (!currentSession) return { error: "Sign in again before adding a password." };
+  if (needsTwoFactor(currentSession)) return { error: "Complete two-factor authentication first." };
   if (!currentSession.user.emailVerified) return { error: "Verify your email before adding a password." };
 
   const { sessionConfig } = await auth.$context;
