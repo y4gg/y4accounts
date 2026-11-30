@@ -117,7 +117,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 py-4">
+    <div className="flex items-center justify-between gap-4 py-3">
       <div className="space-y-1">
         <p className="text-sm font-medium">Two-factor authentication</p>
         {enabled ? <p className="text-xs text-muted-foreground">On · Authenticator app</p> : null}
@@ -129,7 +129,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
         }
       }}>
         <DialogTrigger asChild>
-          <Button type="button" variant="outline" size="sm">{enabled ? "Manage" : "Set up"}</Button>
+          <Button type="button" variant="ghost" className="h-9 px-3">{enabled ? "Manage" : "Set up"}</Button>
         </DialogTrigger>
         <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto" showCloseButton={!pending}>
           {step && content ? (

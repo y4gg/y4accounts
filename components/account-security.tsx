@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Trash2 } from "lucide-react";
 
 import { setPasswordAction } from "@/app/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
@@ -29,16 +30,16 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
   const passwordAction = hasPassword ? "Change password" : "Add password";
 
   return (
-    <Card>
+    <Card className="gap-4">
       <CardHeader>
         <CardTitle><h2>Security</h2></CardTitle>
       </CardHeader>
       <CardContent className="divide-y">
-        <div className="grid gap-3 pb-4">
+        <div className="grid gap-2 pb-3">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm font-medium">Password</p>
             <AccountActionDialog
-              trigger={<Button type="button" variant="outline" size="sm">{hasPassword ? "Change" : "Add password"}</Button>}
+              trigger={<Button type="button" variant="ghost" className="h-9 px-3">{hasPassword ? "Change" : "Add password"}</Button>}
               title={passwordAction}
               description={hasPassword ? "Changing your password signs out your other sessions." : "Add a password to sign in with your email address."}
               pendingLabel="Saving password…"
@@ -75,7 +76,7 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
           {passwordStatus ? <p role="status" className="text-xs text-muted-foreground">{passwordStatus}</p> : null}
         </div>
         {hasPassword ? <TwoFactorSettings enabled={twoFactorEnabled} /> : (
-          <div className="space-y-1 py-4">
+          <div className="space-y-1 py-3">
             <p className="text-sm font-medium">Two-factor authentication</p>
             <p className="text-xs text-muted-foreground">Add a password to set up an authenticator app for password sign-in.</p>
           </div>
@@ -109,7 +110,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
   }
 
   return (
-    <div className="grid gap-3 py-4">
+    <div className="grid gap-2 py-3">
       <p className="text-sm font-medium">Connected sign-in providers</p>
       <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
@@ -119,7 +120,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
               {socialProviderNames[id]}
             </span>
             {connected ? <Badge variant="secondary">Connected</Badge> : (
-              <Button type="button" variant="outline" size="sm" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+              <Button type="button" variant="ghost" className="h-9 px-3" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
                 {pending === id ? "Connecting…" : "Connect"}
               </Button>
             )}
@@ -136,11 +137,11 @@ function PasskeySettings() {
   const [message, setMessage] = useState("");
 
   return (
-    <div className="grid gap-3 pt-4">
+    <div className="grid gap-2 pt-3">
       <div className="flex items-center justify-between gap-4">
         <p className="text-sm font-medium">Passkeys</p>
         <AccountActionDialog
-          trigger={<Button type="button" size="sm" variant="outline">Add passkey</Button>}
+          trigger={<Button type="button" variant="ghost" className="h-9 px-3">Add passkey</Button>}
           title="Add passkey"
           description="Choose where to save your passkey when your browser prompts you."
           pendingLabel="Waiting for your device…"
@@ -204,7 +205,12 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <AccountActionDialog
-      trigger={<Button type="button" variant="destructive">Delete account</Button>}
+      trigger={(
+        <Button type="button" variant="ghost" className="h-11 w-full justify-start gap-3 px-3 text-destructive hover:text-destructive">
+          <Trash2 aria-hidden="true" />
+          Delete account
+        </Button>
+      )}
       title="Delete your account?"
       description={hasPassword ? `${warning} Enter your password to confirm.` : warning}
       confirmLabel="Delete account"

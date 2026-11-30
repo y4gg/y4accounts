@@ -44,11 +44,11 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,1fr)]">
       <div className="grid gap-4">
-        <Card>
+        <Card className="gap-4">
           <CardHeader>
             <CardTitle><h2>Profile details</h2></CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-5">
             <div className="flex items-center gap-3">
               <Avatar aria-hidden="true" size="lg">
                 <AvatarFallback>{initials}</AvatarFallback>
