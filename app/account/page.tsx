@@ -55,7 +55,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             providerError={socialAuthError(error, "connect")}
             twoFactorEnabled={!!session.user.twoFactorEnabled}
             sessions={sessions}
-            lastLoginMethod={session.user.lastLoginMethod}
           />
         </main>
       </div>

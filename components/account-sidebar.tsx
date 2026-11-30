@@ -11,30 +11,34 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
   const closeOnMobile = isMobile ? () => setOpenMobile(false) : undefined;
 
   return (
-    <Sidebar className="y4-account-sidebar">
-      <SidebarHeader className="y4-account-sidebar-header px-5 pt-6 pb-6">
+    <Sidebar className="y4-account-sidebar md:flex md:flex-col">
+      <SidebarHeader className="y4-account-sidebar-header shrink-0 px-5 pt-6 pb-6">
         <BrandMark />
       </SidebarHeader>
       <SidebarContent className="px-4 pt-3">
-        <nav aria-label="Account navigation" className="grid gap-1">
-          <Link className="gym-nav-item gym-focus" href="/account" aria-current="page" onNavigate={closeOnMobile}>
-            <Settings2 className="size-5 shrink-0" aria-hidden="true" />
-            Account settings
-          </Link>
-          <a className="gym-nav-item gym-focus" href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
-            <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
-            Y4 websites
-          </a>
-          <Link className="gym-nav-item gym-focus" href="/login?switch=true" onNavigate={closeOnMobile}>
-            <LogIn className="size-5 shrink-0" aria-hidden="true" />
-            Sign in another account
-          </Link>
-          {isAdmin ? (
-            <Link className="gym-nav-item gym-focus" href="/admin" onNavigate={closeOnMobile}>
-              <LayoutDashboard className="size-5 shrink-0" aria-hidden="true" />
-              Admin dashboard
+        <nav aria-label="Account navigation" className="flex flex-1 flex-col gap-4">
+          <div className="grid gap-1">
+            <Link className="gym-nav-item gym-focus" href="/account" aria-current="page" onNavigate={closeOnMobile}>
+              <Settings2 className="size-5 shrink-0" aria-hidden="true" />
+              Account settings
             </Link>
-          ) : null}
+            <a className="gym-nav-item gym-focus" href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
+              <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
+              Y4 websites
+            </a>
+          </div>
+          <div className="mt-auto grid gap-1 border-t pt-3">
+            {isAdmin ? (
+              <Link className="gym-nav-item gym-focus" href="/admin" onNavigate={closeOnMobile}>
+                <LayoutDashboard className="size-5 shrink-0" aria-hidden="true" />
+                Admin dashboard
+              </Link>
+            ) : null}
+            <Link className="gym-nav-item gym-focus" href="/login?switch=true" onNavigate={closeOnMobile}>
+              <LogIn className="size-5 shrink-0" aria-hidden="true" />
+              Sign in another account
+            </Link>
+          </div>
         </nav>
       </SidebarContent>
     </Sidebar>

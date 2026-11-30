@@ -12,16 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
+import type { SocialProvider } from "@/lib/social-auth";
 
-function loginMethodLabel(method: string | null | undefined) {
-  if (!method) return "Not available";
-  if (method === "email") return "Email and password";
-  if (method === "passkey") return "Passkey";
-  return socialProviderNames[method as SocialProvider] ?? method;
-}
-
-export function ProfileSettings({ initialName, initialEmail, hasPassword, providers, providerError, twoFactorEnabled, sessions, lastLoginMethod }: {
+export function ProfileSettings({ initialName, initialEmail, hasPassword, providers, providerError, twoFactorEnabled, sessions }: {
   initialName: string;
   initialEmail: string;
   hasPassword: boolean;
@@ -29,7 +22,6 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
   providerError: string;
   twoFactorEnabled: boolean;
   sessions: AccountSession[];
-  lastLoginMethod?: string | null;
 }) {
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
@@ -66,10 +58,6 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
                 <p className="break-words font-medium">{initialName}</p>
                 <p className="text-muted-foreground">Personal account</p>
               </div>
-            </div>
-            <div className="grid gap-1 border-t pt-4">
-              <p className="text-xs font-medium text-muted-foreground">Last sign-in method</p>
-              <p className="text-sm">{loginMethodLabel(lastLoginMethod)}</p>
             </div>
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
               <div className="grid gap-2">
