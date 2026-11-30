@@ -73,7 +73,7 @@ export function Sidebar({ children, className }: React.PropsWithChildren<{ class
       data-state={open ? "expanded" : "collapsed"}
       className={cn(
         "sticky top-0 hidden h-svh shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:block",
-        open ? "w-52 lg:w-60" : "w-0 overflow-hidden border-r-0",
+        open ? "w-72" : "w-0 overflow-hidden border-r-0",
         className,
       )}
     >
@@ -86,7 +86,7 @@ export function SidebarTrigger({ className, ...props }: React.ComponentProps<typ
   const { toggleSidebar } = useSidebar();
 
   return (
-    <Button type="button" variant="outline" size="icon" className={className} onClick={toggleSidebar} {...props}>
+    <Button type="button" variant="outline" size="icon" className={cn("border-input hover:border-ring", className)} onClick={toggleSidebar} {...props}>
       <PanelLeft aria-hidden="true" />
       <span className="sr-only">Toggle navigation</span>
     </Button>

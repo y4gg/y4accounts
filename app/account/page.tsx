@@ -1,12 +1,8 @@
-import Link from "next/link";
 import { and, desc, eq, gt, isNotNull } from "drizzle-orm";
-import { ExternalLink } from "lucide-react";
 import { userAgentFromString } from "next/server";
 
 import { AccountSidebar } from "@/components/account-sidebar";
-import { BrandMark } from "@/components/brand-mark";
 import { ProfileSettings } from "@/components/profile-settings";
-import { Button } from "@/components/ui/button";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { enabledSocialProviders, hasAdminRole } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -43,35 +39,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     <SidebarProvider>
       <AccountSidebar isAdmin={isAdmin} />
       <div className="min-h-svh min-w-0 flex-1">
-        <header className="y4-account-header sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-          <nav aria-label="Account navigation" className="mx-auto flex min-h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <SidebarTrigger className="md:hidden" aria-label="Open account navigation" />
-              <div className="shrink-0"><BrandMark /></div>
-            </div>
-            <div className="hidden shrink-0 items-center justify-end gap-2 sm:flex">
-              <Button asChild variant="ghost" size="sm">
-                <a href="https://y4.gg" target="_blank" rel="noreferrer">
-                  <ExternalLink aria-hidden="true" />
-                  Y4 websites
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/login?switch=true">Sign in another account</Link>
-              </Button>
-              {isAdmin ? (
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/admin">Admin dashboard</Link>
-                </Button>
-              ) : null}
-            </div>
-          </nav>
-        </header>
-        <main className="y4-account-main mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
-          <div className="space-y-1.5">
-            <h1 className="text-3xl font-semibold tracking-tight">Account settings</h1>
-            <p className="text-sm text-muted-foreground">Manage your profile, security, and active sessions.</p>
-          </div>
+        <main className="y4-account-main mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 md:py-10">
+          <header className="flex min-h-11 items-center justify-between gap-3">
+            <h1 className="text-[2rem] leading-[1.08] font-bold tracking-[-0.055em] sm:text-[2.5rem]">Account settings</h1>
+            <SidebarTrigger className="size-11 md:hidden" aria-label="Open account navigation" />
+          </header>
           <ProfileSettings
             initialName={session.user.name}
             initialEmail={session.user.email}
@@ -80,7 +52,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             providerError={socialAuthError(error, "connect")}
             twoFactorEnabled={!!session.user.twoFactorEnabled}
             sessions={sessions}
-            lastLoginMethod={session.user.lastLoginMethod}
           />
         </main>
       </div>

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ExternalLink, LayoutDashboard, LogIn, Settings2 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 
 export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
@@ -12,42 +11,36 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
   const closeOnMobile = isMobile ? () => setOpenMobile(false) : undefined;
 
   return (
-    <div className="md:hidden">
-      <Sidebar className="y4-account-sidebar">
-        <SidebarHeader className="y4-account-sidebar-header pt-5 pb-6">
-          <BrandMark />
-        </SidebarHeader>
-        <SidebarContent>
-          <nav aria-label="Account navigation" className="y4-account-nav grid gap-1">
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal" aria-current="page">
-              <Link href="/account" onNavigate={closeOnMobile}>
-                <Settings2 aria-hidden="true" />
-                Account settings
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal">
-              <a href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
-                <ExternalLink aria-hidden="true" />
-                Y4 websites
-              </a>
-            </Button>
-            <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal">
-              <Link href="/login?switch=true" onNavigate={closeOnMobile}>
-                <LogIn aria-hidden="true" />
-                Sign in another account
-              </Link>
-            </Button>
+    <Sidebar className="y4-account-sidebar md:flex md:flex-col">
+      <SidebarHeader className="y4-account-sidebar-header shrink-0 px-5 pt-6 pb-6">
+        <BrandMark />
+      </SidebarHeader>
+      <SidebarContent className="px-4 pt-3">
+        <nav aria-label="Account navigation" className="flex flex-1 flex-col gap-4">
+          <div className="grid gap-1">
+            <Link className="gym-nav-item gym-focus" href="/account" aria-current="page" onNavigate={closeOnMobile}>
+              <Settings2 className="size-5 shrink-0" aria-hidden="true" />
+              Account settings
+            </Link>
+            <a className="gym-nav-item gym-focus" href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
+              <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
+              Y4 websites
+            </a>
+          </div>
+          <div className="mt-auto grid gap-1 border-t pt-3">
             {isAdmin ? (
-              <Button asChild variant="ghost" size="sm" className="w-full justify-start font-normal">
-                <Link href="/admin" onNavigate={closeOnMobile}>
-                  <LayoutDashboard aria-hidden="true" />
-                  Admin dashboard
-                </Link>
-              </Button>
+              <Link className="gym-nav-item gym-focus" href="/admin" onNavigate={closeOnMobile}>
+                <LayoutDashboard className="size-5 shrink-0" aria-hidden="true" />
+                Admin dashboard
+              </Link>
             ) : null}
-          </nav>
-        </SidebarContent>
-      </Sidebar>
-    </div>
+            <Link className="gym-nav-item gym-focus" href="/login?switch=true" onNavigate={closeOnMobile}>
+              <LogIn className="size-5 shrink-0" aria-hidden="true" />
+              Sign in another account
+            </Link>
+          </div>
+        </nav>
+      </SidebarContent>
+    </Sidebar>
   );
 }

@@ -15,6 +15,8 @@ import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 type AuthMode = "login" | "register";
 type SignInStep = "credentials" | "authenticator" | "recovery";
 
+const authActionClassName = "h-11 w-full gap-2 px-4 text-base font-semibold";
+
 export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false }: {
   mode: AuthMode;
   providers: SocialProvider[];
@@ -129,6 +131,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
             inputMode={isRecovery ? "text" : "numeric"}
             pattern={isRecovery ? undefined : "[0-9]{6}"}
             maxLength={isRecovery ? undefined : 6}
+            className="h-11 px-3"
             required
             autoFocus
             disabled={pending !== null}
@@ -138,7 +141,9 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
           </p>
         </div>
         {feedback}
-        <Button type="submit" disabled={pending !== null}>{pending ? "Verifying…" : "Verify and sign in"}</Button>
+        <Button type="submit" className={authActionClassName} disabled={pending !== null}>
+          {pending ? "Verifying…" : "Verify and sign in"}
+        </Button>
         <div className="flex flex-wrap justify-between gap-2">
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => {
             setError("");
@@ -154,24 +159,22 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
   }
 
   return (
-    <form className="grid gap-5" onSubmit={handleSubmit}>
+    <form className="grid gap-4" onSubmit={handleSubmit}>
       {isRegister ? (
         <div className="grid gap-2">
           <Label htmlFor="name">Your name</Label>
-          <Input id="name" name="name" placeholder="Ada Lovelace" autoComplete="name" required />
+          <Input className="h-11 px-3" id="name" name="name" placeholder="Ada Lovelace" autoComplete="name" required />
         </div>
       ) : null}
       <div className="grid gap-2">
         <Label htmlFor="email">Email address</Label>
-        <Input id="email" name="email" type="email" placeholder="you@company.com" autoComplete="email" required />
+        <Input className="h-11 px-3" id="email" name="email" type="email" placeholder="you@company.com" autoComplete="email" required />
       </div>
       <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="password">Password</Label>
-        </div>
+        <Label htmlFor="password">Password</Label>
         <div className="relative">
           <Input
-            className="pr-11"
+            className="h-11 pr-12 pl-3"
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
@@ -184,7 +187,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
           <Button
             variant="ghost"
             size="icon-sm"
-            className="absolute top-0.5 right-0.5 text-muted-foreground"
+            className="absolute top-1 right-1 size-9 text-muted-foreground"
             type="button"
             aria-label={showPassword ? "Hide password" : "Show password"}
             onClick={() => setShowPassword((visible) => !visible)}
@@ -200,20 +203,22 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
         </div>
       ) : null}
       {feedback}
-      <Button type="submit" disabled={pending !== null} className="w-full">
-        {pending === "form" ? <LoaderCircle className="animate-spin" /> : null}
-        {pending === "form" ? "Working…" : isRegister ? "Create account" : "Sign in"}
-      </Button>
-      {!isRegister ? (
-        <Button type="button" variant="outline" disabled={pending !== null} onClick={signInWithPasskey} className="w-full">
-          {pending === "passkey" ? <LoaderCircle className="animate-spin" /> : <KeyRound />}
-          {pending === "passkey" ? "Waiting for your device…" : "Sign in with a passkey"}
+      <div className="grid gap-2">
+        <Button type="submit" disabled={pending !== null} className={authActionClassName}>
+          {pending === "form" ? <LoaderCircle className="animate-spin" /> : null}
+          {pending === "form" ? "Working…" : isRegister ? "Create account" : "Sign in"}
         </Button>
-      ) : null}
+        {!isRegister ? (
+          <Button type="button" variant="secondary" disabled={pending !== null} onClick={signInWithPasskey} className={authActionClassName}>
+            {pending === "passkey" ? <LoaderCircle className="animate-spin" /> : <KeyRound />}
+            {pending === "passkey" ? "Waiting for your device…" : "Sign in with a passkey"}
+          </Button>
+        ) : null}
+      </div>
       {providers.length ? (
         <div className="grid gap-2 border-t pt-4">
           {providers.map((provider) => (
-            <Button key={provider} type="button" variant="outline" disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
+            <Button key={provider} type="button" variant="outline" className={authActionClassName} disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
               {pending === provider ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <SocialProviderIcon provider={provider} />}
               Continue with {socialProviderNames[provider]}
             </Button>

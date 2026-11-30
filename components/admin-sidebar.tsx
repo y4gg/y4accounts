@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { KeyRound, LayoutDashboard, Settings2 } from "lucide-react";
+import { ChevronRight, KeyRound, LayoutDashboard, Settings2 } from "lucide-react";
 
 import { BrandMark } from "@/components/brand-mark";
-import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 
 const navigation = [
@@ -28,24 +27,23 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Admin navigation" className="grid gap-5">
+    <nav aria-label="Admin navigation" className="grid gap-6">
       {navigation.map(({ label, items }) => (
-        <div key={label}>
-          <p className="px-2 pb-1.5 text-xs font-medium text-muted-foreground">{label}</p>
-          <ul className="grid gap-0.5">
+        <div key={label} className="grid gap-1">
+          <p className="px-3 text-xs font-semibold text-muted-foreground">{label}</p>
+          <ul className="grid gap-1">
             {items.map(({ href, label: title, icon: Icon }) => (
               <li key={href}>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="w-full justify-start font-normal hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
+                <Link
+                  className="gym-nav-item gym-focus"
+                  href={href}
+                  aria-current={href === pathname ? "page" : undefined}
+                  onNavigate={onNavigate}
                 >
-                  <Link href={href} aria-current={href === pathname ? "page" : undefined} onNavigate={onNavigate}>
-                    <Icon aria-hidden="true" />
-                    {title}
-                  </Link>
-                </Button>
+                  <Icon className="size-5 shrink-0" aria-hidden="true" />
+                  <span className="flex-1">{title}</span>
+                  <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ul>
@@ -59,11 +57,11 @@ export function AdminSidebar() {
   const { setOpenMobile, isMobile } = useSidebar();
 
   return (
-    <Sidebar>
-      <SidebarHeader className="pt-5 pb-6">
+    <Sidebar className="y4-account-sidebar">
+      <SidebarHeader className="y4-account-sidebar-header px-5 pt-6 pb-6">
         <BrandMark />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="px-4 pt-3">
         <AdminNavigation onNavigate={isMobile ? () => setOpenMobile(false) : undefined} />
       </SidebarContent>
     </Sidebar>
@@ -71,5 +69,5 @@ export function AdminSidebar() {
 }
 
 export function AdminMobileNavigation() {
-  return <SidebarTrigger className="md:hidden" aria-label="Open admin navigation" />;
+  return <SidebarTrigger className="size-11 md:hidden" aria-label="Open admin navigation" />;
 }

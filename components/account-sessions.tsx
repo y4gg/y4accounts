@@ -1,13 +1,13 @@
 "use client";
 
-import { Monitor, Smartphone } from "lucide-react";
+import { LogOut, Monitor, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
 
 export type AccountSession = {
@@ -46,10 +46,9 @@ export function AccountSessions({ sessions }: { sessions: AccountSession[] }) {
   }
 
   return (
-    <Card>
+    <Card className="gap-4">
       <CardHeader>
         <CardTitle><h2>Active sessions</h2></CardTitle>
-        <CardDescription>Devices currently signed in to your account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <ul className="grid gap-4">
@@ -76,11 +75,13 @@ export function AccountSessions({ sessions }: { sessions: AccountSession[] }) {
             <AlertDescription>{feedback.message}</AlertDescription>
           </Alert>
         ) : null}
-        <div className="grid gap-2">
-          <Button type="button" variant="outline" onClick={() => void signOut("other")} disabled={pending !== null || sessions.length < 2}>
+        <div className="grid gap-1 border-t pt-2">
+          <Button type="button" variant="ghost" className="h-11 justify-start gap-3 px-3" onClick={() => void signOut("other")} disabled={pending !== null || sessions.length < 2}>
+            <Monitor aria-hidden="true" />
             {pending === "other" ? "Signing out…" : "Sign out other sessions"}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => void signOut("current")} disabled={pending !== null}>
+          <Button type="button" variant="ghost" className="h-11 justify-start gap-3 px-3" onClick={() => void signOut("current")} disabled={pending !== null}>
+            <LogOut aria-hidden="true" />
             {pending === "current" ? "Signing out…" : "Sign out"}
           </Button>
         </div>
