@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CircleAlert, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, CircleAlert, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
 import { createApplicationAction, deleteApplicationAction } from "@/app/admin/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -81,8 +81,8 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             <p className="max-w-xl text-base text-muted-foreground">Register Y4 apps that use OpenID Connect for sign-in.</p>
           </div>
           <DialogTrigger asChild>
-            <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
-              <Plus /> Add application
+            <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
+              <Plus aria-hidden="true" /> Add application
             </Button>
           </DialogTrigger>
         </header>
@@ -95,10 +95,13 @@ export function ApplicationsManager({ applications, compact = false }: { applica
       ) : null}
       <Card className="gap-4 overflow-hidden py-0">
         {compact ? (
-          <CardHeader className="flex items-center justify-between px-4 pt-4 sm:px-6">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 sm:px-6">
             <CardTitle><h2>Your applications</h2></CardTitle>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/admin/applications">Manage all</Link>
+            <Button asChild variant="secondary" className="h-10 gap-2 px-3">
+              <Link href="/admin/applications">
+                Manage all
+                <ChevronRight aria-hidden="true" />
+              </Link>
             </Button>
           </CardHeader>
         ) : null}
@@ -177,8 +180,8 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             <CardDescription>No applications yet.</CardDescription>
             {compact ? (
               <DialogTrigger asChild>
-                <Button type="button" variant="outline" aria-disabled={isPending} className="aria-disabled:opacity-50">
-                  <Plus /> Add your first app
+                <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
+                  <Plus aria-hidden="true" /> Add your first app
                 </Button>
               </DialogTrigger>
             ) : null}
