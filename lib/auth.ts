@@ -68,7 +68,7 @@ export const auth = betterAuth({
     accountLinking: { disableImplicitLinking: true },
     encryptOAuthTokens: true,
   },
-  onAPIError: { errorURL: new URL("/login", issuer).href },
+  onAPIError: { errorURL: new URL("/auth/error", issuer).href },
   disabledPaths: ["/token", "/oauth2/create-client"],
   emailAndPassword: {
     enabled: true,
@@ -157,7 +157,11 @@ export const auth = betterAuth({
       jwks: { keyPairConfig: { alg: "RS256" } },
       disableSettingJwtHeader: true,
     }),
-    twoFactor({ allowPasswordless: true }),
+    twoFactor({
+      allowPasswordless: true,
+      // Better Auth accepts the previous TOTP interval, giving expired codes 30 seconds of grace.
+      totpOptions: { period: 30 },
+    }),
     oauthProvider({
       loginPage: "/login",
       signup: { page: "/register" },

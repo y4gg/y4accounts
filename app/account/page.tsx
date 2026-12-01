@@ -2,24 +2,29 @@ import { and, desc, eq, gt, isNotNull } from "drizzle-orm";
 import { userAgentFromString } from "next/server";
 
 import { AccountSidebar } from "@/components/account-sidebar";
+import { AuthErrorScreen } from "@/components/auth-shell";
 import { ProfileSettings } from "@/components/profile-settings";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { enabledSocialProviders, hasAdminRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { account, session as sessionTable } from "@/lib/db/schema";
-import { socialAuthError } from "@/lib/social-auth";
+import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { requireSession } from "@/lib/session";
 
-export default async function AccountPage({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
-  const session = await requireSession();
-  const [activeSessions, signInMethods, { error }] = await Promise.all([
+export default async function AccountPage({ searchParams }: {
+  searchParams: Promise<{ error?: string | string[]; provider?: string | string[] }>;
+}) {
+  const [session, { error, provider }] = await Promise.all([requireSession(), searchParams]);
+  const setupError = socialAuthSetupError(error, provider);
+  if (setupError) return <AuthErrorScreen {...setupError} returnTo="/account" />;
+
+  const [activeSessions, signInMethods] = await Promise.all([
     db.select({ id: sessionTable.id, userAgent: sessionTable.userAgent, createdAt: sessionTable.createdAt })
       .from(sessionTable)
       .where(and(eq(sessionTable.userId, session.user.id), gt(sessionTable.expiresAt, new Date())))
       .orderBy(desc(sessionTable.createdAt)),
     db.select({ providerId: account.providerId, hasPassword: isNotNull(account.password).mapWith(Boolean) })
       .from(account).where(eq(account.userId, session.user.id)),
-    searchParams,
   ]);
 
   const sessions = activeSessions.map((entry) => {

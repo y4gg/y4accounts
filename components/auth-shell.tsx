@@ -5,10 +5,11 @@ import type { ReactNode } from "react";
 import { AccountSwitchBack } from "@/components/account-switch-back";
 import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { enabledSocialProviders } from "@/lib/auth";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
-import { socialAuthError } from "@/lib/social-auth";
+import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
 export function AuthShell({ title, description, back, children, footer, after }: {
@@ -38,8 +39,31 @@ export function AuthShell({ title, description, back, children, footer, after }:
   );
 }
 
+const returnLabels = {
+  "/login": "Go to Y4 sign-in",
+  "/register": "Back to registration",
+  "/account": "Back to Account settings",
+  "/login?switch=true": "Back to sign in",
+  "/register?switch=true": "Back to registration",
+};
+
+export function AuthErrorScreen({ title, description, returnTo = "/login", back }: {
+  title: string;
+  description: string;
+  returnTo?: keyof typeof returnLabels;
+  back?: ReactNode;
+}) {
+  return (
+    <AuthShell title={title} description={description} back={back}>
+      <Button asChild className="h-11 w-full text-base font-semibold">
+        <Link href={returnTo}>{returnLabels[returnTo]}</Link>
+      </Button>
+    </AuthShell>
+  );
+}
+
 export function InvalidSignInRequest() {
-  return <AuthShell title="Sign-in request unavailable" description="Return to your app and start sign-in again." />;
+  return <AuthErrorScreen title="Sign-in request unavailable" description="Return to your app and start sign-in again." />;
 }
 
 export async function AuthPage({ mode, searchParams }: {
@@ -52,6 +76,12 @@ export async function AuthPage({ mode, searchParams }: {
 
   const switchingAccount = !oauthQuery && params.switch === "true";
   const session = oauthQuery ? null : await getCurrentSession();
+  const setupError = socialAuthSetupError(params.error, params.provider);
+  const back = switchingAccount ? <AccountSwitchBack accountId={session?.user.id} /> : null;
+  if (setupError) {
+    const page = mode === "register" ? "/register" : "/login";
+    return <AuthErrorScreen {...setupError} back={back} returnTo={switchingAccount ? `${page}?switch=true` : page} />;
+  }
   if (!switchingAccount && session) redirect(getSignedInPath(session));
 
   const isRegister = mode === "register";
@@ -62,7 +92,7 @@ export async function AuthPage({ mode, searchParams }: {
     <AuthShell
       title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : isRegister ? "Create your account" : "Welcome back"}
       description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one y4 account across all y4 apps." : "Sign in with your y4 account."}
-      back={switchingAccount ? <AccountSwitchBack accountId={session?.user.id} /> : null}
+      back={back}
       after={(
         <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
           By continuing, you agree to the y4 terms and privacy policy.
