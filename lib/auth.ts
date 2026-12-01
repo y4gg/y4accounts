@@ -59,7 +59,7 @@ export const auth = betterAuth({
     accountLinking: { disableImplicitLinking: true },
     encryptOAuthTokens: true,
   },
-  onAPIError: { errorURL: new URL("/login", issuer).href },
+  onAPIError: { errorURL: new URL("/auth/error", issuer).href },
   disabledPaths: ["/token", "/oauth2/create-client"],
   emailAndPassword: {
     enabled: true,

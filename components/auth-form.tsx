@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient, followAuthRedirect } from "@/lib/auth-client";
-import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
+import { socialAuthErrorURL, socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 type AuthMode = "login" | "register";
 type SignInStep = "credentials" | "authenticator" | "recovery";
@@ -85,14 +85,19 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
 
   async function signInWithProvider(provider: SocialProvider) {
     const fallback = `Could not continue with ${socialProviderNames[provider]}. Try again.`;
+    const returnTo = isRegister ? "/register" : "/login";
     setPending(provider);
     setError("");
     try {
       const { data, error } = await authClient.signIn.social({
         provider,
         callbackURL: "/",
-        errorCallbackURL: isRegister ? "/register" : "/login",
+        errorCallbackURL: socialAuthErrorURL(returnTo, provider),
       });
+      if (error && "code" in error && error.code === "PROVIDER_NOT_FOUND") {
+        window.location.assign(socialAuthErrorURL(returnTo, provider, "oauth_provider_not_found"));
+        return;
+      }
       if (error || !followAuthRedirect(data)) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);
     } catch {
       setError(fallback);

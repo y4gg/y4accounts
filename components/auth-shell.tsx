@@ -4,10 +4,11 @@ import type { ReactNode } from "react";
 
 import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { enabledSocialProviders } from "@/lib/auth";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
-import { socialAuthError } from "@/lib/social-auth";
+import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
 export function AuthShell({ title, description, children, footer, after }: {
@@ -35,8 +36,28 @@ export function AuthShell({ title, description, children, footer, after }: {
   );
 }
 
+const returnLabels = {
+  "/login": "Go to Y4 sign-in",
+  "/register": "Back to registration",
+  "/account": "Back to Account settings",
+};
+
+export function AuthErrorScreen({ title, description, returnTo = "/login" }: {
+  title: string;
+  description: string;
+  returnTo?: keyof typeof returnLabels;
+}) {
+  return (
+    <AuthShell title={title} description={description}>
+      <Button asChild className="h-11 w-full text-base font-semibold">
+        <Link href={returnTo}>{returnLabels[returnTo]}</Link>
+      </Button>
+    </AuthShell>
+  );
+}
+
 export function InvalidSignInRequest() {
-  return <AuthShell title="Sign-in request unavailable" description="Return to your app and start sign-in again." />;
+  return <AuthErrorScreen title="Sign-in request unavailable" description="Return to your app and start sign-in again." />;
 }
 
 export async function AuthPage({ mode, searchParams }: {
@@ -46,6 +67,9 @@ export async function AuthPage({ mode, searchParams }: {
   const params = await searchParams;
   const oauthQuery = await getVerifiedOAuthQuery(params);
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
+
+  const setupError = socialAuthSetupError(params.error, params.provider);
+  if (setupError) return <AuthErrorScreen {...setupError} returnTo={mode === "register" ? "/register" : "/login"} />;
 
   const switchingAccount = params.switch === "true";
   if (!oauthQuery && !switchingAccount) {

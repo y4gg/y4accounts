@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient, followAuthRedirect } from "@/lib/auth-client";
-import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
+import { socialAuthErrorURL, socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 type ProviderConnection = { id: SocialProvider; connected: boolean };
 
@@ -96,7 +96,15 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
     setError("");
     setPending(provider);
     try {
-      const result = await authClient.linkSocial({ provider, callbackURL: "/account", errorCallbackURL: "/account" });
+      const result = await authClient.linkSocial({
+        provider,
+        callbackURL: "/account",
+        errorCallbackURL: socialAuthErrorURL("/account", provider),
+      });
+      if (result.error && "code" in result.error && result.error.code === "PROVIDER_NOT_FOUND") {
+        window.location.assign(socialAuthErrorURL("/account", provider, "oauth_provider_not_found"));
+        return;
+      }
       if (result.error && "code" in result.error && result.error.code === "SESSION_NOT_FRESH") {
         setError("Sign out and sign back in before connecting a provider.");
       } else if (result.error || !followAuthRedirect(result.data)) {
