@@ -51,7 +51,7 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
   }
 
   return (
-    <AuthShell title={`Continue to ${name}`} description={`Sign in at ${callback.host} with ${session.user.email}.`}>
+    <AuthShell title={`Share your account information with ${name}?`} description={`Sign in at ${callback.host} with ${session.user.email}.`}>
       <p className="text-sm">This app is requesting</p>
       <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-muted-foreground">
         {scopes.map((scope) => <li key={scope}>{scopeLabels[scope] ?? scope}</li>)}

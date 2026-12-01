@@ -35,6 +35,7 @@ function readApplicationDetails(formData: FormData) {
   const description = String(formData.get("description") ?? "").trim();
   const websiteUrl = String(formData.get("websiteUrl") ?? "").trim();
   const redirectUris = [...new Set(String(formData.get("redirectUris") ?? "").split(/\r?\n/).map((uri) => uri.trim()).filter(Boolean))];
+  const skipConsent = formData.has("skipConsent");
 
   if (!name || name.length > 120 || !description || description.length > 1000) {
     return { ok: false as const, error: "Add a name up to 120 characters and a description up to 1,000 characters." };
@@ -46,7 +47,7 @@ function readApplicationDetails(formData: FormData) {
     return { ok: false as const, error: callbackError };
   }
 
-  return { ok: true as const, name, description, websiteUrl, redirectUris };
+  return { ok: true as const, name, description, websiteUrl, redirectUris, skipConsent };
 }
 
 function revalidateApplications() {
@@ -62,7 +63,7 @@ export async function createApplicationAction(formData: FormData) {
   }
   const details = readApplicationDetails(formData);
   if (!details.ok) return details;
-  const { name, description, websiteUrl, redirectUris } = details;
+  const { name, description, websiteUrl, redirectUris, skipConsent } = details;
   if (!redirectUris.length) return { ok: false as const, error: callbackError };
 
   try {
@@ -78,7 +79,7 @@ export async function createApplicationAction(formData: FormData) {
         grant_types: ["authorization_code"],
         token_endpoint_auth_method: "client_secret_basic",
         require_pkce: true,
-        skip_consent: true,
+        skip_consent: skipConsent,
       },
     });
 
@@ -103,7 +104,7 @@ export async function updateApplicationAction(id: string, formData: FormData) {
   }
   const details = readApplicationDetails(formData);
   if (!details.ok) return details;
-  const { name, description, websiteUrl, redirectUris } = details;
+  const { name, description, websiteUrl, redirectUris, skipConsent } = details;
 
   try {
     // Managed registrations are shared by all admins, including legacy rows with no owner.
@@ -122,6 +123,7 @@ export async function updateApplicationAction(id: string, formData: FormData) {
         name,
         uri: websiteUrl || null,
         redirectUris,
+        skipConsent,
         metadata: { ...current.metadata, description },
         updatedAt: new Date(),
       }).where(eq(oauthClient.id, id));
