@@ -65,7 +65,10 @@ export const auth = betterAuth({
   trustedOrigins: [issuer],
   socialProviders,
   account: {
-    accountLinking: { disableImplicitLinking: true },
+    accountLinking: {
+      allowDifferentEmails: true,
+      disableImplicitLinking: true,
+    },
     encryptOAuthTokens: true,
   },
   onAPIError: { errorURL: new URL("/auth/error", issuer).href },
