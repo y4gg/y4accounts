@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import { sendAccountEmail, sendVerificationEmail } from "@/lib/email";
 import { emailSignInCode, emailSignInLink } from "@/lib/email-sign-in";
 import { isAccountBanned, needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
+import { authRateLimit, rateLimitOptions } from "@/lib/auth-rate-limit";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { isLoopbackHost, validateApplicationRedirectUri } from "@/lib/oauth-callbacks";
@@ -75,6 +76,7 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
   },
   onAPIError: { errorURL: new URL("/auth/error", issuer).href },
+  rateLimit: rateLimitOptions,
   disabledPaths: [
     "/token", "/oauth2/create-client",
     "/magic-link/verify",
@@ -82,7 +84,13 @@ export const auth = betterAuth({
     "/email-otp/request-password-reset", "/forget-password/email-otp", "/email-otp/reset-password",
     "/email-otp/request-email-change", "/email-otp/change-email",
   ],
-  advanced: { backgroundTasks: { handler: (task) => after(() => task) } },
+  advanced: {
+    backgroundTasks: { handler: (task) => after(() => task) },
+    ipAddress: {
+      ipAddressHeaders: [process.env.BETTER_AUTH_IP_HEADER?.trim().toLowerCase() || "x-forwarded-for"],
+      trustedProxies: process.env.BETTER_AUTH_TRUSTED_PROXIES?.split(",").map((proxy) => proxy.trim()).filter(Boolean),
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -229,6 +237,7 @@ export const auth = betterAuth({
     }),
   },
   plugins: [
+    authRateLimit,
     multiSession({ maximumSessions: 5 }),
     lastLoginMethod({ storeInDatabase: true }),
     admin({ defaultRole: "user" }),
