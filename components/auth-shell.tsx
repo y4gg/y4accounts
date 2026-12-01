@@ -13,8 +13,8 @@ import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
 export function AuthShell({ title, description, back, children, footer, after }: {
-  title: string;
-  description: string;
+  title: ReactNode;
+  description?: ReactNode;
   back?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
@@ -27,8 +27,8 @@ export function AuthShell({ title, description, back, children, footer, after }:
         <Card>
           <CardHeader>
             {back}
-            <CardTitle className="break-words text-xl tracking-tight"><h1>{title}</h1></CardTitle>
-            <CardDescription className="break-words">{description}</CardDescription>
+            <CardTitle className="wrap-anywhere text-2xl leading-tight tracking-tight"><h1>{title}</h1></CardTitle>
+            {description ? <CardDescription className="wrap-anywhere text-base">{description}</CardDescription> : null}
           </CardHeader>
           {children ? <CardContent>{children}</CardContent> : null}
           {footer ? <CardFooter className="justify-center text-center text-sm">{footer}</CardFooter> : null}
