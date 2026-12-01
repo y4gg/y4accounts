@@ -17,12 +17,13 @@ type SignInStep = "credentials" | "authenticator" | "recovery";
 
 const authActionClassName = "h-11 w-full gap-2 px-4 text-base font-semibold";
 
-export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false, requiredTwoFactor = false }: {
+export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false, switchingAccount = false, requiredTwoFactor = false }: {
   mode: AuthMode;
   providers: SocialProvider[];
   initialError: string;
   oauthSignIn?: boolean;
   promptCreate?: boolean;
+  switchingAccount?: boolean;
   requiredTwoFactor?: boolean;
 }) {
   const isRegister = mode === "register";
@@ -93,10 +94,11 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
     setPending(provider);
     setError("");
     try {
+      const errorPage = isRegister ? "/register" : "/login";
       const { data, error } = await authClient.signIn.social({
         provider,
         callbackURL: "/",
-        errorCallbackURL: isRegister ? "/register" : "/login",
+        errorCallbackURL: `${errorPage}${switchingAccount ? "?switch=true" : ""}`,
       });
       if (error || !followAuthRedirect(data)) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);
     } catch {

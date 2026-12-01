@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { AccountSwitchBack } from "@/components/account-switch-back";
 import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,9 +11,10 @@ import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query"
 import { socialAuthError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
-export function AuthShell({ title, description, children, footer, after }: {
+export function AuthShell({ title, description, back, children, footer, after }: {
   title: string;
   description: string;
+  back?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
   after?: ReactNode;
@@ -23,6 +25,7 @@ export function AuthShell({ title, description, children, footer, after }: {
         <div className="justify-self-center"><BrandMark /></div>
         <Card>
           <CardHeader>
+            {back}
             <CardTitle className="break-words text-xl tracking-tight"><h1>{title}</h1></CardTitle>
             <CardDescription className="break-words">{description}</CardDescription>
           </CardHeader>
@@ -47,11 +50,9 @@ export async function AuthPage({ mode, searchParams }: {
   const oauthQuery = await getVerifiedOAuthQuery(params);
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
 
-  const switchingAccount = params.switch === "true";
-  if (!oauthQuery && !switchingAccount) {
-    const session = await getCurrentSession();
-    if (session) redirect(getSignedInPath(session));
-  }
+  const switchingAccount = !oauthQuery && params.switch === "true";
+  const session = oauthQuery ? null : await getCurrentSession();
+  if (!switchingAccount && session) redirect(getSignedInPath(session));
 
   const isRegister = mode === "register";
   const otherPage = isRegister ? "/login" : "/register";
@@ -61,6 +62,7 @@ export async function AuthPage({ mode, searchParams }: {
     <AuthShell
       title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : isRegister ? "Create your account" : "Welcome back"}
       description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one Y4 account across all Y4 apps." : "Sign in with your Y4 account."}
+      back={switchingAccount ? <AccountSwitchBack accountId={session?.user.id} /> : null}
       after={(
         <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
           By continuing, you agree to the Y4 Accounts terms and privacy policy.
@@ -79,6 +81,7 @@ export async function AuthPage({ mode, searchParams }: {
         mode={mode}
         oauthSignIn={!!oauthQuery}
         promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
+        switchingAccount={switchingAccount}
         providers={enabledSocialProviders}
         initialError={socialAuthError(params.error, "sign-in")}
       />

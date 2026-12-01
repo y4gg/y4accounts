@@ -11,6 +11,7 @@ export async function getApplications(): Promise<ApplicationSummary[] | null> {
       id: oauthClient.id,
       name: oauthClient.name,
       clientId: oauthClient.clientId,
+      uri: oauthClient.uri,
       redirectUris: oauthClient.redirectUris,
       createdAt: oauthClient.createdAt,
       disabled: oauthClient.disabled,
