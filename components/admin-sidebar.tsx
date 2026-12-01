@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, KeyRound, LayoutDashboard, Settings2 } from "lucide-react";
 
-import { BrandMark } from "@/components/brand-mark";
+import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 
 const navigation = [
@@ -59,7 +59,7 @@ export function AdminSidebar() {
   return (
     <Sidebar className="y4-account-sidebar">
       <SidebarHeader className="y4-account-sidebar-header px-5 pt-6 pb-6">
-        <BrandMark />
+        <AccountBrand />
       </SidebarHeader>
       <SidebarContent className="px-4 pt-3">
         <AdminNavigation onNavigate={isMobile ? () => setOpenMobile(false) : undefined} />

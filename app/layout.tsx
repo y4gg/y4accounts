@@ -12,7 +12,7 @@ const barlowSemiCondensed = Barlow_Semi_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "y4",
+  title: "y4 Account",
   description: "Identity infrastructure for every app you build.",
 };
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ExternalLink, LayoutDashboard, LogIn, Settings2 } from "lucide-react";
 
-import { BrandMark } from "@/components/brand-mark";
+import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 
 export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
@@ -13,7 +13,7 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
   return (
     <Sidebar className="y4-account-sidebar md:flex md:flex-col">
       <SidebarHeader className="y4-account-sidebar-header shrink-0 px-5 pt-6 pb-6">
-        <BrandMark />
+        <AccountBrand />
       </SidebarHeader>
       <SidebarContent className="px-4 pt-3">
         <nav aria-label="Account navigation" className="flex flex-1 flex-col gap-4">
