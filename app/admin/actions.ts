@@ -8,23 +8,26 @@ import { headers } from "next/headers";
 import { auth, oidcScopes } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { oauthClient } from "@/lib/db/schema";
+import { isLoopbackHost, isWildcardCallbackUrl } from "@/lib/oauth-callbacks";
 import { requireAdminSession } from "@/lib/session";
 
 const issuer = new URL(auth.options.baseURL);
-const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
-const callbackError = "Enter up to 20 exact callback URLs without wildcards or fragments. Local development supports HTTP loopback callbacks.";
+const callbackError = "Enter up to 20 callback URLs without fragments. Put * in the first subdomain label or at the end of a path as /*.";
 
 function isAllowedApplicationUrl(value: string, field: "website" | "callback") {
-  if (/[*#\\\s]/.test(value)) return false;
+  if (/[#\\\s]/.test(value)) return false;
 
   const url = URL.parse(value);
   if (!url || url.username || url.password || url.hash) return false;
+  if ((value.includes("*") || url.hostname.includes("*")) &&
+      (field !== "callback" || !isWildcardCallbackUrl(value))) return false;
+
   if (url.protocol === "https:") {
     const loopback = /^(localhost\.*|127(?:\.\d+){3}|\[::1\]|\[::ffff:7f[\da-f]{2}:[\da-f]+\])$/.test(url.hostname);
     return field === "website" || !loopback;
   }
   return url.protocol === "http:" && issuer.protocol === "http:" &&
-    loopbackHosts.includes(issuer.hostname) && loopbackHosts.includes(url.hostname);
+    isLoopbackHost(issuer.hostname) && isLoopbackHost(url.hostname);
 }
 
 function readApplicationDetails(formData: FormData) {

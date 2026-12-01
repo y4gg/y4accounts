@@ -300,7 +300,9 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                 <div className="grid gap-2">
                   <Label htmlFor="app-callbacks">Callback URLs</Label>
                   <Textarea id="app-callbacks" name="redirectUris" className="font-mono" defaultValue={editing?.redirectUris.join("\n") ?? ""} maxLength={40960} placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required={editing?.disabled !== true || editing.redirectUris.length > 0} />
-                  <p id="app-callbacks-help" className="text-xs text-muted-foreground">Enter one exact URL per line.</p>
+                  <p id="app-callbacks-help" className="text-xs text-muted-foreground">
+                    Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.
+                  </p>
                 </div>
               </fieldset>
               {error ? (
