@@ -25,7 +25,7 @@ export async function createApplicationAction(formData: FormData) {
   await requireAdminSession();
   const requestHeaders = await headers();
   if (requestHeaders.get("origin") !== auth.options.baseURL) {
-    return { ok: false as const, error: "Open Applications in Y4 Accounts and try again." };
+    return { ok: false as const, error: "Open Applications in y4 and try again." };
   }
 
   const name = String(formData.get("name") ?? "").trim();
@@ -69,7 +69,7 @@ export async function createApplicationAction(formData: FormData) {
     return {
       ok: false as const,
       error: error instanceof APIError && error.body?.error === "invalid_client_metadata"
-        ? "Use valid HTTPS callback URLs without URL credentials. Local HTTP callbacks are available when running Y4 Accounts locally."
+        ? "Use valid HTTPS callback URLs without URL credentials. Local HTTP callbacks are available when running y4 locally."
         : "That application could not be created. Try again.",
     };
   }
@@ -78,7 +78,7 @@ export async function createApplicationAction(formData: FormData) {
 export async function deleteApplicationAction(id: string) {
   await requireAdminSession();
   if ((await headers()).get("origin") !== auth.options.baseURL) {
-    return { ok: false as const, error: "Open Applications in Y4 Accounts and try again." };
+    return { ok: false as const, error: "Open Applications in y4 and try again." };
   }
 
   await db.delete(oauthClient).where(eq(oauthClient.id, id));
