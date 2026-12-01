@@ -181,8 +181,8 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             {visibleApplications.map((app) => (
               <li key={app.id} className="grid gap-3 px-4 py-4 sm:px-6">
                 <div className="flex items-start gap-3">
-                  <Avatar aria-hidden="true" className="mt-1 rounded-md">
-                    <AvatarFallback className="rounded-md font-semibold">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
+                  <Avatar aria-hidden="true" className="gym-icon-tile mt-1 rounded-md">
+                    <AvatarFallback className="rounded-md bg-transparent text-base font-semibold text-inherit">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1 wrap-anywhere">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

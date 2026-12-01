@@ -56,7 +56,7 @@ export function AccountSessions({ sessions }: { sessions: AccountSession[] }) {
             const Icon = mobile ? Smartphone : Monitor;
             return (
               <li key={id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                <span className="gym-icon-tile grid size-8 shrink-0 place-items-center rounded-md">
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
                 <div className="min-w-0 space-y-0.5 wrap-anywhere">

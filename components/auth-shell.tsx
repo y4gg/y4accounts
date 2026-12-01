@@ -24,10 +24,10 @@ export function AuthShell({ title, description, back, children, footer, after }:
     <main className="grid min-h-svh place-items-center px-4 py-8 sm:py-12">
       <div className="grid w-full max-w-lg gap-5">
         <div className="justify-self-center"><BrandMark size={48} /></div>
-        <Card className="gap-6">
+        <Card className="gap-6 rounded-xl">
           <CardHeader className="sm:px-8">
             {back}
-            <CardTitle className="text-[1.625rem] sm:text-[1.875rem]"><h1>{title}</h1></CardTitle>
+            <CardTitle className="text-3xl sm:text-4xl"><h1>{title}</h1></CardTitle>
             <CardDescription>{description}</CardDescription>
           </CardHeader>
           {children ? <CardContent className="sm:px-8">{children}</CardContent> : null}

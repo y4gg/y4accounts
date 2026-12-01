@@ -3,8 +3,8 @@
 @import "./surfaces.css";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-barlow-semi-condensed);
+  --font-heading: var(--font-barlow-semi-condensed);
   --font-mono: var(--font-geist-mono);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -48,27 +48,29 @@
 
 :root {
   color-scheme: light dark;
+  /* Y4 graphite palette, as used in Gym Progress. */
   --radius: 0.75rem;
-  --background: #f3f5f8;
-  --foreground: #1c2232;
+  --background: #f5f5f2;
+  --foreground: #191b24;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #30354d;
+  --primary: #2d303a;
   --primary-foreground: #ffffff;
-  --action-hover: #414a68;
-  --secondary: #eef1f7;
+  --action-hover: #20222b;
+  --action-pressed: #15171d;
+  --secondary: #edeef2;
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: #47546b;
-  --accent: #e7edf7;
-  --accent-foreground: #283653;
-  --border: #d3dae5;
-  --input: #798599;
-  --ring: #5267a0;
-  --destructive: #9c243c;
-  --danger-surface: #fcebf0;
+  --muted-foreground: #555866;
+  --accent: #eceef2;
+  --accent-foreground: var(--foreground);
+  --border: #dfe0e7;
+  --input: #777c8b;
+  --ring: #565a6a;
+  --destructive: #a92739;
+  --danger-surface: #fdecef;
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -86,21 +88,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #151923;
-    --foreground: #f0f3f9;
-    --card: #1e2431;
-    --primary: #dce5fc;
-    --primary-foreground: #202a41;
-    --action-hover: #f1f5ff;
-    --secondary: #2b3345;
-    --muted-foreground: #bbc6da;
-    --accent: #34425e;
-    --accent-foreground: #e4ecff;
-    --border: #414c62;
-    --input: #8290aa;
-    --ring: #a9bcff;
-    --destructive: #ffb1c2;
-    --danger-surface: #442730;
+    --background: #15161c;
+    --foreground: #f3f4f7;
+    --card: #1e2028;
+    --primary: #e7e8ee;
+    --primary-foreground: #22242c;
+    --action-hover: #ffffff;
+    --action-pressed: #ccced8;
+    --secondary: #292c37;
+    --muted-foreground: #b4b7c4;
+    --accent: #323542;
+    --border: #373a48;
+    --input: #858a9d;
+    --ring: #bec2d3;
+    --destructive: #ffa7b1;
+    --danger-surface: #422831;
   }
 }
 
@@ -110,11 +112,12 @@
   }
 
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
   }
 
   body {
-    @apply bg-background text-base leading-relaxed text-foreground;
+    @apply text-base leading-relaxed text-foreground;
+    background: var(--canvas-light) no-repeat;
   }
 
   button:not(:disabled),

@@ -15,7 +15,7 @@ import type { AdminUser } from "@/lib/admin-users";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 const dateTimeFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
-const selectClassName = "gym-focus h-11 min-w-0 rounded-lg border border-input bg-card px-3 text-base";
+const selectClassName = "gym-well gym-focus h-11 min-w-0 rounded-lg px-3 text-base";
 
 export function AdminUserSettings({ user, isAdmin, isSelf, banned }: {
   user: AdminUser;
