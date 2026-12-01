@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -280,7 +281,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             <DialogHeader className="pr-6 text-left">
               <DialogTitle>{editing ? "Edit application" : "Add an application"}</DialogTitle>
               <DialogDescription>
-                {editing ? "Update the registration details. Changes to callback URLs apply to new sign-ins." : "Register a y4 app you control. Signed-in users will go straight back to the app."}
+                {editing ? "Update the registration details. Changes apply to new sign-ins." : "Register a y4 app you control."}
               </DialogDescription>
             </DialogHeader>
             <form key={editing?.id ?? "new"} onSubmit={handleSave} className="grid gap-4">
@@ -303,6 +304,21 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                   <p id="app-callbacks-help" className="text-xs text-muted-foreground">
                     Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.
                   </p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Checkbox
+                    id="app-skip-consent"
+                    name="skipConsent"
+                    className="mt-0.5"
+                    defaultChecked={editing?.skipConsent === true}
+                    aria-describedby="app-skip-consent-help"
+                  />
+                  <div className="grid gap-0.5">
+                    <Label htmlFor="app-skip-consent" className="leading-snug">Skip consent screen</Label>
+                    <p id="app-skip-consent-help" className="text-xs text-muted-foreground">
+                      Let signed-in users continue directly to this app.
+                    </p>
+                  </div>
                 </div>
               </fieldset>
               {error ? (

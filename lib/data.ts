@@ -15,6 +15,7 @@ export async function getApplications(): Promise<ApplicationSummary[] | null> {
       redirectUris: oauthClient.redirectUris,
       createdAt: oauthClient.createdAt,
       disabled: oauthClient.disabled,
+      skipConsent: oauthClient.skipConsent,
       metadata: oauthClient.metadata,
     }).from(oauthClient).orderBy(desc(oauthClient.createdAt));
   } catch (error) {

@@ -37,9 +37,11 @@ Requiring two-factor authentication ends the user's existing sessions. At the ne
 
 ## Connect a Y4 app
 
-1. Sign in as an admin at `/admin/applications` and add your app. Enter one callback URL or pattern per line. Register only first-party apps you control. The provider can reuse the user's Y4 session and return directly to these apps.
+1. Sign in as an admin at `/admin/applications` and add your app. Enter one callback URL or pattern per line. Register only first-party apps you control.
 2. Copy the client ID and the one-time client secret to your app's server environment. If you lose the secret, create a replacement registration, switch the app to it, then remove the old registration. Registrations from before OpenID Connect appear inactive and need fresh credentials and callback URLs.
 3. Configure your framework's OpenID Connect client with the settings below. Route your app's sign-in and sign-up entry points through the provider. A new user can create a Y4 account on the provider's sign-in screen and return to your app.
+
+New apps ask users to approve the information they request and remember that approval for later sign-ins. Select **Skip consent screen** when adding or editing an app to let signed-in users continue directly to it. An explicit OIDC `prompt=consent` request still displays the screen.
 
 | Setting | Value |
 | --- | --- |
