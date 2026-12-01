@@ -280,7 +280,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             <DialogHeader className="pr-6 text-left">
               <DialogTitle>{editing ? "Edit application" : "Add an application"}</DialogTitle>
               <DialogDescription>
-                {editing ? "Update the registration details. Changes to callback URLs apply to new sign-ins." : "Register a Y4 app you control. Signed-in users will go straight back to the app."}
+                {editing ? "Update the registration details. Changes to callback URLs apply to new sign-ins." : "Register a y4 app you control. Signed-in users will go straight back to the app."}
               </DialogDescription>
             </DialogHeader>
             <form key={editing?.id ?? "new"} onSubmit={handleSave} className="grid gap-4">

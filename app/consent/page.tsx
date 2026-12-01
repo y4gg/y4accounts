@@ -10,7 +10,7 @@ import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query"
 import { getCurrentSession } from "@/lib/session";
 
 const scopeLabels: Record<string, string> = {
-  openid: "Your Y4 account ID",
+  openid: "Your y4 account ID",
   profile: "Your name and profile picture",
   email: "Your email address and verification status",
 };

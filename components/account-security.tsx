@@ -202,7 +202,7 @@ function PasskeySettings() {
 }
 
 export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
-  const warning = "This permanently deletes your Y4 account and signs you out on every device.";
+  const warning = "This permanently deletes your y4 account and signs you out on every device.";
 
   return (
     <AccountActionDialog
