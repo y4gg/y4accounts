@@ -7,6 +7,8 @@ export const user = pgTable("user", {
   emailVerified: boolean("email_verified").notNull().default(false),
   lastLoginMethod: text("last_login_method"),
   twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
+  twoFactorRequired: boolean("two_factor_required").notNull().default(false),
+  profileLocked: boolean("profile_locked").notNull().default(false),
   image: text("image"),
   role: text("role").notNull().default("user"),
   banned: boolean("banned").default(false),
@@ -26,7 +28,8 @@ export const session = pgTable("session", {
   userAgent: text("user_agent"),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   impersonatedBy: text("impersonated_by"),
-});
+  twoFactorVerified: boolean("two_factor_verified").notNull().default(false),
+}, (table) => [index("session_user_id_idx").on(table.userId)]);
 
 export const account = pgTable("account", {
   id: text("id").primaryKey(),
@@ -282,5 +285,5 @@ export const oauthClientAssertion = pgTable("oauth_client_assertion", {
 
 export type ApplicationSummary = Pick<
   typeof oauthClient.$inferSelect,
-  "id" | "name" | "clientId" | "redirectUris" | "createdAt" | "disabled" | "metadata"
+  "id" | "name" | "clientId" | "uri" | "redirectUris" | "createdAt" | "disabled" | "metadata"
 >;

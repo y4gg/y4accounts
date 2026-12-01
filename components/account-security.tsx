@@ -19,11 +19,12 @@ import { socialAuthErrorURL, socialProviderNames, type SocialProvider } from "@/
 
 type ProviderConnection = { id: SocialProvider; connected: boolean };
 
-export function AccountSecurity({ hasPassword, providers, providerError, twoFactorEnabled }: {
+export function AccountSecurity({ hasPassword, providers, providerError, twoFactorEnabled, twoFactorRequired }: {
   hasPassword: boolean;
   providers: ProviderConnection[];
   providerError: string;
   twoFactorEnabled: boolean;
+  twoFactorRequired: boolean;
 }) {
   const router = useRouter();
   const [passwordStatus, setPasswordStatus] = useState("");
@@ -75,7 +76,7 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
           </div>
           {passwordStatus ? <p role="status" className="text-xs text-muted-foreground">{passwordStatus}</p> : null}
         </div>
-        {hasPassword ? <TwoFactorSettings enabled={twoFactorEnabled} /> : (
+        {hasPassword || twoFactorEnabled ? <TwoFactorSettings enabled={twoFactorEnabled} required={twoFactorRequired} hasPassword={hasPassword} /> : (
           <div className="space-y-1 py-3">
             <p className="text-sm font-medium">Two-factor authentication</p>
             <p className="text-xs text-muted-foreground">Add a password to set up an authenticator app for password sign-in.</p>

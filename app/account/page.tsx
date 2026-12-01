@@ -46,16 +46,18 @@ export default async function AccountPage({ searchParams }: {
       <div className="min-h-svh min-w-0 flex-1">
         <main className="y4-account-main mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 md:py-10">
           <header className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="text-[2rem] leading-[1.08] font-bold tracking-[-0.055em] sm:text-[2.5rem]">Account settings</h1>
+            <h1 className="gym-page-title">Account settings</h1>
             <SidebarTrigger className="size-11 md:hidden" aria-label="Open account navigation" />
           </header>
           <ProfileSettings
             initialName={session.user.name}
             initialEmail={session.user.email}
+            profileLocked={!!session.user.profileLocked}
             hasPassword={signInMethods.some((method) => method.providerId === "credential" && method.hasPassword)}
             providers={enabledSocialProviders.map((id) => ({ id, connected: signInMethods.some((method) => method.providerId === id) }))}
             providerError={socialAuthError(error, "connect")}
             twoFactorEnabled={!!session.user.twoFactorEnabled}
+            twoFactorRequired={!!session.user.twoFactorRequired}
             sessions={sessions}
           />
         </main>

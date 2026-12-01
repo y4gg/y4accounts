@@ -31,11 +31,13 @@ After applying the migrations, use a trusted PostgreSQL connection to assign the
 UPDATE "user" SET "role" = 'admin' WHERE "email" = 'admin@example.com';
 ```
 
-Existing accounts and new signups receive the `user` role by default. An admin can assign roles to other accounts through Better Auth's `setRole` API.
+Existing accounts and new signups receive the `user` role by default. Open **Users** in the admin dashboard (`/admin/users`) to find accounts, update profiles, assign roles, lock profile editing, require two-factor authentication, revoke sessions, or apply and lift bans. Another administrator can manage your own account access.
+
+Requiring two-factor authentication ends the user's existing sessions. At the next sign-in, the user must set up an authenticator app or verify with an authenticator or recovery code before accessing Y4 Accounts or completing a connected app's sign-in. Bans and session revocation invalidate Y4 Accounts sessions and provider-held tokens. Connected apps manage the sessions they have already established.
 
 ## Connect a Y4 app
 
-1. Sign in as an admin at `/admin/applications` and add your app. Enter its exact callback URLs, including separate URLs for each environment you want to use. Register only first-party apps you control. The provider can reuse the user's Y4 session and return directly to these apps.
+1. Sign in as an admin at `/admin/applications` and add your app. Enter one callback URL or pattern per line. Register only first-party apps you control. The provider can reuse the user's Y4 session and return directly to these apps.
 2. Copy the client ID and the one-time client secret to your app's server environment. If you lose the secret, create a replacement registration, switch the app to it, then remove the old registration. Registrations from before OpenID Connect appear inactive and need fresh credentials and callback URLs.
 3. Configure your framework's OpenID Connect client with the settings below. Route your app's sign-in and sign-up entry points through the provider. A new user can create a Y4 account on the provider's sign-in screen and return to your app.
 
@@ -49,7 +51,9 @@ Existing accounts and new signups receive the `user` role by default. An admin c
 
 Let your OIDC library generate and validate `state` and `nonce` and verify the ID token using the discovered signing keys. Use the issuer (`iss`) and subject (`sub`) together to identify the Y4 user. Fetch profile and email fields from the discovered UserInfo endpoint and check `email_verified` before using email as proof of ownership. For apps with existing users, link a Y4 identity only after verifying control of the existing app account. Each app creates its own session and manages its own roles and permissions.
 
-To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loopback issuer accepts exact HTTP loopback callbacks. Deployed HTTPS issuers require HTTPS callbacks.
+`https://*.preview.example.com/auth/callback` matches one subdomain label under `preview.example.com`. `https://app.example.com/auth/*` matches paths starting with `/auth/`. You can combine both forms. The scheme, port, and query string match the registered pattern.
+
+To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loopback issuer accepts HTTP loopback callbacks on a registered port. Deployed HTTPS issuers require HTTPS callbacks.
 
 ## Deploy with Dokploy
 

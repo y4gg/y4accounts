@@ -6,9 +6,10 @@ export const socialProviderNames = {
 
 export type SocialProvider = keyof typeof socialProviderNames;
 
-export function socialAuthErrorURL(returnTo: "/login" | "/register" | "/account", provider: SocialProvider, error?: string) {
+export function socialAuthErrorURL(returnTo: "/login" | "/register" | "/account", provider: SocialProvider, error?: string, switchingAccount = false) {
   const params = new URLSearchParams({ provider });
   if (error) params.set("error", error);
+  if (switchingAccount) params.set("switch", "true");
   return `${returnTo}?${params}`;
 }
 
@@ -42,6 +43,8 @@ export function socialAuthError(code: string | string[] | undefined, action: "si
   if (!code) return "";
 
   switch (code) {
+    case "BANNED_USER":
+      return "This account is banned. Contact an administrator if you believe this is an error.";
     case "access_denied":
       return "Authorization was canceled. Try again to continue.";
     case "account_not_linked":

@@ -19,3 +19,13 @@ export function followAuthRedirect(data: unknown) {
   window.location.assign(url.href);
   return true;
 }
+
+export async function finishRequiredTwoFactor(oauthSignIn: boolean, data?: unknown) {
+  if (!oauthSignIn) {
+    window.location.assign("/");
+    return true;
+  }
+  if (followAuthRedirect(data)) return true;
+  const continuation = await authClient.oauth2.continue({ postLogin: true });
+  return followAuthRedirect(continuation.data);
+}

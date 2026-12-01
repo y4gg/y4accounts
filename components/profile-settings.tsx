@@ -14,13 +14,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { SocialProvider } from "@/lib/social-auth";
 
-export function ProfileSettings({ initialName, initialEmail, hasPassword, providers, providerError, twoFactorEnabled, sessions }: {
+export function ProfileSettings({ initialName, initialEmail, profileLocked, hasPassword, providers, providerError, twoFactorEnabled, twoFactorRequired, sessions }: {
   initialName: string;
   initialEmail: string;
+  profileLocked: boolean;
   hasPassword: boolean;
   providers: { id: SocialProvider; connected: boolean }[];
   providerError: string;
   twoFactorEnabled: boolean;
+  twoFactorRequired: boolean;
   sessions: AccountSession[];
 }) {
   const [isPending, startTransition] = useTransition();
@@ -47,6 +49,7 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
         <Card className="gap-4">
           <CardHeader>
             <CardTitle><h2>Profile details</h2></CardTitle>
+            {profileLocked ? <CardDescription>An administrator has locked profile editing for your account.</CardDescription> : null}
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex items-center gap-3">
@@ -61,7 +64,7 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
               <div className="grid gap-2">
                 <Label htmlFor="profile-name">Full name</Label>
-                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required />
+                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="profile-email">Email address</Label>
@@ -73,13 +76,13 @@ export function ProfileSettings({ initialName, initialEmail, hasPassword, provid
                   <AlertDescription>{feedback.message}</AlertDescription>
                 </Alert>
               ) : null}
-              <div className="col-span-full flex justify-end">
+              {!profileLocked ? <div className="col-span-full flex justify-end">
                 <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : "Save changes"}</Button>
-              </div>
+              </div> : null}
             </form>
           </CardContent>
         </Card>
-        <AccountSecurity hasPassword={hasPassword} providers={providers} providerError={providerError} twoFactorEnabled={twoFactorEnabled} />
+        <AccountSecurity hasPassword={hasPassword} providers={providers} providerError={providerError} twoFactorEnabled={twoFactorEnabled} twoFactorRequired={twoFactorRequired} />
       </div>
       <div className="grid gap-4">
         <AccountSessions sessions={sessions} />

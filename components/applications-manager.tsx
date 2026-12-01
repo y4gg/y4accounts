@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, CircleAlert, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, CircleAlert, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 
-import { createApplicationAction, deleteApplicationAction } from "@/app/admin/actions";
+import { createApplicationAction, deleteApplicationAction, updateApplicationAction } from "@/app/admin/actions";
+import { AdminPageHeading } from "@/components/admin-page-heading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -28,69 +29,131 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { Textarea } from "@/components/ui/textarea";
 import type { ApplicationSummary } from "@/lib/db/schema";
 
+function ApplicationActions({ name, disabled, onEdit, onRemove }: {
+  name: string;
+  disabled: boolean;
+  onEdit: (trigger: HTMLButtonElement | null) => void;
+  onRemove: () => void;
+}) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const openingEditor = useRef(false);
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button ref={trigger} type="button" variant="ghost" size="icon-sm" aria-label={`Actions for ${name}`}>
+          <MoreHorizontal aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" onCloseAutoFocus={(event) => {
+        if (openingEditor.current) event.preventDefault();
+        openingEditor.current = false;
+      }}>
+        <DropdownMenuItem disabled={disabled} onSelect={() => {
+          openingEditor.current = true;
+          onEdit(trigger.current);
+        }}>
+          <Pencil aria-hidden="true" /> Edit application
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={disabled} variant="destructive" onSelect={onRemove}>
+          <Trash2 aria-hidden="true" /> Remove app
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function ApplicationsManager({ applications, compact = false }: { applications: ApplicationSummary[] | null; compact?: boolean }) {
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
-  const [deleteError, setDeleteError] = useState("");
+  const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const [editing, setEditing] = useState<ApplicationSummary | null>(null);
   const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
+  const editTrigger = useRef<HTMLButtonElement | null>(null);
   const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
 
   function handleOpenChange(open: boolean) {
     if (isPending) return;
     setError("");
     setCredentials(null);
+    if (open) {
+      editTrigger.current = null;
+      setEditing(null);
+      setFeedback(null);
+    }
     setIsDialogOpen(open);
   }
 
-  function handleCreate(event: React.FormEvent<HTMLFormElement>) {
+  function handleEdit(app: ApplicationSummary, trigger: HTMLButtonElement | null) {
+    setError("");
+    setCredentials(null);
+    setFeedback(null);
+    editTrigger.current = trigger;
+    setEditing(app);
+    setIsDialogOpen(true);
+  }
+
+  function handleSave(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const formData = new FormData(event.currentTarget);
 
     startTransition(async () => {
-      const result = await createApplicationAction(formData);
-      if (!result.ok) {
-        setError(result.error);
-        return;
+      try {
+        const result = editing ? await updateApplicationAction(editing.id, formData) : await createApplicationAction(formData);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        if ("clientSecret" in result) {
+          setCredentials(result);
+        } else {
+          setIsDialogOpen(false);
+          setFeedback({ ok: true, message: "Application updated." });
+        }
+        router.refresh();
+      } catch {
+        setError("Could not save this application. Try again.");
       }
-      setCredentials(result);
-      router.refresh();
     });
   }
 
   function handleDelete(id: string) {
-    setDeleteError("");
+    setFeedback(null);
     startTransition(async () => {
-      const result = await deleteApplicationAction(id);
-      if (!result.ok) {
-        setDeleteError(result.error);
-        return;
+      try {
+        const result = await deleteApplicationAction(id);
+        if (!result.ok) {
+          setFeedback({ ok: false, message: result.error });
+          return;
+        }
+        router.refresh();
+      } catch {
+        setFeedback({ ok: false, message: "Could not remove this application. Try again." });
       }
-      router.refresh();
     });
   }
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
       {!compact ? (
-        <header className="gym-panel gym-hero flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="gym-page-title">Applications</h1>
-            <p className="max-w-xl text-base text-muted-foreground">Register y4 apps that use OpenID Connect for sign-in.</p>
-          </div>
-          <DialogTrigger asChild>
-            <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
-              <Plus aria-hidden="true" /> Add application
-            </Button>
-          </DialogTrigger>
-        </header>
+        <AdminPageHeading
+          title="Applications"
+          action={(
+            <DialogTrigger asChild>
+              <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+                <Plus aria-hidden="true" /> Add application
+              </Button>
+            </DialogTrigger>
+          )}
+        />
       ) : null}
-      {deleteError ? (
-        <Alert variant="destructive" role="alert">
-          <CircleAlert />
-          <AlertDescription>{deleteError}</AlertDescription>
+      {feedback ? (
+        <Alert variant={feedback.ok ? "default" : "destructive"} role={feedback.ok ? "status" : "alert"}>
+          {!feedback.ok ? <CircleAlert /> : null}
+          <AlertDescription>{feedback.message}</AlertDescription>
         </Alert>
       ) : null}
       <Card className="gap-4 overflow-hidden py-0">
@@ -158,25 +221,19 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                     </Badge>
                   </TableCell>
                   <TableCell className="pr-4 sm:pr-6">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Actions for ${app.name}`}>
-                          <MoreHorizontal />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem disabled={isPending} variant="destructive" onSelect={() => handleDelete(app.id)}>
-                          <Trash2 /> Remove app
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <ApplicationActions
+                      name={app.name ?? "unnamed application"}
+                      disabled={isPending}
+                      onEdit={(trigger) => handleEdit(app, trigger)}
+                      onRemove={() => handleDelete(app.id)}
+                    />
                   </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         ) : (
-          <div className="grid justify-items-center gap-3 px-6 py-10 text-center">
+          <div className="grid justify-items-center gap-3 px-6 py-6 text-center">
             <CardDescription>No applications yet.</CardDescription>
             {compact ? (
               <DialogTrigger asChild>
@@ -188,7 +245,16 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           </div>
         )}
       </Card>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" showCloseButton={!isPending}>
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        showCloseButton={!isPending}
+        onCloseAutoFocus={(event) => {
+          if (!editTrigger.current) return;
+          event.preventDefault();
+          editTrigger.current.focus();
+          editTrigger.current = null;
+        }}
+      >
         {credentials ? (
           <>
             <DialogHeader className="pr-6 text-left">
@@ -212,27 +278,33 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         ) : (
           <>
             <DialogHeader className="pr-6 text-left">
-              <DialogTitle>Add an application</DialogTitle>
-              <DialogDescription>Register a y4 app you control. Signed-in users will go straight back to the app.</DialogDescription>
+              <DialogTitle>{editing ? "Edit application" : "Add an application"}</DialogTitle>
+              <DialogDescription>
+                {editing ? "Update the registration details. Changes to callback URLs apply to new sign-ins." : "Register a y4 app you control. Signed-in users will go straight back to the app."}
+              </DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleCreate} className="grid gap-5">
-              <div className="grid gap-2">
-                <Label htmlFor="app-name">Application name</Label>
-                <Input id="app-name" name="name" maxLength={120} required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="app-description">Description</Label>
-                <Textarea id="app-description" name="description" placeholder="What is this app for?" className="resize-y" maxLength={1000} required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="app-website">Website URL <span className="text-muted-foreground">(optional)</span></Label>
-                <Input id="app-website" name="websiteUrl" type="url" maxLength={2048} placeholder="https://yourapp.com" />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="app-callbacks">Callback URLs</Label>
-                <Textarea id="app-callbacks" name="redirectUris" className="font-mono" maxLength={40960} placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required />
-                <p id="app-callbacks-help" className="text-xs text-muted-foreground">Enter one exact URL per line.</p>
-              </div>
+            <form key={editing?.id ?? "new"} onSubmit={handleSave} className="grid gap-4">
+              <fieldset disabled={isPending} className="grid gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="app-name">Application name</Label>
+                  <Input id="app-name" name="name" defaultValue={editing?.name ?? ""} maxLength={120} required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="app-description">Description</Label>
+                  <Textarea id="app-description" name="description" defaultValue={editing?.metadata?.description ?? ""} placeholder="What is this app for?" className="resize-y" maxLength={1000} required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="app-website">Website URL <span className="text-muted-foreground">(optional)</span></Label>
+                  <Input id="app-website" name="websiteUrl" type="url" defaultValue={editing?.uri ?? ""} maxLength={2048} placeholder="https://yourapp.com" />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="app-callbacks">Callback URLs</Label>
+                  <Textarea id="app-callbacks" name="redirectUris" className="font-mono" defaultValue={editing?.redirectUris.join("\n") ?? ""} maxLength={40960} placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required={editing?.disabled !== true || editing.redirectUris.length > 0} />
+                  <p id="app-callbacks-help" className="text-xs text-muted-foreground">
+                    Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.
+                  </p>
+                </div>
+              </fieldset>
               {error ? (
                 <Alert variant="destructive">
                   <CircleAlert />
@@ -241,7 +313,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
               ) : null}
               <DialogFooter>
                 <DialogClose asChild><Button type="button" variant="outline" disabled={isPending}>Cancel</Button></DialogClose>
-                <Button type="submit" disabled={isPending}>{isPending ? "Creating…" : "Create application"}</Button>
+                <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : editing ? "Save changes" : "Create application"}</Button>
               </DialogFooter>
             </form>
           </>

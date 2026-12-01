@@ -1,0 +1,125 @@
+"use server";
+
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+
+import { isAccountBanned, needsTwoFactor } from "@/lib/account-policy";
+import { auth, hasAdminRole } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { oauthAccessToken, oauthRefreshToken, session, user } from "@/lib/db/schema";
+import { requireAdminSession } from "@/lib/session";
+
+type UserOperation = "profile" | "access" | "ban" | "unban" | "revoke";
+
+const operations = new Set<UserOperation>(["profile", "access", "ban", "unban", "revoke"]);
+const banDurations = new Map([
+  ["1d", 86_400_000],
+  ["7d", 7 * 86_400_000],
+  ["30d", 30 * 86_400_000],
+  ["permanent", 0],
+]);
+
+export async function manageUserAction(id: string, operation: UserOperation, formData: FormData) {
+  const actor = await requireAdminSession();
+  if ((await headers()).get("origin") !== auth.options.baseURL) {
+    return { error: "Open Users in Y4 Accounts and try again." };
+  }
+  if (typeof id !== "string" || !id || !operations.has(operation) || !(formData instanceof FormData)) {
+    return { error: "Choose a valid user action." };
+  }
+  const isSelf = id === actor.user.id;
+  if (isSelf && operation !== "profile") return { error: "Another administrator must manage your account access." };
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const role = formData.get("role");
+  const banReason = String(formData.get("reason") ?? "").trim();
+  const banDuration = banDurations.get(String(formData.get("duration") ?? ""));
+  if (operation === "profile" && (!name || name.length > 200)) return { error: "Enter a name up to 200 characters." };
+  if (operation === "profile" && !isSelf && (email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email))) {
+    return { error: "Enter a valid email address." };
+  }
+  if (operation === "access" && role !== "admin" && role !== "user") return { error: "Choose a valid role." };
+  if (operation === "ban" && (banReason.length > 500 || banDuration === undefined)) {
+    return { error: "Choose a ban duration and keep the reason to 500 characters." };
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      // Take locks in the same order if two admins try to modify each other.
+      const users = await tx.select().from(user).where(inArray(user.id, [...new Set([actor.user.id, id])]))
+        .orderBy(user.id).for("update");
+      const admin = users.find(({ id }) => id === actor.user.id);
+      const target = users.find((entry) => entry.id === id);
+      const now = new Date();
+      const [currentSession] = await tx.select().from(session).where(and(
+        eq(session.id, actor.session.id), eq(session.userId, actor.user.id), gt(session.expiresAt, now),
+      )).for("update");
+
+      if (!admin || !hasAdminRole(admin.role) || isAccountBanned(admin) || !currentSession ||
+          currentSession.impersonatedBy || needsTwoFactor({ user: admin, session: currentSession })) {
+        return { error: "Sign in with an administrator account and try again." };
+      }
+      if (!target) return { error: "This account no longer exists." };
+
+      const changes: Partial<typeof user.$inferInsert> = {};
+      let revokeSessions = operation === "revoke";
+      switch (operation) {
+        case "profile":
+          changes.name = name;
+          if (!isSelf && email !== target.email.toLowerCase()) {
+            const [existing] = await tx.select({ id: user.id }).from(user).where(eq(sql`lower(${user.email})`, email)).limit(1);
+            if (existing) return { error: "Another account already uses that email address." };
+            changes.email = email;
+            changes.emailVerified = false;
+            revokeSessions = true;
+          }
+          break;
+        case "access": {
+          changes.profileLocked = formData.has("profileLocked");
+          changes.twoFactorRequired = formData.has("twoFactorRequired");
+          const nextRole = role === "admin" ? "admin" : "user";
+          const roleChanged = hasAdminRole(target.role) !== (nextRole === "admin");
+          if (roleChanged) changes.role = nextRole;
+          revokeSessions = roleChanged || (changes.twoFactorRequired && !target.twoFactorRequired);
+          break;
+        }
+        case "ban":
+          if (isAccountBanned(target)) return { error: "This account is already banned. Unban it before setting a new ban." };
+          changes.banned = true;
+          changes.banReason = banReason || null;
+          changes.banExpires = banDuration ? new Date(now.getTime() + banDuration) : null;
+          revokeSessions = true;
+          break;
+        case "unban":
+          changes.banned = false;
+          changes.banReason = null;
+          changes.banExpires = null;
+          break;
+      }
+
+      if (Object.keys(changes).length) {
+        await tx.update(user).set({ ...changes, updatedAt: now }).where(eq(user.id, id));
+      }
+      if (revokeSessions) {
+        await tx.delete(oauthAccessToken).where(eq(oauthAccessToken.userId, id));
+        await tx.delete(oauthRefreshToken).where(eq(oauthRefreshToken.userId, id));
+        await tx.delete(session).where(eq(session.userId, id));
+      }
+      return {};
+    });
+
+    if (result.error) return result;
+    revalidatePath("/admin");
+    revalidatePath("/admin/users");
+    revalidatePath(`/admin/users/${id}`);
+    return {};
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : undefined;
+    if (operation === "profile" && cause && typeof cause === "object" && "code" in cause && cause.code === "23505") {
+      return { error: "Another account already uses that email address." };
+    }
+    return { error: "Could not update this account. Try again." };
+  }
+}

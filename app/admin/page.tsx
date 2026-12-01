@@ -1,5 +1,9 @@
+import Link from "next/link";
+
+import { AdminPageHeading } from "@/components/admin-page-heading";
 import { ApplicationsManager } from "@/components/applications-manager";
 import { OverviewStats } from "@/components/overview-stats";
+import { Button } from "@/components/ui/button";
 import { getApplications, getOverviewCounts } from "@/lib/data";
 
 export default async function AdminPage() {
@@ -7,10 +11,10 @@ export default async function AdminPage() {
 
   return (
     <>
-      <header className="gym-panel gym-hero grid gap-2">
-        <h1 className="gym-page-title">Admin dashboard</h1>
-        <p className="max-w-xl text-base text-muted-foreground">See what’s happening across your identity layer.</p>
-      </header>
+      <AdminPageHeading
+        title="Admin dashboard"
+        action={<Button asChild variant="outline" className="h-10"><Link href="/admin/users">Manage users</Link></Button>}
+      />
       <OverviewStats
         userCount={counts?.userCount ?? null}
         activeSessionCount={counts?.activeSessionCount ?? null}

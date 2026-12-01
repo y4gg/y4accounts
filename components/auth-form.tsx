@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient, followAuthRedirect } from "@/lib/auth-client";
+import { authClient, finishRequiredTwoFactor, followAuthRedirect } from "@/lib/auth-client";
 import { socialAuthErrorURL, socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 type AuthMode = "login" | "register";
@@ -17,16 +17,18 @@ type SignInStep = "credentials" | "authenticator" | "recovery";
 
 const authActionClassName = "h-11 w-full gap-2 px-4 text-base font-semibold";
 
-export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false }: {
+export function AuthForm({ mode, providers, initialError, oauthSignIn = false, promptCreate = false, switchingAccount = false, requiredTwoFactor = false }: {
   mode: AuthMode;
   providers: SocialProvider[];
   initialError: string;
   oauthSignIn?: boolean;
   promptCreate?: boolean;
+  switchingAccount?: boolean;
+  requiredTwoFactor?: boolean;
 }) {
   const isRegister = mode === "register";
   const [showPassword, setShowPassword] = useState(false);
-  const [step, setStep] = useState<SignInStep>("credentials");
+  const [step, setStep] = useState<SignInStep>(requiredTwoFactor ? "authenticator" : "credentials");
   const [pending, setPending] = useState<"form" | "passkey" | SocialProvider | null>(null);
   const [error, setError] = useState(initialError);
 
@@ -46,6 +48,10 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
       }
       if (data && typeof data === "object" && "twoFactorRedirect" in data && data.twoFactorRedirect) {
         setStep("authenticator");
+        return;
+      }
+      if (requiredTwoFactor) {
+        if (!await finishRequiredTwoFactor(oauthSignIn, data)) setError("Sign-in could not continue. Return to your app and start again.");
         return;
       }
       if (oauthSignIn) {
@@ -92,10 +98,10 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
       const { data, error } = await authClient.signIn.social({
         provider,
         callbackURL: "/",
-        errorCallbackURL: socialAuthErrorURL(returnTo, provider),
+        errorCallbackURL: socialAuthErrorURL(returnTo, provider, undefined, switchingAccount),
       });
       if (error && "code" in error && error.code === "PROVIDER_NOT_FOUND") {
-        window.location.assign(socialAuthErrorURL(returnTo, provider, "oauth_provider_not_found"));
+        window.location.assign(socialAuthErrorURL(returnTo, provider, "oauth_provider_not_found", switchingAccount));
         return;
       }
       if (error || !followAuthRedirect(data)) setError(error?.status === 429 ? "Too many sign-in attempts. Wait a moment and try again." : fallback);
@@ -117,7 +123,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
     const isRecovery = step === "recovery";
 
     return (
-      <form className="grid gap-5" onSubmit={(event) => {
+      <form method="post" className="grid gap-5" onSubmit={(event) => {
         event.preventDefault();
         const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
         void authenticate(() => isRecovery
@@ -150,10 +156,10 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
           {pending ? "Verifying…" : "Verify and sign in"}
         </Button>
         <div className="flex flex-wrap justify-between gap-2">
-          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => {
+          {!requiredTwoFactor ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => {
             setError("");
             setStep("credentials");
-          }}>Back to sign in</Button>
+          }}>Back to sign in</Button> : null}
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => {
             setError("");
             setStep(isRecovery ? "authenticator" : "recovery");
@@ -164,7 +170,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, p
   }
 
   return (
-    <form className="grid gap-4" onSubmit={handleSubmit}>
+    <form method="post" className="grid gap-4" onSubmit={handleSubmit}>
       {isRegister ? (
         <div className="grid gap-2">
           <Label htmlFor="name">Your name</Label>

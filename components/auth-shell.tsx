@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { AccountSwitchBack } from "@/components/account-switch-back";
 import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,10 @@ import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query"
 import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
 
-export function AuthShell({ title, description, children, footer, after }: {
+export function AuthShell({ title, description, back, children, footer, after }: {
   title: string;
   description: string;
+  back?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
   after?: ReactNode;
@@ -24,6 +26,7 @@ export function AuthShell({ title, description, children, footer, after }: {
         <div className="justify-self-center"><BrandMark size={48} /></div>
         <Card>
           <CardHeader>
+            {back}
             <CardTitle className="break-words text-xl tracking-tight"><h1>{title}</h1></CardTitle>
             <CardDescription className="break-words">{description}</CardDescription>
           </CardHeader>
@@ -40,15 +43,18 @@ const returnLabels = {
   "/login": "Go to Y4 sign-in",
   "/register": "Back to registration",
   "/account": "Back to Account settings",
+  "/login?switch=true": "Back to sign in",
+  "/register?switch=true": "Back to registration",
 };
 
-export function AuthErrorScreen({ title, description, returnTo = "/login" }: {
+export function AuthErrorScreen({ title, description, returnTo = "/login", back }: {
   title: string;
   description: string;
   returnTo?: keyof typeof returnLabels;
+  back?: ReactNode;
 }) {
   return (
-    <AuthShell title={title} description={description}>
+    <AuthShell title={title} description={description} back={back}>
       <Button asChild className="h-11 w-full text-base font-semibold">
         <Link href={returnTo}>{returnLabels[returnTo]}</Link>
       </Button>
@@ -68,14 +74,15 @@ export async function AuthPage({ mode, searchParams }: {
   const oauthQuery = await getVerifiedOAuthQuery(params);
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
 
+  const switchingAccount = !oauthQuery && params.switch === "true";
+  const session = oauthQuery ? null : await getCurrentSession();
   const setupError = socialAuthSetupError(params.error, params.provider);
-  if (setupError) return <AuthErrorScreen {...setupError} returnTo={mode === "register" ? "/register" : "/login"} />;
-
-  const switchingAccount = params.switch === "true";
-  if (!oauthQuery && !switchingAccount) {
-    const session = await getCurrentSession();
-    if (session) redirect(getSignedInPath(session));
+  const back = switchingAccount ? <AccountSwitchBack accountId={session?.user.id} /> : null;
+  if (setupError) {
+    const page = mode === "register" ? "/register" : "/login";
+    return <AuthErrorScreen {...setupError} back={back} returnTo={switchingAccount ? `${page}?switch=true` : page} />;
   }
+  if (!switchingAccount && session) redirect(getSignedInPath(session));
 
   const isRegister = mode === "register";
   const otherPage = isRegister ? "/login" : "/register";
@@ -85,6 +92,7 @@ export async function AuthPage({ mode, searchParams }: {
     <AuthShell
       title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : isRegister ? "Create your account" : "Welcome back"}
       description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one y4 account across all y4 apps." : "Sign in with your y4 account."}
+      back={back}
       after={(
         <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
           By continuing, you agree to the y4 terms and privacy policy.
@@ -103,6 +111,7 @@ export async function AuthPage({ mode, searchParams }: {
         mode={mode}
         oauthSignIn={!!oauthQuery}
         promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
+        switchingAccount={switchingAccount}
         providers={enabledSocialProviders}
         initialError={socialAuthError(params.error, "sign-in")}
       />
