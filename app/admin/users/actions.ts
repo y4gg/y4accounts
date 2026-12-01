@@ -8,6 +8,7 @@ import { isAccountBanned, needsTwoFactor } from "@/lib/account-policy";
 import { auth, hasAdminRole } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { oauthAccessToken, oauthRefreshToken, session, user } from "@/lib/db/schema";
+import { sendAccountEmail } from "@/lib/email";
 import { requireAdminSession } from "@/lib/session";
 
 type UserOperation = "profile" | "access" | "ban" | "unban" | "revoke";
@@ -20,7 +21,7 @@ const banDurations = new Map([
   ["permanent", 0],
 ]);
 
-export async function manageUserAction(id: string, operation: UserOperation, formData: FormData) {
+export async function manageUserAction(id: string, operation: UserOperation, formData: FormData): Promise<{ error?: string; warning?: string }> {
   const actor = await requireAdminSession();
   if ((await headers()).get("origin") !== auth.options.baseURL) {
     return { error: "Open Users in Y4 Accounts and try again." };
@@ -64,6 +65,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
       if (!target) return { error: "This account no longer exists." };
 
       const changes: Partial<typeof user.$inferInsert> = {};
+      let notice: Parameters<typeof sendAccountEmail>[1] | undefined;
       let revokeSessions = operation === "revoke";
       switch (operation) {
         case "profile":
@@ -82,7 +84,20 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           const nextRole = role === "admin" ? "admin" : "user";
           const roleChanged = hasAdminRole(target.role) !== (nextRole === "admin");
           if (roleChanged) changes.role = nextRole;
-          revokeSessions = roleChanged || (changes.twoFactorRequired && !target.twoFactorRequired);
+          const newlyRequired = changes.twoFactorRequired && !target.twoFactorRequired;
+          revokeSessions = roleChanged || newlyRequired;
+          if (newlyRequired) {
+            notice = {
+              subject: "Two-factor authentication is required on Y4 Accounts",
+              paragraphs: [
+                "An administrator now requires two-factor authentication for your account. Your previous sessions were signed out.",
+                target.twoFactorEnabled
+                  ? "Use your authenticator app or a recovery code the next time you sign in."
+                  : "Set up an authenticator app the next time you sign in.",
+              ],
+              action: { label: "Sign in to Y4 Accounts", url: new URL("/login", auth.options.baseURL).href },
+            };
+          }
           break;
         }
         case "ban":
@@ -91,11 +106,26 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           changes.banReason = banReason || null;
           changes.banExpires = banDuration ? new Date(now.getTime() + banDuration) : null;
           revokeSessions = true;
+          notice = {
+            subject: "Your Y4 Accounts account was banned",
+            paragraphs: [
+              changes.banExpires ? `You can sign in again after ${changes.banExpires.toUTCString()}.` : "An administrator permanently banned your account from signing in.",
+              ...(banReason ? [`Reason: ${banReason}`] : []),
+              "Contact your Y4 Accounts administrator if you believe this was a mistake.",
+            ],
+          };
           break;
         case "unban":
           changes.banned = false;
           changes.banReason = null;
           changes.banExpires = null;
+          if (isAccountBanned(target)) {
+            notice = {
+              subject: "Your Y4 Accounts ban was lifted",
+              paragraphs: ["An administrator restored sign-in access to your account."],
+              action: { label: "Sign in to Y4 Accounts", url: new URL("/login", auth.options.baseURL).href },
+            };
+          }
           break;
       }
 
@@ -107,13 +137,21 @@ export async function manageUserAction(id: string, operation: UserOperation, for
         await tx.delete(oauthRefreshToken).where(eq(oauthRefreshToken.userId, id));
         await tx.delete(session).where(eq(session.userId, id));
       }
-      return {};
+      return { recipient: target.email, notice };
     });
 
     if (result.error) return result;
     revalidatePath("/admin");
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${id}`);
+    if (result.notice && result.recipient) {
+      try {
+        await sendAccountEmail(result.recipient, result.notice);
+      } catch (error) {
+        console.error("[Y4 Accounts] Account access notification failed.", error);
+        return { warning: "The account was updated, but its email notification could not be sent." };
+      }
+    }
     return {};
   } catch (error) {
     const cause = error instanceof Error ? error.cause : undefined;

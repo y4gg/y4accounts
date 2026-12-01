@@ -12,11 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth-client";
 import type { SocialProvider } from "@/lib/social-auth";
 
-export function ProfileSettings({ initialName, initialEmail, profileLocked, hasPassword, providers, providerError, twoFactorEnabled, twoFactorRequired, sessions }: {
+export function ProfileSettings({ initialName, initialEmail, emailVerified, profileLocked, hasPassword, providers, providerError, twoFactorEnabled, twoFactorRequired, sessions }: {
   initialName: string;
   initialEmail: string;
+  emailVerified: boolean;
   profileLocked: boolean;
   hasPassword: boolean;
   providers: { id: SocialProvider; connected: boolean }[];
@@ -26,6 +28,7 @@ export function ProfileSettings({ initialName, initialEmail, profileLocked, hasP
   sessions: AccountSession[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const [verificationPending, startVerification] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const initials = initialName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
@@ -40,6 +43,20 @@ export function ProfileSettings({ initialName, initialEmail, profileLocked, hasP
         ok: result.ok,
         message: result.ok ? "Changes saved." : (result.error ?? "Changes could not be saved."),
       });
+    });
+  }
+
+  function verifyEmail() {
+    setFeedback(null);
+    startVerification(async () => {
+      try {
+        const { error } = await authClient.sendVerificationEmail({ email: initialEmail, callbackURL: "/account" });
+        setFeedback(error
+          ? { ok: false, message: error.message || "Could not send a verification email. Try again." }
+          : { ok: true, message: "Check your inbox for a verification link." });
+      } catch {
+        setFeedback({ ok: false, message: "Could not send a verification email. Try again." });
+      }
     });
   }
 
@@ -69,6 +86,11 @@ export function ProfileSettings({ initialName, initialEmail, profileLocked, hasP
               <div className="grid gap-2">
                 <Label htmlFor="profile-email">Email address</Label>
                 <Input id="profile-email" type="email" defaultValue={initialEmail} disabled />
+                {!emailVerified ? (
+                  <Button type="button" variant="link" className="h-auto justify-self-start p-0" disabled={verificationPending} onClick={verifyEmail}>
+                    {verificationPending ? "Sending…" : "Send verification email"}
+                  </Button>
+                ) : null}
               </div>
               {feedback ? (
                 <Alert className="col-span-full" role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>

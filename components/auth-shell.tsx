@@ -110,6 +110,7 @@ export async function AuthPage({ mode, searchParams }: {
       <AuthForm
         mode={mode}
         oauthSignIn={!!oauthQuery}
+        oauthQuery={oauthQuery?.toString()}
         promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
         switchingAccount={switchingAccount}
         providers={enabledSocialProviders}

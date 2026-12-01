@@ -9,5 +9,7 @@ export function needsTwoFactor({ user, session }: {
   user: Record<string, unknown>;
   session: Record<string, unknown>;
 }) {
-  return user.twoFactorRequired === true && (user.twoFactorEnabled !== true || session.twoFactorVerified !== true);
+  const enrolled = user.twoFactorEnabled === true;
+  const required = user.twoFactorRequired === true || (session.emailSignIn === true && enrolled);
+  return required && (!enrolled || session.twoFactorVerified !== true);
 }

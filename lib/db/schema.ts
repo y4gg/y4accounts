@@ -29,6 +29,7 @@ export const session = pgTable("session", {
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   impersonatedBy: text("impersonated_by"),
   twoFactorVerified: boolean("two_factor_verified").notNull().default(false),
+  emailSignIn: boolean("email_sign_in").notNull().default(false),
 }, (table) => [index("session_user_id_idx").on(table.userId)]);
 
 export const account = pgTable("account", {

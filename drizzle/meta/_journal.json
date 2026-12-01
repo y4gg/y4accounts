@@ -43,6 +43,13 @@
       "when": 1796082039967,
       "tag": "0005_admin_user_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796123929718,
+      "tag": "0006_email_sign_in",
+      "breakpoints": true
     }
   ]
 }
