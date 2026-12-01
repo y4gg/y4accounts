@@ -52,6 +52,7 @@ export default async function AccountPage({ searchParams }: {
           <ProfileSettings
             initialName={session.user.name}
             initialEmail={session.user.email}
+            emailVerified={session.user.emailVerified}
             profileLocked={!!session.user.profileLocked}
             hasPassword={signInMethods.some((method) => method.providerId === "credential" && method.hasPassword)}
             providers={enabledSocialProviders.map((id) => ({ id, connected: signInMethods.some((method) => method.providerId === id) }))}

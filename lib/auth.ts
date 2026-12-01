@@ -7,11 +7,13 @@ import { admin } from "better-auth/plugins/admin";
 import { jwt } from "better-auth/plugins/jwt";
 import { lastLoginMethod, multiSession } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins/two-factor";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
+import { after } from "next/server";
 import "server-only";
 import { randomUUID } from "node:crypto";
 
-import { sendVerificationEmail } from "@/lib/email";
+import { sendAccountEmail, sendVerificationEmail } from "@/lib/email";
+import { emailSignInCode, emailSignInLink } from "@/lib/email-sign-in";
 import { isAccountBanned, needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
@@ -28,9 +30,10 @@ const authSecret = configuredSecret || randomUUID();
 export const oidcScopes = ["openid", "profile", "email"];
 
 const verificationPaths = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
+const emailSessionPaths = new Set(["/sign-in/email-otp", "/magic-link/verify"]);
+const accountLockout = { maxFailedAttempts: 10, durationSeconds: 900 };
 const pendingSessionPaths = new Set([
   ...verificationPaths,
-  "/two-factor/enable",
   "/oauth2/authorize",
   "/oauth2/continue",
   "/multi-session/list-device-sessions",
@@ -72,14 +75,49 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
   },
   onAPIError: { errorURL: new URL("/auth/error", issuer).href },
-  disabledPaths: ["/token", "/oauth2/create-client"],
+  disabledPaths: [
+    "/token", "/oauth2/create-client",
+    "/magic-link/verify",
+    "/email-otp/check-verification-otp", "/email-otp/verify-email",
+    "/email-otp/request-password-reset", "/forget-password/email-otp", "/email-otp/reset-password",
+    "/email-otp/request-email-change", "/email-otp/change-email",
+  ],
+  advanced: { backgroundTasks: { handler: (task) => after(() => task) } },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
     requireEmailVerification: false,
+    resetPasswordTokenExpiresIn: 30 * 60,
+    revokeSessionsOnPasswordReset: true,
+    async sendResetPassword({ user, url }) {
+      const resetUrl = new URL(url);
+      if (!resetUrl.searchParams.get("callbackURL")) resetUrl.searchParams.set("callbackURL", "/reset-password");
+      await sendAccountEmail(user.email, {
+        subject: "Reset your Y4 Accounts password",
+        paragraphs: [
+          "Use this link within 30 minutes to choose a new password.",
+          "You can ignore this message if you didn’t request a reset.",
+        ],
+        action: { label: "Reset password", url: resetUrl.href },
+      });
+    },
+    async onPasswordReset({ user }) {
+      try {
+        await sendAccountEmail(user.email, {
+          subject: "Your Y4 Accounts password was reset",
+          paragraphs: [
+            "Your password was reset and your previous Y4 Accounts sessions were signed out.",
+            "If you didn’t make this change, reset your password again and review your account security.",
+          ],
+        });
+      } catch (error) {
+        console.error("[Y4 Accounts] Password reset notification failed.", error);
+      }
+    },
   },
   emailVerification: {
+    sendOnSignUp: true,
     sendVerificationEmail: async ({ user, url }) => {
       await sendVerificationEmail(user.email, url);
     },
@@ -97,6 +135,16 @@ export const auth = betterAuth({
   session: {
     additionalFields: {
       twoFactorVerified: { type: "boolean", defaultValue: false, input: false },
+      emailSignIn: { type: "boolean", defaultValue: false, input: false },
+    },
+  },
+  databaseHooks: {
+    session: {
+      create: {
+        async before(session, ctx) {
+          if (emailSessionPaths.has(ctx?.path ?? "")) return { data: { ...session, emailSignIn: true } };
+        },
+      },
     },
   },
   hooks: {
@@ -104,8 +152,13 @@ export const auth = betterAuth({
       const path = ctx.path ?? "";
       // The dashboard applies its account changes and session revocation together.
       if (path.startsWith("/admin/") && !path.startsWith("/admin/oauth2/")) throw new APIError("NOT_FOUND");
+      if (path === "/email-otp/send-verification-otp") {
+        if (ctx.body?.type !== "sign-in") throw new APIError("BAD_REQUEST", { message: "Choose an email sign-in code." });
+        return;
+      }
       if (path === "/get-session" || path === "/sign-out" || path.startsWith("/sign-in/") ||
-          path.startsWith("/sign-up/") || path.startsWith("/callback/")) return;
+          path.startsWith("/sign-up/") || path.startsWith("/callback/") || path.startsWith("/magic-link/") ||
+          path === "/request-password-reset" || path === "/reset-password" || path === "/reset-password/:token") return;
 
       // The OAuth provider can resume authorization with a newly created session
       // before the browser has received its session cookie.
@@ -123,8 +176,26 @@ export const auth = betterAuth({
             (path === "/two-factor/enable" && (user.twoFactorEnabled || ctx.body?.method === "otp")))) {
           throw new APIError("FORBIDDEN", { message: "An administrator requires an authenticator app for this account." });
         }
-        if (needsTwoFactor(currentSession) && !pendingSessionPaths.has(path)) {
-          throw new APIError("FORBIDDEN", { code: "TWO_FACTOR_REQUIRED", message: "Complete two-factor authentication to continue." });
+        if (needsTwoFactor(currentSession)) {
+          const enrolling = path === "/two-factor/enable" && !user.twoFactorEnabled;
+          if (!enrolling && !pendingSessionPaths.has(path)) {
+            throw new APIError("FORBIDDEN", { code: "TWO_FACTOR_REQUIRED", message: "Complete two-factor authentication to continue." });
+          }
+          if (currentSession.session.emailSignIn && user.twoFactorEnabled && verificationPaths.has(path)) {
+            // Better Auth applies account lockout automatically when there is no session cookie.
+            const factor = schema.twoFactor;
+            const now = new Date();
+            const deadline = new Date(now.getTime() + accountLockout.durationSeconds * 1000).toISOString();
+            const expired = lte(factor.lockedUntil, now);
+            const attempts = sql<number>`case when ${expired} then 1 else ${factor.failedVerificationCount} + 1 end`;
+            const [attempt] = await db.update(factor).set({
+              failedVerificationCount: attempts,
+              lockedUntil: sql`case when (${attempts}) >= ${accountLockout.maxFailedAttempts} then ${deadline}::timestamptz else null end`,
+            }).where(and(
+              eq(factor.userId, user.id), or(isNull(factor.lockedUntil), expired),
+            )).returning({ id: factor.id });
+            if (!attempt) throw new APIError("TOO_MANY_REQUESTS", { message: "Too many verification attempts. Try again later." });
+          }
         }
         if (path === "/delete-user" && !ctx.body?.password) {
           const credential = await ctx.context.internalAdapter.findCredentialAccount(user.id);
@@ -143,11 +214,17 @@ export const auth = betterAuth({
       if (!verificationPaths.has(ctx.path ?? "") || !("token" in result) || typeof result.token !== "string") return;
 
       const verifiedSession = ctx.context.newSession ?? ctx.context.session;
-      if (!verifiedSession?.user.twoFactorRequired || !verifiedSession.user.twoFactorEnabled) return;
-      await db.update(schema.session).set({ twoFactorVerified: true }).where(and(
-        eq(schema.session.id, verifiedSession.session.id),
-        eq(schema.session.userId, verifiedSession.user.id),
-      ));
+      if (!verifiedSession?.user.twoFactorEnabled || !needsTwoFactor(verifiedSession)) return;
+      await db.transaction(async (tx) => {
+        await tx.update(schema.session).set({ twoFactorVerified: true }).where(and(
+          eq(schema.session.id, verifiedSession.session.id),
+          eq(schema.session.userId, verifiedSession.user.id),
+        ));
+        if (verifiedSession.session.emailSignIn) {
+          await tx.update(schema.twoFactor).set({ failedVerificationCount: 0, lockedUntil: null })
+            .where(eq(schema.twoFactor.userId, verifiedSession.user.id));
+        }
+      });
       verifiedSession.session.twoFactorVerified = true;
     }),
   },
@@ -162,9 +239,12 @@ export const auth = betterAuth({
     }),
     twoFactor({
       allowPasswordless: true,
+      accountLockout,
       // Better Auth accepts the previous TOTP interval, giving expired codes 30 seconds of grace.
       totpOptions: { period: 30 },
     }),
+    emailSignInCode(),
+    emailSignInLink(issuer),
     oauthProvider({
       loginPage: "/login",
       signup: { page: "/register" },

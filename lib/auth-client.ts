@@ -1,11 +1,11 @@
 import { passkeyClient } from "@better-auth/passkey/client";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
-import { lastLoginMethodClient, multiSessionClient, twoFactorClient } from "better-auth/client/plugins";
+import { emailOTPClient, lastLoginMethodClient, magicLinkClient, multiSessionClient, twoFactorClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
   baseURL: typeof window === "undefined" ? "http://localhost:3000" : window.location.origin,
-  plugins: [oauthProviderClient(), twoFactorClient(), passkeyClient(), multiSessionClient(), lastLoginMethodClient()],
+  plugins: [oauthProviderClient(), twoFactorClient(), passkeyClient(), multiSessionClient(), lastLoginMethodClient(), emailOTPClient(), magicLinkClient()],
   disableDefaultFetchPlugins: true,
 });
 
@@ -18,6 +18,15 @@ export function followAuthRedirect(data: unknown) {
 
   window.location.assign(url.href);
   return true;
+}
+
+export async function finishSignIn(data: unknown, oauthSignIn: boolean, promptCreate: boolean) {
+  if (!oauthSignIn) {
+    window.location.assign("/");
+    return true;
+  }
+  const continuation = promptCreate ? await authClient.oauth2.continue({ created: true }) : { data };
+  return followAuthRedirect(continuation.data);
 }
 
 export async function finishRequiredTwoFactor(oauthSignIn: boolean, data?: unknown) {

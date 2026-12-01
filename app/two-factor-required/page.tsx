@@ -26,7 +26,7 @@ export default async function TwoFactorRequiredPage({ searchParams }: { searchPa
     <AuthShell
       title={verified ? "Continue sign-in" : enrolled ? "Verify your sign-in" : "Set up two-factor authentication"}
       description={verified ? "You’re ready to sign in." : enrolled
-        ? "An administrator requires an authenticator code or recovery code for this account."
+        ? "Enter an authenticator code or a recovery code to continue."
         : "An administrator requires two-factor authentication. Connect an authenticator app to continue."}
     >
       <RequiredTwoFactor enrolled={enrolled} verified={verified} hasPassword={!!credential?.password} oauthSignIn={!!oauthQuery} />

@@ -29,7 +29,7 @@ export function AdminUserSettings({ user, isAdmin, isSelf, banned }: {
   async function save(operation: Parameters<typeof manageUserAction>[1], data: FormData, message: string) {
     setFeedback(null);
     const result = await manageUserAction(user.id, operation, data);
-    if (!result.error) setFeedback({ message, error: false });
+    if (!result.error) setFeedback({ message: result.warning ?? message, error: !!result.warning });
     return result.error;
   }
 
@@ -177,7 +177,7 @@ export function AdminUserSettings({ user, isAdmin, isSelf, banned }: {
                         </select>
                       </div>
                       <div className="grid gap-2">
-                        <Label htmlFor="ban-reason">Reason (optional)</Label>
+                        <Label htmlFor="ban-reason">Reason shown in email (optional)</Label>
                         <Textarea id="ban-reason" name="reason" maxLength={500} />
                       </div>
                     </AccountActionDialog>
