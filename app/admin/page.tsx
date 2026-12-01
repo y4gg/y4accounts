@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AdminPageHeading } from "@/components/admin-page-heading";
 import { ApplicationsManager } from "@/components/applications-manager";
 import { OverviewStats } from "@/components/overview-stats";
 import { Button } from "@/components/ui/button";
@@ -10,13 +11,10 @@ export default async function AdminPage() {
 
   return (
     <>
-      <header className="gym-panel gym-hero grid gap-2">
-        <h1 className="gym-page-title">Admin dashboard</h1>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-base text-muted-foreground">Manage Y4 Accounts users and connected applications.</p>
-          <Button asChild variant="outline" className="h-10 px-4"><Link href="/admin/users">Manage users</Link></Button>
-        </div>
-      </header>
+      <AdminPageHeading
+        title="Admin dashboard"
+        action={<Button asChild variant="outline" className="h-10"><Link href="/admin/users">Manage users</Link></Button>}
+      />
       <OverviewStats
         userCount={counts?.userCount ?? null}
         activeSessionCount={counts?.activeSessionCount ?? null}

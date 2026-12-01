@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AdminPageHeading } from "@/components/admin-page-heading";
 import { AdminUserSettings } from "@/components/admin-user-settings";
 import { Badge } from "@/components/ui/badge";
 import { getAdminUser } from "@/lib/admin-users";
@@ -18,17 +19,18 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
   const banned = isAccountBanned(entry);
   return (
     <>
-      <header className="gym-panel gym-hero grid gap-2">
-        <Link href="/admin/users" className="gym-focus mb-1 flex w-fit items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+      <div className="grid gap-1">
+        <Link href="/admin/users" className="gym-focus flex min-h-8 w-fit items-center gap-1 rounded-md pr-2 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ChevronLeft className="size-4" aria-hidden="true" /> Users
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="gym-page-title wrap-anywhere">{entry.name}</h1>
-          <Badge variant={isAdmin ? "secondary" : "outline"}>{isAdmin ? "Admin" : "User"}</Badge>
-          {banned ? <Badge variant="destructive">Banned</Badge> : null}
-        </div>
-        <p className="wrap-anywhere text-muted-foreground">{entry.email}</p>
-      </header>
+        <AdminPageHeading title={entry.name}>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="wrap-anywhere text-sm text-muted-foreground">{entry.email}</p>
+            <Badge variant={isAdmin ? "secondary" : "outline"}>{isAdmin ? "Admin" : "User"}</Badge>
+            {banned ? <Badge variant="destructive">Banned</Badge> : null}
+          </div>
+        </AdminPageHeading>
+      </div>
       <AdminUserSettings key={entry.id} user={entry} isAdmin={isAdmin} isSelf={id === actor.user.id} banned={banned} />
     </>
   );

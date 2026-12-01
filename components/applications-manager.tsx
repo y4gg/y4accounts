@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronRight, CircleAlert, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
 import { createApplicationAction, deleteApplicationAction } from "@/app/admin/actions";
+import { AdminPageHeading } from "@/components/admin-page-heading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -75,17 +76,16 @@ export function ApplicationsManager({ applications, compact = false }: { applica
   return (
     <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
       {!compact ? (
-        <header className="gym-panel gym-hero flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="gym-page-title">Applications</h1>
-            <p className="max-w-xl text-base text-muted-foreground">Register Y4 apps that use OpenID Connect for sign-in.</p>
-          </div>
-          <DialogTrigger asChild>
-            <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
-              <Plus aria-hidden="true" /> Add application
-            </Button>
-          </DialogTrigger>
-        </header>
+        <AdminPageHeading
+          title="Applications"
+          action={(
+            <DialogTrigger asChild>
+              <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+                <Plus aria-hidden="true" /> Add application
+              </Button>
+            </DialogTrigger>
+          )}
+        />
       ) : null}
       {deleteError ? (
         <Alert variant="destructive" role="alert">
@@ -176,7 +176,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             </TableBody>
           </Table>
         ) : (
-          <div className="grid justify-items-center gap-3 px-6 py-10 text-center">
+          <div className="grid justify-items-center gap-3 px-6 py-6 text-center">
             <CardDescription>No applications yet.</CardDescription>
             {compact ? (
               <DialogTrigger asChild>
