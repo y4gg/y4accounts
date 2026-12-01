@@ -78,7 +78,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         <header className="gym-panel gym-hero flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
             <h1 className="gym-page-title">Applications</h1>
-            <p className="max-w-xl text-base text-muted-foreground">Register Y4 apps that use OpenID Connect for sign-in.</p>
+            <p className="max-w-xl text-base text-muted-foreground">Register y4 apps that use OpenID Connect for sign-in.</p>
           </div>
           <DialogTrigger asChild>
             <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
@@ -213,7 +213,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           <>
             <DialogHeader className="pr-6 text-left">
               <DialogTitle>Add an application</DialogTitle>
-              <DialogDescription>Register a Y4 app you control. Signed-in users will go straight back to the app.</DialogDescription>
+              <DialogDescription>Register a y4 app you control. Signed-in users will go straight back to the app.</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleCreate} className="grid gap-5">
               <div className="grid gap-2">

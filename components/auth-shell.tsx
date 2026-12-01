@@ -20,7 +20,7 @@ export function AuthShell({ title, description, children, footer, after }: {
   return (
     <main className="y4-auth-page grid min-h-svh place-items-center bg-muted px-4 py-10">
       <div className="y4-auth-content grid w-full max-w-sm gap-6">
-        <div className="justify-self-center"><BrandMark /></div>
+        <div className="justify-self-center"><BrandMark size={48} /></div>
         <Card>
           <CardHeader>
             <CardTitle className="break-words text-xl tracking-tight"><h1>{title}</h1></CardTitle>
@@ -60,15 +60,15 @@ export async function AuthPage({ mode, searchParams }: {
   return (
     <AuthShell
       title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : isRegister ? "Create your account" : "Welcome back"}
-      description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one Y4 account across all Y4 apps." : "Sign in with your Y4 account."}
+      description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one y4 account across all y4 apps." : "Sign in with your y4 account."}
       after={(
         <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
-          By continuing, you agree to the Y4 Accounts terms and privacy policy.
+          By continuing, you agree to the y4 terms and privacy policy.
         </p>
       )}
       footer={(
         <p className="text-muted-foreground">
-          {isRegister ? "Already have an account? " : "New to Y4 Accounts? "}
+          {isRegister ? "Already have an account? " : "New to y4? "}
           <Link className="text-foreground underline underline-offset-4" href={otherLink}>
             {isRegister ? "Sign in" : "Create an account"}
           </Link>

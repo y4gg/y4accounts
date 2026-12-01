@@ -24,7 +24,7 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
             </Link>
             <a className="gym-nav-item gym-focus" href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
               <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
-              Y4 websites
+              y4 websites
             </a>
           </div>
           <div className="mt-auto grid gap-1 border-t pt-3">

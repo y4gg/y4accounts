@@ -391,17 +391,6 @@
   width: min(100%, 34rem);
 }
 
-.y4-brand-mark {
-  color: var(--foreground);
-}
-
-.y4-brand-symbol {
-  border: 1px solid #ffffff85;
-  background: var(--metal);
-  box-shadow: inset 0 1px #ffffffb5, inset 0 -2px 4px #27324f36, 0 0 0 1px color-mix(in srgb, var(--primary) 34%, transparent), 0 3px 5px var(--shadow-near);
-  color: var(--metal-ink);
-}
-
 [data-slot="card"] {
   position: relative;
   overflow: hidden;

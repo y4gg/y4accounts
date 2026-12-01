@@ -15,7 +15,7 @@ export async function updateProfileAction(formData: FormData) {
 
   const requestHeaders = await headers();
   if (requestHeaders.get("origin") !== auth.options.baseURL) {
-    return { ok: false, error: "Open Account settings in Y4 Accounts and try again." };
+    return { ok: false, error: "Open Account settings in y4 and try again." };
   }
   const currentSession = await auth.api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
   if (!currentSession) return { ok: false, error: "Sign in again before saving profile changes." };
@@ -28,7 +28,7 @@ export async function updateProfileAction(formData: FormData) {
 export async function setPasswordAction(newPassword: string) {
   const requestHeaders = await headers();
   if (requestHeaders.get("origin") !== auth.options.baseURL) {
-    return { error: "Open Account settings in Y4 Accounts and try again." };
+    return { error: "Open Account settings in y4 and try again." };
   }
   const currentSession = await auth.api.getSession({ headers: requestHeaders, query: { disableCookieCache: true } });
   if (!currentSession) return { error: "Sign in again before adding a password." };
