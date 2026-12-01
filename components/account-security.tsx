@@ -31,16 +31,16 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
   const passwordAction = hasPassword ? "Change password" : "Add password";
 
   return (
-    <Card className="gap-4">
+    <Card>
       <CardHeader>
         <CardTitle><h2>Security</h2></CardTitle>
       </CardHeader>
       <CardContent className="divide-y">
-        <div className="grid gap-2 pb-3">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-medium">Password</p>
+        <div className="grid gap-2 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="font-semibold">Password</p>
             <AccountActionDialog
-              trigger={<Button type="button" variant="ghost" className="h-9 px-3">{hasPassword ? "Change" : "Add password"}</Button>}
+              trigger={<Button type="button" variant="outline">{passwordAction}</Button>}
               title={passwordAction}
               description={hasPassword ? "Changing your password signs out your other sessions." : "Add a password to sign in with your email address."}
               pendingLabel="Saving password…"
@@ -74,12 +74,12 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
               </div>
             </AccountActionDialog>
           </div>
-          {passwordStatus ? <p role="status" className="text-xs text-muted-foreground">{passwordStatus}</p> : null}
+          {passwordStatus ? <p role="status" className="text-sm text-muted-foreground">{passwordStatus}</p> : null}
         </div>
         {hasPassword || twoFactorEnabled ? <TwoFactorSettings enabled={twoFactorEnabled} required={twoFactorRequired} hasPassword={hasPassword} /> : (
-          <div className="space-y-1 py-3">
-            <p className="text-sm font-medium">Two-factor authentication</p>
-            <p className="text-xs text-muted-foreground">Add a password to set up an authenticator app for password sign-in.</p>
+          <div className="space-y-1 py-4">
+            <p className="font-semibold">Two-factor authentication</p>
+            <p className="text-sm text-muted-foreground">Add a password to set up an authenticator app for password sign-in.</p>
           </div>
         )}
         {providers.length ? <ConnectedProviders providers={providers} initialError={providerError} /> : null}
@@ -119,8 +119,8 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
   }
 
   return (
-    <div className="grid gap-2 py-3">
-      <p className="text-sm font-medium">Connected sign-in providers</p>
+    <div className="grid gap-3 py-4">
+      <p className="font-semibold">Connected sign-in providers</p>
       <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
           <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -129,7 +129,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
               {socialProviderNames[id]}
             </span>
             {connected ? <Badge variant="secondary">Connected</Badge> : (
-              <Button type="button" variant="ghost" className="h-9 px-3" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+              <Button type="button" variant="outline" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
                 {pending === id ? "Connecting…" : "Connect"}
               </Button>
             )}
@@ -146,11 +146,11 @@ function PasskeySettings() {
   const [message, setMessage] = useState("");
 
   return (
-    <div className="grid gap-2 pt-3">
+    <div className="grid gap-3 pt-4">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm font-medium">Passkeys</p>
+        <p className="font-semibold">Passkeys</p>
         <AccountActionDialog
-          trigger={<Button type="button" variant="ghost" className="h-9 px-3">Add passkey</Button>}
+          trigger={<Button type="button" variant="outline">Add passkey</Button>}
           title="Add passkey"
           description="Choose where to save your passkey when your browser prompts you."
           pendingLabel="Waiting for your device…"
@@ -180,13 +180,13 @@ function PasskeySettings() {
           </AlertDescription>
         </Alert>
       ) : null}
-      {isPending && !passkeys ? <p role="status" className="text-xs text-muted-foreground">Loading passkeys…</p> : null}
-      {passkeys?.length === 0 ? <p className="text-xs text-muted-foreground">No passkeys added.</p> : null}
+      {isPending && !passkeys ? <p role="status" className="text-sm text-muted-foreground">Loading passkeys…</p> : null}
+      {passkeys?.length === 0 ? <p className="text-sm text-muted-foreground">No passkeys added.</p> : null}
       {passkeys?.length ? (
         <ul className="divide-y rounded-md border">
           {passkeys.map(({ id, name }) => (
             <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
-              <span className="min-w-0 break-words text-sm">{name || "Passkey"}</span>
+              <span className="min-w-0 wrap-anywhere">{name || "Passkey"}</span>
               <AccountActionDialog
                 trigger={<Button type="button" variant="ghost" size="sm" aria-label={`Remove ${name || "passkey"}`}>Remove</Button>}
                 title="Remove passkey"
@@ -204,7 +204,7 @@ function PasskeySettings() {
           ))}
         </ul>
       ) : null}
-      {message ? <p role="status" className="text-xs text-muted-foreground">{message}</p> : null}
+      {message ? <p role="status" className="text-sm text-muted-foreground">{message}</p> : null}
     </div>
   );
 }
@@ -215,7 +215,7 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
   return (
     <AccountActionDialog
       trigger={(
-        <Button type="button" variant="ghost" className="h-11 w-full justify-start gap-3 px-3 text-destructive hover:text-destructive">
+        <Button type="button" variant="destructive">
           <Trash2 aria-hidden="true" />
           Delete account
         </Button>

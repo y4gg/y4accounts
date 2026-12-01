@@ -26,7 +26,6 @@ import {
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApplicationSummary } from "@/lib/db/schema";
 
@@ -42,7 +41,7 @@ function ApplicationActions({ name, disabled, onEdit, onRemove }: {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button ref={trigger} type="button" variant="ghost" size="icon-sm" aria-label={`Actions for ${name}`}>
+        <Button ref={trigger} type="button" variant="ghost" size="icon" className="size-11" aria-label={`Actions for ${name}`}>
           <MoreHorizontal aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
@@ -74,6 +73,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
   const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
   const editTrigger = useRef<HTMLButtonElement | null>(null);
   const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
+  const ApplicationName = compact ? "h3" : "h2";
 
   function handleOpenChange(open: boolean) {
     if (isPending) return;
@@ -157,13 +157,13 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           <AlertDescription>{feedback.message}</AlertDescription>
         </Alert>
       ) : null}
-      <Card className="gap-4 overflow-hidden py-0">
+      <Card className="@container/applications gap-0 py-0">
         {compact ? (
-          <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 pt-4 sm:px-6">
+          <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-4">
             <CardTitle><h2>Your applications</h2></CardTitle>
             <Button asChild variant="secondary" className="h-10 gap-2 px-3">
               <Link href="/admin/applications">
-                Manage all
+                Manage applications
                 <ChevronRight aria-hidden="true" />
               </Link>
             </Button>
@@ -177,62 +177,54 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             </Alert>
           </div>
         ) : visibleApplications.length ? (
-          <Table className="min-w-[36rem]">
-            <TableCaption className="sr-only">Registered applications</TableCaption>
-            <TableHeader className="bg-muted/50">
-              <TableRow>
-                <TableHead scope="col" className="h-10 pl-4 sm:pl-6">Application</TableHead>
-                <TableHead scope="col">Client ID</TableHead>
-                {!compact ? <TableHead scope="col">Callback URLs</TableHead> : null}
-                <TableHead scope="col">Created</TableHead>
-                <TableHead scope="col">Status</TableHead>
-                <TableHead scope="col" className="w-12"><span className="sr-only">Actions</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {visibleApplications.map((app) => (
-                <TableRow key={app.id}>
-                  <TableCell className="py-3 pl-4 sm:pl-6">
-                    <div className="flex items-center gap-3">
-                      <Avatar aria-hidden="true" className="rounded-md">
-                        <AvatarFallback className="rounded-md font-medium">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
-                      </Avatar>
-                      <div className="max-w-36 min-w-0 lg:max-w-56">
-                        <p className="truncate font-medium" title={app.name ?? undefined}>{app.name ?? "Unnamed application"}</p>
-                        <p className="truncate text-xs text-muted-foreground" title={app.metadata?.description}>{app.metadata?.description}</p>
-                      </div>
+          <ul aria-label="Registered applications" className="divide-y">
+            {visibleApplications.map((app) => (
+              <li key={app.id} className="grid gap-3 px-4 py-4 sm:px-6">
+                <div className="flex items-start gap-3">
+                  <Avatar aria-hidden="true" className="mt-1 rounded-md">
+                    <AvatarFallback className="rounded-md font-semibold">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1 wrap-anywhere">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <ApplicationName className="text-lg leading-snug font-semibold">{app.name ?? "Unnamed application"}</ApplicationName>
+                      <Badge variant={app.disabled ? "outline" : "secondary"}>{app.disabled ? "Inactive" : "Active"}</Badge>
                     </div>
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">{app.clientId}</TableCell>
+                    {app.metadata?.description ? (
+                      <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{app.metadata.description}</p>
+                    ) : null}
+                  </div>
+                  <ApplicationActions
+                    name={app.name ?? "unnamed application"}
+                    disabled={isPending}
+                    onEdit={(trigger) => handleEdit(app, trigger)}
+                    onRemove={() => handleDelete(app.id)}
+                  />
+                </div>
+                <dl className="grid gap-3 wrap-anywhere rounded-lg bg-muted px-3 py-3 text-sm @md/applications:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                  <div className="space-y-0.5">
+                    <dt className="font-semibold text-muted-foreground">Client ID</dt>
+                    <dd className="font-mono">{app.clientId}</dd>
+                  </div>
+                  <div className="space-y-0.5">
+                    <dt className="font-semibold text-muted-foreground">Created</dt>
+                    <dd>{app.createdAt?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) ?? "Unknown"}</dd>
+                  </div>
                   {!compact ? (
-                    <TableCell className="min-w-40 whitespace-normal break-all font-mono text-xs text-muted-foreground">
-                      {app.redirectUris.length ? (
-                        <ul className="space-y-1">
-                          {app.redirectUris.map((uri) => <li key={uri}>{uri}</li>)}
-                        </ul>
-                      ) : "—"}
-                    </TableCell>
+                    <div className="col-span-full space-y-0.5">
+                      <dt className="font-semibold text-muted-foreground">Callback URLs</dt>
+                      <dd>
+                        {app.redirectUris.length ? (
+                          <ul className="space-y-1 font-mono">
+                            {app.redirectUris.map((uri) => <li key={uri}>{uri}</li>)}
+                          </ul>
+                        ) : "None"}
+                      </dd>
+                    </div>
                   ) : null}
-                  <TableCell className="text-muted-foreground">
-                    {app.createdAt?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) ?? "—"}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={app.disabled ? "outline" : "secondary"}>
-                      {app.disabled ? "Inactive" : "Active"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="pr-4 sm:pr-6">
-                    <ApplicationActions
-                      name={app.name ?? "unnamed application"}
-                      disabled={isPending}
-                      onEdit={(trigger) => handleEdit(app, trigger)}
-                      onRemove={() => handleDelete(app.id)}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+                </dl>
+              </li>
+            ))}
+          </ul>
         ) : (
           <div className="grid justify-items-center gap-3 px-6 py-6 text-center">
             <CardDescription>No applications yet.</CardDescription>
@@ -247,7 +239,6 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         )}
       </Card>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
         showCloseButton={!isPending}
         onCloseAutoFocus={(event) => {
           if (!editTrigger.current) return;
@@ -258,7 +249,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
       >
         {credentials ? (
           <>
-            <DialogHeader className="pr-6 text-left">
+            <DialogHeader>
               <DialogTitle>Application registered</DialogTitle>
               <DialogDescription>Save the client secret in your app’s server environment. It is shown only once.</DialogDescription>
             </DialogHeader>
@@ -278,7 +269,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           </>
         ) : (
           <>
-            <DialogHeader className="pr-6 text-left">
+            <DialogHeader>
               <DialogTitle>{editing ? "Edit application" : "Add an application"}</DialogTitle>
               <DialogDescription>
                 {editing ? "Update the registration details. Changes apply to new sign-ins." : "Register a y4 app you control."}
@@ -301,7 +292,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                 <div className="grid gap-2">
                   <Label htmlFor="app-callbacks">Callback URLs</Label>
                   <Textarea id="app-callbacks" name="redirectUris" className="font-mono" defaultValue={editing?.redirectUris.join("\n") ?? ""} maxLength={40960} placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required={editing?.disabled !== true || editing.redirectUris.length > 0} />
-                  <p id="app-callbacks-help" className="text-xs text-muted-foreground">
+                  <p id="app-callbacks-help" className="text-sm text-muted-foreground">
                     Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.
                   </p>
                 </div>
@@ -315,7 +306,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                   />
                   <div className="grid gap-0.5">
                     <Label htmlFor="app-skip-consent" className="leading-snug">Skip consent screen</Label>
-                    <p id="app-skip-consent-help" className="text-xs text-muted-foreground">
+                    <p id="app-skip-consent-help" className="text-sm text-muted-foreground">
                       Let signed-in users continue directly to this app.
                     </p>
                   </div>

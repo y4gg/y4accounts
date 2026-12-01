@@ -46,25 +46,25 @@ export function AccountSessions({ sessions }: { sessions: AccountSession[] }) {
   }
 
   return (
-    <Card className="gap-4">
+    <Card>
       <CardHeader>
         <CardTitle><h2>Active sessions</h2></CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <ul className="grid gap-4">
+        <ul className="divide-y">
           {sessions.map(({ id, current, device, mobile, signedInAt }) => {
             const Icon = mobile ? Smartphone : Monitor;
             return (
-              <li key={id} className="flex items-center gap-3">
+              <li key={id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
                 <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
                   <Icon aria-hidden="true" className="size-4" />
                 </span>
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-0.5 wrap-anywhere">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium">{device}</p>
+                    <p className="font-semibold">{device}</p>
                     {current ? <Badge variant="secondary">Current</Badge> : null}
                   </div>
-                  <p className="text-xs text-muted-foreground">Signed in {signedInAt}</p>
+                  <p className="text-sm text-muted-foreground">Signed in {signedInAt}</p>
                 </div>
               </li>
             );

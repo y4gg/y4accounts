@@ -44,7 +44,7 @@ export default async function AccountPage({ searchParams }: {
     <SidebarProvider>
       <AccountSidebar isAdmin={isAdmin} />
       <div className="min-h-svh min-w-0 flex-1">
-        <main className="y4-account-main mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 md:py-10">
+        <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
           <header className="flex min-h-11 items-center justify-between gap-3">
             <h1 className="gym-page-title">Account settings</h1>
             <SidebarTrigger className="size-11 md:hidden" aria-label="Open account navigation" />

@@ -47,7 +47,7 @@ export function AccountActionDialog({
       }
     }}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="grid-cols-1" showCloseButton={!pending}>
+      <DialogContent showCloseButton={!pending}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="wrap-anywhere">{description}</DialogDescription>
