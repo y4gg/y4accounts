@@ -98,7 +98,10 @@ export const auth = betterAuth({
       disableSettingJwtHeader: true,
     }),
     // Complete password-based two-factor challenges before continuing app sign-in.
-    twoFactor(),
+    twoFactor({
+      // Better Auth accepts the previous TOTP interval, giving expired codes 30 seconds of grace.
+      totpOptions: { period: 30 },
+    }),
     oauthProvider({
       loginPage: "/login",
       signup: { page: "/register" },
