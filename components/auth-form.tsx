@@ -64,7 +64,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
             redirectTo: oauthQuery ? `/reset-password?${oauthQuery}` : "/reset-password",
           });
       if (error) {
-        setError(error.status === 429 ? "Too many requests. Wait a moment and try again." : "Could not request an email. Try again.");
+        setError(error.status === 429 ? "Too many email requests. Please try again later." : "Could not request an email. Try again.");
       } else {
         setEmailSent(true);
       }
