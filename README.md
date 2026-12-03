@@ -31,6 +31,8 @@ Existing accounts can sign in with a six-digit email code or a one-time email li
 
 Password reset links expire after 30 minutes. Successful resets sign out the account’s existing Y4 Accounts sessions. Y4 Accounts also emails users when an administrator requires two-factor authentication, bans their account, or lifts an active ban.
 
+Sign-up, sign-in codes and links, password reset requests, and email verification resends share a limit of 10 requests per IP address per minute and five requests per recipient per 15 minutes. Password sign-in, code and link redemption, password resets, authenticator checks, and passkey sign-in have separate per-IP limits. PostgreSQL shares these limits across app instances. Limited requests return HTTP `429` with a `Retry-After` header in seconds.
+
 ## Assign the first admin
 
 After applying the migrations, use a trusted PostgreSQL connection to assign the `admin` role to an existing account. Replace the example email with the account you intend to promote.
@@ -68,6 +70,8 @@ To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loop
 ## Deploy with Dokploy
 
 Select the Dockerfile build type, use the repository root as the build context, and route traffic to container port `3000`. The image runs `bun run start`, which applies the checked-in PostgreSQL migrations before starting Next.js.
+
+Keep the app reachable through its reverse proxy. The app reads `X-Forwarded-For` by default. Configure the proxy to replace any client-supplied value, or set `BETTER_AUTH_IP_HEADER` to a single-value client IP header that the proxy sets. For a forwarded chain, set `BETTER_AUTH_TRUSTED_PROXIES` to the comma-separated IP addresses or CIDR ranges of your trusted proxies. Requests without a resolvable IP share a bucket.
 
 Set `DATABASE_URL`, `BETTER_AUTH_URL=https://account.y4.gg`, and `BETTER_AUTH_SECRET` in the application's runtime environment. Generate a stable secret with `openssl rand -hex 32` for a new deployment. Keep the existing production secret across deployments so current sessions and signing keys remain usable. Deploy this migration with the new app version because it replaces the legacy application table. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for email delivery. See [`.env.example`](.env.example) for the variable names and formats.
 

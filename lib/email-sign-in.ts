@@ -82,6 +82,5 @@ export function emailSignInLink(issuer: string) {
         return response;
       }),
     },
-    rateLimit: [{ pathMatcher: (path: string) => path === "/sign-in/magic-link" || path === "/magic-link/confirm", window: 60, max: 5 }],
   };
 }

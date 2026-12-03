@@ -13,8 +13,8 @@ import { authClient, finishRequiredTwoFactor, finishSignIn, followAuthRedirect }
 import { socialAuthErrorURL, socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
 type AuthMode = "login" | "register";
-type SignInStep = "credentials" | "authenticator" | "recovery";
 type EmailAction = "code" | "link" | "reset";
+type AuthStep = "email" | "credentials" | EmailAction | "authenticator" | "recovery";
 
 const authActionClassName = "h-auto min-h-11 w-full gap-2 px-4 py-2 text-base whitespace-normal";
 const emailActions = {
@@ -34,16 +34,17 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
   requiredTwoFactor?: boolean;
 }) {
   const isRegister = mode === "register";
+  const firstStep = isRegister ? "credentials" : "email";
   const [showPassword, setShowPassword] = useState(false);
-  const [step, setStep] = useState<SignInStep>(requiredTwoFactor ? "authenticator" : "credentials");
+  const [step, setStep] = useState<AuthStep>(requiredTwoFactor ? "authenticator" : firstStep);
   const [pending, setPending] = useState<"form" | "passkey" | SocialProvider | null>(null);
   const [error, setError] = useState(initialError);
   const [email, setEmail] = useState("");
-  const [emailAction, setEmailAction] = useState<EmailAction | null>(null);
   const [emailSent, setEmailSent] = useState(false);
 
-  function chooseEmailAction(action: EmailAction | null) {
-    setEmailAction(action);
+  function goToStep(nextStep: AuthStep) {
+    setStep(nextStep);
+    setShowPassword(false);
     setEmailSent(false);
     setError("");
   }
@@ -64,7 +65,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
             redirectTo: oauthQuery ? `/reset-password?${oauthQuery}` : "/reset-password",
           });
       if (error) {
-        setError(error.status === 429 ? "Too many requests. Wait a moment and try again." : "Could not request an email. Try again.");
+        setError(error.status === 429 ? "Too many email requests. Please try again later." : "Could not request an email. Try again.");
       } else {
         setEmailSent(true);
       }
@@ -73,6 +74,11 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
     } finally {
       setPending(null);
     }
+  }
+
+  function requestEmailSignIn(action: "code" | "link") {
+    goToStep(action);
+    void sendEmail(action);
   }
 
   async function authenticate(
@@ -90,7 +96,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
         return;
       }
       if (data && typeof data === "object" && "twoFactorRedirect" in data && data.twoFactorRedirect) {
-        setStep("authenticator");
+        goToStep("authenticator");
         return;
       }
       if (requiredTwoFactor) {
@@ -107,15 +113,21 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending !== null) return;
     const formData = new FormData(event.currentTarget);
-    const email = String(formData.get("email") ?? "");
+    const submittedEmail = String(formData.get("email") ?? "").trim();
+    if (step === "email") {
+      setEmail(submittedEmail);
+      goToStep("credentials");
+      return;
+    }
     const password = String(formData.get("password") ?? "");
     const name = String(formData.get("name") ?? "");
     const rememberMe = formData.has("remember");
 
     await authenticate(() => isRegister
-      ? authClient.signUp.email({ name, email, password, callbackURL: "/" })
-      : authClient.signIn.email({ email, password, rememberMe, callbackURL: "/" }));
+      ? authClient.signUp.email({ name, email: submittedEmail, password, callbackURL: "/" })
+      : authClient.signIn.email({ email: submittedEmail, password, rememberMe, callbackURL: "/" }));
   }
 
   function signInWithPasskey() {
@@ -156,7 +168,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
     </Alert>
   ) : null;
 
-  if (step !== "credentials") {
+  if (step === "authenticator" || step === "recovery") {
     const isRecovery = step === "recovery";
 
     return (
@@ -193,37 +205,56 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
           {pending ? "Verifying…" : "Verify and sign in"}
         </Button>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          {!requiredTwoFactor ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => {
-            setError("");
-            setStep("credentials");
-          }}>Back to sign in</Button> : null}
-          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => {
-            setError("");
-            setStep(isRecovery ? "authenticator" : "recovery");
-          }}>{isRecovery ? "Use authenticator code" : "Use a recovery code"}</Button>
+          {!requiredTwoFactor ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep(firstStep)}>Back to sign in</Button> : null}
+          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep(isRecovery ? "authenticator" : "recovery")}>
+            {isRecovery ? "Use authenticator code" : "Use a recovery code"}
+          </Button>
         </div>
       </form>
     );
   }
 
-  if (emailAction) {
+  const enteringEmail = step === "email";
+  const editingEmail = enteringEmail || isRegister;
+  const emailField = (
+    <div className="grid gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor="email">Email address</Label>
+        {!editingEmail ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep("email")}>Change email</Button> : null}
+      </div>
+      <Input
+        key={editingEmail ? "editable-email" : "selected-email"}
+        className="h-11 px-3"
+        id="email"
+        name="email"
+        type="email"
+        placeholder="you@company.com"
+        autoComplete={isRegister ? "email" : "username"}
+        value={email}
+        onChange={(event) => setEmail(event.currentTarget.value)}
+        readOnly={!editingEmail}
+        autoFocus={enteringEmail && email !== ""}
+        required
+      />
+    </div>
+  );
+
+  if (step === "code" || step === "link" || step === "reset") {
+    const emailAction = step;
     const enteringCode = emailAction === "code" && emailSent;
     return (
       <form method="post" className="grid gap-4" onSubmit={(event) => {
         event.preventDefault();
+        if (pending !== null) return;
         if (enteringCode) {
           const otp = String(new FormData(event.currentTarget).get("otp") ?? "").trim();
           void authenticate(() => authClient.signIn.emailOtp({ email: email.trim(), otp }));
-        } else {
+        } else if (!emailSent) {
           void sendEmail(emailAction);
         }
       }}>
-        {!emailSent ? (
-          <div className="grid gap-2">
-            <Label htmlFor="email-action-address">Email address</Label>
-            <Input className="h-11 px-3" id="email-action-address" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.currentTarget.value)} autoFocus required disabled={pending !== null} />
-          </div>
-        ) : <p role="status" className="text-sm text-muted-foreground">{emailActions[emailAction].status}</p>}
+        {emailField}
+        <p role="status" className="text-sm text-muted-foreground empty:hidden">{emailSent ? emailActions[emailAction].status : ""}</p>
         {enteringCode ? (
           <div className="grid gap-2">
             <Label htmlFor="email-sign-in-code">Email code</Label>
@@ -237,7 +268,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
           </Button>
         ) : null}
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => chooseEmailAction(null)}>Back to sign in</Button>
+          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep("credentials")}>Back to password</Button>
           {emailSent ? (
             <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => void sendEmail(emailAction)}>
               {enteringCode ? "Send a new code" : "Resend link"}
@@ -248,6 +279,8 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
     );
   }
 
+  const submitLabel = isRegister ? "Create account" : enteringEmail ? "Continue" : "Sign in";
+
   return (
     <form method="post" className="grid gap-4" onSubmit={handleSubmit}>
       {isRegister ? (
@@ -256,40 +289,40 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
           <Input className="h-11 px-3" id="name" name="name" placeholder="Ada Lovelace" autoComplete="name" required />
         </div>
       ) : null}
-      <div className="grid gap-2">
-        <Label htmlFor="email">Email address</Label>
-        <Input className="h-11 px-3" id="email" name="email" type="email" placeholder="you@company.com" autoComplete="email" value={email} onChange={(event) => setEmail(event.currentTarget.value)} required />
-      </div>
-      <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="password">Password</Label>
-          {!isRegister ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => chooseEmailAction("reset")}>Forgot password?</Button> : null}
+      {emailField}
+      {!enteringEmail ? (
+        <div className="grid gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="password">Password</Label>
+            {!isRegister ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep("reset")}>Forgot password?</Button> : null}
+          </div>
+          <div className="relative">
+            <Input
+              className="h-11 pr-12 pl-3"
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
+              minLength={8}
+              maxLength={128}
+              autoComplete={isRegister ? "new-password" : "current-password"}
+              autoFocus={!isRegister}
+              required
+            />
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="absolute top-1 right-1 size-9 text-muted-foreground"
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((visible) => !visible)}
+            >
+              {showPassword ? <EyeOff /> : <Eye />}
+            </Button>
+          </div>
         </div>
-        <div className="relative">
-          <Input
-            className="h-11 pr-12 pl-3"
-            id="password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
-            minLength={8}
-            maxLength={128}
-            autoComplete={isRegister ? "new-password" : "current-password"}
-            required
-          />
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="absolute top-1 right-1 size-9 text-muted-foreground"
-            type="button"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            onClick={() => setShowPassword((visible) => !visible)}
-          >
-            {showPassword ? <EyeOff /> : <Eye />}
-          </Button>
-        </div>
-      </div>
-      {!isRegister ? (
+      ) : null}
+      {!isRegister && !enteringEmail ? (
         <div className="flex items-center gap-2">
           <Checkbox id="remember" name="remember" />
           <Label htmlFor="remember" className="font-normal">Keep me signed in</Label>
@@ -299,22 +332,22 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
       <div className="grid gap-2">
         <Button type="submit" disabled={pending !== null} className={authActionClassName}>
           {pending === "form" ? <LoaderCircle className="animate-spin" /> : null}
-          {pending === "form" ? "Working…" : isRegister ? "Create account" : "Sign in"}
+          {pending === "form" ? "Working…" : submitLabel}
         </Button>
-        {!isRegister ? (
+        {enteringEmail ? (
           <Button type="button" variant="secondary" disabled={pending !== null} onClick={signInWithPasskey} className={authActionClassName}>
             {pending === "passkey" ? <LoaderCircle className="animate-spin" /> : <KeyRound />}
             {pending === "passkey" ? "Waiting for your device…" : "Sign in with a passkey"}
           </Button>
         ) : null}
       </div>
-      {!isRegister ? (
+      {!isRegister && !enteringEmail ? (
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => chooseEmailAction("code")}>Email me a code</Button>
-          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => chooseEmailAction("link")}>Email me a sign-in link</Button>
+          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => requestEmailSignIn("code")}>Email me a code</Button>
+          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => requestEmailSignIn("link")}>Email me a sign-in link</Button>
         </div>
       ) : null}
-      {providers.length ? (
+      {providers.length > 0 && editingEmail ? (
         <div className="grid gap-2 border-t pt-4">
           {providers.map((provider) => (
             <Button key={provider} type="button" variant="outline" className={authActionClassName} disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>

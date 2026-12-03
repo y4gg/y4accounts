@@ -57,6 +57,12 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updated_at", { withTimezone: true }),
 });
 
+export const authRateLimitBucket = pgTable("auth_rate_limit_bucket", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => [index("auth_rate_limit_bucket_expires_at_idx").on(table.expiresAt)]);
+
 export const twoFactor = pgTable("two_factor", {
   id: text("id").primaryKey(),
   secret: text("secret").notNull(),
