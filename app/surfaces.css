@@ -121,7 +121,7 @@
   }
 
   .gym-well {
-    border: 1px solid var(--input);
+    border: 1px solid transparent;
     background-color: var(--well);
     box-shadow:
       inset 0 4px 8px var(--well-shadow),
