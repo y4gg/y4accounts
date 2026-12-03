@@ -81,10 +81,9 @@
   }
 
   .gym-action {
-    border-color: color-mix(in srgb, var(--primary) 68%, var(--foreground));
     background-color: var(--primary);
     background-image: linear-gradient(176deg, var(--action-glint), transparent 65%);
-    box-shadow: var(--control-shadow);
+    box-shadow: 0 2px 4px var(--shadow-near);
     color: var(--primary-foreground);
   }
 
@@ -97,11 +96,9 @@
   }
 
   .gym-secondary {
-    border-color: var(--glass-edge);
-    border-top-color: var(--glass-rim);
     background-color: var(--secondary);
     background-image: var(--glass);
-    box-shadow: var(--control-shadow);
+    box-shadow: 0 2px 4px var(--shadow-near);
     color: var(--secondary-foreground);
   }
 
@@ -111,13 +108,12 @@
   }
 
   .gym-danger {
-    border-color: color-mix(in srgb, var(--destructive) 35%, var(--danger-surface));
     background-color: var(--danger-surface);
     color: var(--destructive);
   }
 
   .gym-danger:not(:disabled):hover {
-    border-color: var(--destructive);
+    background-color: color-mix(in srgb, var(--danger-surface) 92%, var(--destructive));
   }
 
   .gym-well {

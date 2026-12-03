@@ -82,11 +82,11 @@ export function Sidebar({ children, className }: React.PropsWithChildren<{ class
   );
 }
 
-export function SidebarTrigger({ className, ...props }: React.ComponentProps<typeof Button>) {
+export function SidebarTrigger(props: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar();
 
   return (
-    <Button type="button" variant="outline" size="icon" className={cn("border-input hover:border-ring", className)} onClick={toggleSidebar} {...props}>
+    <Button type="button" variant="outline" size="icon" onClick={toggleSidebar} {...props}>
       <PanelLeft aria-hidden="true" />
       <span className="sr-only">Toggle navigation</span>
     </Button>

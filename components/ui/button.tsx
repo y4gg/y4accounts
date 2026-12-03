@@ -4,16 +4,16 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button gym-pressable gym-focus inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-base leading-snug font-semibold whitespace-nowrap outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
+  "group/button gym-pressable gym-focus inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-base leading-snug font-semibold whitespace-nowrap outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
   {
     variants: {
       variant: {
         default: "gym-action",
         destructive: "gym-danger",
-        outline: "border-input bg-card hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+        outline: "bg-muted text-foreground shadow-sm hover:bg-card aria-expanded:bg-card",
         secondary: "gym-secondary aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost: "border-transparent hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        link: "border-transparent text-primary underline decoration-1 underline-offset-4 hover:text-accent-foreground",
+        ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        link: "text-primary underline decoration-1 underline-offset-4 hover:text-accent-foreground",
       },
       size: {
         default: "h-11 gap-2 px-3",
