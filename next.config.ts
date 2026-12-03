@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_SERVER } from "next/constants";
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
   poweredByHeader: false,
   async redirects() {
     return [
@@ -34,6 +36,7 @@ export default function config(phase: string): NextConfig {
   }
 
   const headers = [
+    { key: "X-Accel-Buffering", value: "no" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

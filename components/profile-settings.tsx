@@ -4,8 +4,6 @@ import { useState, useTransition } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 
 import { updateProfileAction } from "@/app/actions";
-import { AccountSecurity, DeleteAccount } from "@/components/account-security";
-import { AccountSessions, type AccountSession } from "@/components/account-sessions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,19 +11,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
-import type { SocialProvider } from "@/lib/social-auth";
 
-export function ProfileSettings({ initialName, initialEmail, emailVerified, profileLocked, hasPassword, providers, providerError, twoFactorEnabled, twoFactorRequired, sessions }: {
+export function ProfileSettings({ initialName, initialEmail, emailVerified, profileLocked }: {
   initialName: string;
   initialEmail: string;
   emailVerified: boolean;
   profileLocked: boolean;
-  hasPassword: boolean;
-  providers: { id: SocialProvider; connected: boolean }[];
-  providerError: string;
-  twoFactorEnabled: boolean;
-  twoFactorRequired: boolean;
-  sessions: AccountSession[];
 }) {
   const [isPending, startTransition] = useTransition();
   const [verificationPending, startVerification] = useTransition();
@@ -61,61 +52,44 @@ export function ProfileSettings({ initialName, initialEmail, emailVerified, prof
   }
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <div className="grid min-w-0 gap-5">
-        <Card>
-          <CardHeader>
-            <CardTitle><h2>Profile details</h2></CardTitle>
-            {profileLocked ? <CardDescription>An administrator has locked profile editing for your account.</CardDescription> : null}
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <div className="flex items-center gap-3">
-              <Avatar aria-hidden="true" size="lg">
-                <AvatarFallback>{initials}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 wrap-anywhere">
-                <p className="font-semibold">{initialName}</p>
-                <p className="text-muted-foreground">{initialEmail}</p>
-                {!emailVerified ? (
-                  <Button type="button" variant="link" className="h-auto p-0" disabled={verificationPending} onClick={verifyEmail}>
-                    {verificationPending ? "Sending…" : "Send verification email"}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-            <form className="grid gap-4" onSubmit={handleSubmit}>
-              <div className="grid gap-2">
-                <Label htmlFor="profile-name">Full name</Label>
-                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
-              </div>
-              {feedback ? (
-                <Alert role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
-                  {feedback.ok ? <CircleCheck /> : <CircleAlert />}
-                  <AlertDescription>{feedback.message}</AlertDescription>
-                </Alert>
-              ) : null}
-              {!profileLocked ? (
-                <Button className="justify-self-start" type="submit" disabled={isPending}>
-                  {isPending ? "Saving…" : "Save changes"}
-                </Button>
-              ) : null}
-            </form>
-          </CardContent>
-        </Card>
-        <AccountSecurity hasPassword={hasPassword} providers={providers} providerError={providerError} twoFactorEnabled={twoFactorEnabled} twoFactorRequired={twoFactorRequired} />
-      </div>
-      <div className="grid min-w-0 gap-5">
-        <AccountSessions sessions={sessions} />
-        <Card>
-          <CardHeader>
-            <CardTitle><h2>Delete account</h2></CardTitle>
-            <CardDescription>Delete your identity and all account data.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <DeleteAccount hasPassword={hasPassword} />
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle><h2>Profile details</h2></CardTitle>
+        {profileLocked ? <CardDescription>An administrator has locked profile editing for your account.</CardDescription> : null}
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="flex items-center gap-3">
+          <Avatar aria-hidden="true" size="lg">
+            <AvatarFallback>{initials}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 wrap-anywhere">
+            <p className="font-semibold">{initialName}</p>
+            <p className="text-muted-foreground">{initialEmail}</p>
+            {!emailVerified ? (
+              <Button type="button" variant="link" className="h-auto p-0" disabled={verificationPending} onClick={verifyEmail}>
+                {verificationPending ? "Sending…" : "Send verification email"}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <form className="grid gap-4" onSubmit={handleSubmit}>
+          <div className="grid gap-2">
+            <Label htmlFor="profile-name">Full name</Label>
+            <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
+          </div>
+          {feedback ? (
+            <Alert role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
+              {feedback.ok ? <CircleCheck /> : <CircleAlert />}
+              <AlertDescription>{feedback.message}</AlertDescription>
+            </Alert>
+          ) : null}
+          {!profileLocked ? (
+            <Button className="justify-self-start" type="submit" disabled={isPending}>
+              {isPending ? "Saving…" : "Save changes"}
+            </Button>
+          ) : null}
+        </form>
+      </CardContent>
+    </Card>
   );
 }
