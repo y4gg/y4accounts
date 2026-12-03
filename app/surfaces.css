@@ -10,8 +10,8 @@
   --shadow-near: #2129391c;
   --shadow-far: #25314a2b;
   --well: #e6e9f1;
-  --well-focus: #d3d9e6;
-  --well-shadow: #27324a37;
+  --well-focus: #dfe4ee;
+  --well-shadow: #27324a26;
   --metal-base: #aeb6c6;
   --action-glint: #ffffff28;
   --scrim: #11141d66;
@@ -39,7 +39,7 @@
     --shadow-far: #05060b9c;
     --well: #101118;
     --well-focus: #202638;
-    --well-shadow: #000a;
+    --well-shadow: #0006;
     --metal-base: #9da7bb;
     --action-glint: #ffffff92;
     --scrim: #080a12a6;
@@ -123,7 +123,7 @@
   .gym-well {
     border: 1px solid var(--input);
     background-color: var(--well);
-    box-shadow: inset 0 4px 8px var(--well-shadow), inset 0 1px 2px var(--well-shadow);
+    box-shadow: inset 0 2px 6px var(--well-shadow);
   }
 
   .gym-well:focus-visible {

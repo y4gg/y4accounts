@@ -48,7 +48,7 @@ export default async function UsersPage({ searchParams }: {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="user-filter">Account status</Label>
-            <select id="user-filter" className="gym-well gym-focus h-11 min-w-0 rounded-lg px-3 text-base" name="filter" defaultValue={filter}>
+            <select id="user-filter" className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base" name="filter" defaultValue={filter}>
               {filters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
           </div>
