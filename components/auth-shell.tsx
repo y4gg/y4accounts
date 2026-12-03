@@ -21,17 +21,17 @@ export function AuthShell({ title, description, back, children, footer, after }:
   after?: ReactNode;
 }) {
   return (
-    <main className="y4-auth-page grid min-h-svh place-items-center bg-muted px-4 py-10">
-      <div className="y4-auth-content grid w-full max-w-sm gap-6">
+    <main className="grid min-h-svh place-items-center px-4 py-8 sm:py-12">
+      <div className="grid w-full max-w-lg gap-5">
         <div className="justify-self-center"><BrandMark size={48} /></div>
-        <Card>
-          <CardHeader>
+        <Card className="gap-6 rounded-xl">
+          <CardHeader className="sm:px-8">
             {back}
-            <CardTitle className="break-words text-xl tracking-tight"><h1>{title}</h1></CardTitle>
-            <CardDescription className="break-words">{description}</CardDescription>
+            <CardTitle className="text-3xl sm:text-4xl"><h1>{title}</h1></CardTitle>
+            <CardDescription>{description}</CardDescription>
           </CardHeader>
-          {children ? <CardContent>{children}</CardContent> : null}
-          {footer ? <CardFooter className="justify-center text-center text-sm">{footer}</CardFooter> : null}
+          {children ? <CardContent className="sm:px-8">{children}</CardContent> : null}
+          {footer ? <CardFooter className="border-t pt-5 text-sm sm:px-8">{footer}</CardFooter> : null}
         </Card>
         {after}
       </div>
@@ -94,7 +94,7 @@ export async function AuthPage({ mode, searchParams }: {
       description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one y4 account across all y4 apps." : "Sign in with your y4 account."}
       back={back}
       after={(
-        <p className="px-4 text-center text-xs leading-relaxed text-muted-foreground">
+        <p className="px-4 text-center text-sm leading-relaxed text-muted-foreground">
           By continuing, you agree to the y4 terms and privacy policy.
         </p>
       )}

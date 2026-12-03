@@ -16,7 +16,7 @@ type AuthMode = "login" | "register";
 type EmailAction = "code" | "link" | "reset";
 type AuthStep = "email" | "credentials" | EmailAction | "authenticator" | "recovery";
 
-const authActionClassName = "h-11 w-full gap-2 px-4 text-base font-semibold";
+const authActionClassName = "h-auto min-h-11 w-full gap-2 px-4 py-2 text-base whitespace-normal";
 const emailActions = {
   code: { button: "Send sign-in code", status: "If you have a Y4 account at this address, check your inbox for a six-digit code." },
   link: { button: "Send sign-in link", status: "If you have a Y4 account at this address, check your inbox for a sign-in link." },
@@ -196,7 +196,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
             autoFocus
             disabled={pending !== null}
           />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {isRecovery ? "Enter one of the recovery codes you saved." : "Enter the six-digit code from your authenticator app."}
           </p>
         </div>
@@ -204,7 +204,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
         <Button type="submit" className={authActionClassName} disabled={pending !== null}>
           {pending ? "Verifying…" : "Verify and sign in"}
         </Button>
-        <div className="flex flex-wrap justify-between gap-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {!requiredTwoFactor ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep(firstStep)}>Back to sign in</Button> : null}
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep(isRecovery ? "authenticator" : "recovery")}>
             {isRecovery ? "Use authenticator code" : "Use a recovery code"}
@@ -267,7 +267,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
             {pending ? "Working…" : enteringCode ? "Verify and sign in" : emailActions[emailAction].button}
           </Button>
         ) : null}
-        <div className="flex flex-wrap justify-between gap-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep("credentials")}>Back to password</Button>
           {emailSent ? (
             <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => void sendEmail(emailAction)}>
@@ -342,7 +342,7 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
         ) : null}
       </div>
       {!isRegister && !enteringEmail ? (
-        <div className="flex flex-wrap justify-between gap-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => requestEmailSignIn("code")}>Email me a code</Button>
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => requestEmailSignIn("link")}>Email me a sign-in link</Button>
         </div>

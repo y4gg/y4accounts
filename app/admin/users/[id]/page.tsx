@@ -25,7 +25,7 @@ export default async function UserPage({ params }: { params: Promise<{ id: strin
         </Link>
         <AdminPageHeading title={entry.name}>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="wrap-anywhere text-sm text-muted-foreground">{entry.email}</p>
+            <p className="min-w-0 wrap-anywhere text-muted-foreground">{entry.email}</p>
             <Badge variant={isAdmin ? "secondary" : "outline"}>{isAdmin ? "Admin" : "User"}</Badge>
             {banned ? <Badge variant="destructive">Banned</Badge> : null}
           </div>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toDataURL } from "qrcode";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,13 @@ export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollment
   const [step, setStep] = useState<Step | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const dialogTitle = useRef<HTMLHeadingElement>(null);
   const content = step && copy[step.name];
+  const stepName = step?.name;
+
+  useEffect(() => {
+    if (stepName === "recovery") dialogTitle.current?.focus();
+  }, [stepName]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -136,10 +142,10 @@ export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollment
 
   const finishingEnrollment = step?.name === "recovery" && !!onEnrollmentComplete;
   return (
-    <div className="flex items-center justify-between gap-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
       <div className="space-y-1">
-        <p className="text-sm font-medium">Two-factor authentication</p>
-        {enabled ? <p className="text-xs text-muted-foreground">{required ? "Required by an administrator" : "On · Authenticator app"}</p> : null}
+        <p className="font-semibold">Two-factor authentication</p>
+        {enabled ? <p className="text-sm text-muted-foreground">{required ? "Required by an administrator" : "On (authenticator app)"}</p> : null}
       </div>
       <Dialog open={step !== null} onOpenChange={(open) => {
         if (!pending && !finishingEnrollment) {
@@ -148,30 +154,30 @@ export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollment
         }
       }}>
         <DialogTrigger asChild>
-          <Button type="button" variant="ghost" className="h-9 px-3">{enabled ? "Manage" : "Set up"}</Button>
+          <Button type="button" variant="outline">{enabled ? "Manage" : "Set up"}</Button>
         </DialogTrigger>
-        <DialogContent className="max-h-[calc(100dvh-2rem)] grid-cols-1 overflow-y-auto" showCloseButton={!pending && !finishingEnrollment}>
+        <DialogContent showCloseButton={!pending && !finishingEnrollment}>
           {step && content ? (
             <>
               <DialogHeader>
-                <DialogTitle>{content.title}</DialogTitle>
+                <DialogTitle ref={dialogTitle} tabIndex={step.name === "recovery" ? -1 : undefined}>{content.title}</DialogTitle>
                 <DialogDescription>{step.name === "manage" && required ? "An administrator requires two-factor authentication at sign-in." : content.description}</DialogDescription>
               </DialogHeader>
               {step.name === "manage" ? (
                 <div className="grid gap-2 sm:justify-items-start">
-                  <Button type="button" variant="outline" onClick={() => setStep({ name: "regenerate" })}>Generate new recovery codes</Button>
+                  <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal py-2" onClick={() => setStep({ name: "regenerate" })}>Generate new recovery codes</Button>
                   {!required ? <Button type="button" variant="outline" className="h-auto min-h-9 whitespace-normal py-2" onClick={() => setStep({ name: "disable" })}>Turn off two-factor authentication</Button> : null}
                 </div>
               ) : step.name === "recovery" ? (
                 <>
-                  <ul className="grid select-text grid-cols-2 gap-2 rounded-md border bg-muted p-4 font-mono text-sm">
+                  <ul className="grid select-text gap-2 rounded-md border bg-muted p-4 font-mono text-sm min-[360px]:grid-cols-2">
                     {step.codes.map((code) => <li key={code}>{code}</li>)}
                   </ul>
                   {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
                   <DialogFooter>
                     {onEnrollmentComplete
-                      ? <Button type="button" autoFocus disabled={pending} onClick={() => void finishEnrollment(step.result)}>{pending ? "Continuing…" : "Done"}</Button>
-                      : <DialogClose asChild><Button type="button" autoFocus>Done</Button></DialogClose>}
+                      ? <Button type="button" disabled={pending} onClick={() => void finishEnrollment(step.result)}>{pending ? "Continuing…" : "Done"}</Button>
+                      : <DialogClose asChild><Button type="button">Done</Button></DialogClose>}
                   </DialogFooter>
                 </>
               ) : (

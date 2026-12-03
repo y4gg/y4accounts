@@ -61,9 +61,9 @@ export function ProfileSettings({ initialName, initialEmail, emailVerified, prof
   }
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(16rem,1fr)]">
-      <div className="grid gap-4">
-        <Card className="gap-4">
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid min-w-0 gap-5">
+        <Card>
           <CardHeader>
             <CardTitle><h2>Profile details</h2></CardTitle>
             {profileLocked ? <CardDescription>An administrator has locked profile editing for your account.</CardDescription> : null}
@@ -73,44 +73,42 @@ export function ProfileSettings({ initialName, initialEmail, emailVerified, prof
               <Avatar aria-hidden="true" size="lg">
                 <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
-              <div className="min-w-0 text-sm">
-                <p className="break-words font-medium">{initialName}</p>
-                <p className="text-muted-foreground">Personal account</p>
-              </div>
-            </div>
-            <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
-              <div className="grid gap-2">
-                <Label htmlFor="profile-name">Full name</Label>
-                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="profile-email">Email address</Label>
-                <Input id="profile-email" type="email" defaultValue={initialEmail} disabled />
+              <div className="min-w-0 wrap-anywhere">
+                <p className="font-semibold">{initialName}</p>
+                <p className="text-muted-foreground">{initialEmail}</p>
                 {!emailVerified ? (
-                  <Button type="button" variant="link" className="h-auto justify-self-start p-0" disabled={verificationPending} onClick={verifyEmail}>
+                  <Button type="button" variant="link" className="h-auto p-0" disabled={verificationPending} onClick={verifyEmail}>
                     {verificationPending ? "Sending…" : "Send verification email"}
                   </Button>
                 ) : null}
               </div>
+            </div>
+            <form className="grid gap-4" onSubmit={handleSubmit}>
+              <div className="grid gap-2">
+                <Label htmlFor="profile-name">Full name</Label>
+                <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
+              </div>
               {feedback ? (
-                <Alert className="col-span-full" role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
+                <Alert role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
                   {feedback.ok ? <CircleCheck /> : <CircleAlert />}
                   <AlertDescription>{feedback.message}</AlertDescription>
                 </Alert>
               ) : null}
-              {!profileLocked ? <div className="col-span-full flex justify-end">
-                <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : "Save changes"}</Button>
-              </div> : null}
+              {!profileLocked ? (
+                <Button className="justify-self-start" type="submit" disabled={isPending}>
+                  {isPending ? "Saving…" : "Save changes"}
+                </Button>
+              ) : null}
             </form>
           </CardContent>
         </Card>
         <AccountSecurity hasPassword={hasPassword} providers={providers} providerError={providerError} twoFactorEnabled={twoFactorEnabled} twoFactorRequired={twoFactorRequired} />
       </div>
-      <div className="grid gap-4">
+      <div className="grid min-w-0 gap-5">
         <AccountSessions sessions={sessions} />
         <Card>
           <CardHeader>
-            <CardTitle><h2>Danger zone</h2></CardTitle>
+            <CardTitle><h2>Delete account</h2></CardTitle>
             <CardDescription>Delete your identity and all account data.</CardDescription>
           </CardHeader>
           <CardContent>
