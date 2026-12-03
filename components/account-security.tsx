@@ -120,7 +120,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
   return (
     <div className="grid gap-3 py-4">
       <p className="font-semibold">Sign-in providers</p>
-      <ul className="divide-y divide-border/75 rounded-xl border border-border/75">
+      <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
           <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
             <span id={`connect-provider-${id}`} className="flex items-center gap-2 font-medium">
@@ -133,7 +133,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
                 Connected
               </span>
             ) : (
-              <Button type="button" variant="outline" className="w-26 rounded-xl border-input/90" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+              <Button type="button" variant="outline" className="w-26" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
                 {pending === id ? "Connecting…" : "Connect"}
               </Button>
             )}
