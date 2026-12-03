@@ -2,14 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Check, Trash2 } from "lucide-react";
 
 import { setPasswordAction } from "@/app/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
 import { SocialProviderIcon } from "@/components/social-provider-icon";
 import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -120,16 +119,21 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
 
   return (
     <div className="grid gap-3 py-4">
-      <p className="font-semibold">Connected sign-in providers</p>
+      <p className="font-semibold">Sign-in providers</p>
       <ul className="divide-y rounded-md border">
         {providers.map(({ id, connected }) => (
           <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
-            <span id={`connect-provider-${id}`} className="flex items-center gap-2 text-sm">
+            <span id={`connect-provider-${id}`} className="flex items-center gap-2 font-medium">
               <SocialProviderIcon provider={id} />
               {socialProviderNames[id]}
             </span>
-            {connected ? <Badge variant="secondary">Connected</Badge> : (
-              <Button type="button" variant="outline" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+            {connected ? (
+              <span className="inline-flex min-h-11 w-26 shrink-0 items-center justify-center gap-1.5 font-semibold text-(color:--success)">
+                <Check aria-hidden="true" className="size-4 shrink-0" />
+                Connected
+              </span>
+            ) : (
+              <Button type="button" variant="outline" className="w-26" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
                 {pending === id ? "Connecting…" : "Connect"}
               </Button>
             )}
