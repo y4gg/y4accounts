@@ -4,8 +4,8 @@ import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
-import { isAccountBanned, needsTwoFactor } from "@/lib/account-policy";
-import { auth, hasAdminRole } from "@/lib/auth";
+import { getAccountRole, hasAdminRole, isAccountBanned, isAccountRole, needsTwoFactor } from "@/lib/account-policy";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { oauthAccessToken, oauthRefreshToken, session, user } from "@/lib/db/schema";
 import { sendAccountEmail } from "@/lib/email";
@@ -34,14 +34,12 @@ export async function manageUserAction(id: string, operation: UserOperation, for
 
   const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const role = formData.get("role");
   const banReason = String(formData.get("reason") ?? "").trim();
   const banDuration = banDurations.get(String(formData.get("duration") ?? ""));
   if (operation === "profile" && (!name || name.length > 200)) return { error: "Enter a name up to 200 characters." };
   if (operation === "profile" && !isSelf && (email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email))) {
     return { error: "Enter a valid email address." };
   }
-  if (operation === "access" && role !== "admin" && role !== "user") return { error: "Choose a valid role." };
   if (operation === "ban" && (banReason.length > 500 || banDuration === undefined)) {
     return { error: "Choose a ban duration and keep the reason to 500 characters." };
   }
@@ -79,11 +77,12 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           }
           break;
         case "access": {
+          const role = formData.get("role");
+          if (!isAccountRole(role)) return { error: "Choose a valid role." };
           changes.profileLocked = formData.has("profileLocked");
           changes.twoFactorRequired = formData.has("twoFactorRequired");
-          const nextRole = role === "admin" ? "admin" : "user";
-          const roleChanged = hasAdminRole(target.role) !== (nextRole === "admin");
-          if (roleChanged) changes.role = nextRole;
+          const roleChanged = getAccountRole(target.role) !== role;
+          if (roleChanged) changes.role = role;
           const newlyRequired = changes.twoFactorRequired && !target.twoFactorRequired;
           revokeSessions = roleChanged || newlyRequired;
           if (newlyRequired) {

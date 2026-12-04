@@ -4,17 +4,19 @@ import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
+import { defaultRoles, userAc } from "better-auth/plugins/admin/access";
 import { jwt } from "better-auth/plugins/jwt";
 import { lastLoginMethod, multiSession } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins/two-factor";
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import "server-only";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 
 import { sendAccountEmail, sendVerificationEmail } from "@/lib/email";
 import { emailSignInCode, emailSignInLink } from "@/lib/email-sign-in";
-import { isAccountBanned, needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
+import { hasAdminRole, hasDeveloperRole, isAccountBanned, needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
 import { authRateLimit, rateLimitOptions } from "@/lib/auth-rate-limit";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
@@ -53,9 +55,8 @@ const socialProviders = {
 
 export const enabledSocialProviders = (Object.keys(socialProviderNames) as SocialProvider[]).filter((provider) => !!socialProviders[provider]);
 
-export function hasAdminRole(role: unknown) {
-  return typeof role === "string" && role.split(",").includes("admin");
-}
+// Only the server-side dashboard registration can grant this privilege to a developer.
+const developerRegistration = new AsyncLocalStorage<string>();
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -240,7 +241,7 @@ export const auth = betterAuth({
     authRateLimit,
     multiSession({ maximumSessions: 5 }),
     lastLoginMethod({ storeInDatabase: true }),
-    admin({ defaultRole: "user" }),
+    admin({ defaultRole: "user", roles: { ...defaultRoles, developer: userAc } }),
     jwt({
       jwt: { issuer },
       jwks: { keyPairConfig: { alg: "RS256" } },
@@ -267,7 +268,9 @@ export const auth = betterAuth({
       requireOpenId: true,
       grantTypes: ["authorization_code"],
       allowDynamicClientRegistration: false,
-      clientPrivileges: ({ action, user }) => action === "create" && hasAdminRole(user?.role),
+      clientPrivileges: ({ action, user, session }) => action === "create" && !!user &&
+        (hasAdminRole(user.role) ||
+          (hasDeveloperRole(user.role) && !session?.impersonatedBy && developerRegistration.getStore() === user.id)),
       storeClientSecret: "hashed",
       validateRedirectUri: validateApplicationRedirectUri,
       allowInsecureRedirectUri: (url) => usesLoopbackHttp && url.protocol === "http:" && isLoopbackHost(url.hostname),
@@ -281,3 +284,7 @@ export const auth = betterAuth({
 });
 
 export type Session = typeof auth.$Infer.Session;
+
+export function registerDeveloperOAuthClient(userId: string, input: Parameters<typeof auth.api.adminCreateOAuthClient>[0]) {
+  return developerRegistration.run(userId, () => auth.api.adminCreateOAuthClient(input));
+}

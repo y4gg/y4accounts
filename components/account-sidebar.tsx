@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ExternalLink, LayoutDashboard, LogIn, Settings2 } from "lucide-react";
+import { CodeXml, ExternalLink, LayoutDashboard, LogIn, Settings2 } from "lucide-react";
 
 import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 
-export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
+export function AccountSidebar({ isAdmin, showDeveloper, page }: {
+  isAdmin: boolean;
+  showDeveloper: boolean;
+  page: "/account" | "/account/developer";
+}) {
   const { setOpenMobile, isMobile } = useSidebar();
   const closeOnMobile = isMobile ? () => setOpenMobile(false) : undefined;
 
@@ -18,10 +22,16 @@ export function AccountSidebar({ isAdmin }: { isAdmin: boolean }) {
       <SidebarContent className="px-4 pt-3">
         <nav aria-label="Account navigation" className="flex flex-1 flex-col gap-4">
           <div className="grid gap-1">
-            <Link className="gym-nav-item gym-focus" href="/account" aria-current="page" onNavigate={closeOnMobile}>
+            <Link className="gym-nav-item gym-focus" href="/account" aria-current={page === "/account" ? "page" : undefined} onNavigate={closeOnMobile}>
               <Settings2 className="size-5 shrink-0" aria-hidden="true" />
               Account settings
             </Link>
+            {showDeveloper ? (
+              <Link className="gym-nav-item gym-focus" href="/account/developer" aria-current={page === "/account/developer" ? "page" : undefined} onNavigate={closeOnMobile}>
+                <CodeXml className="size-5 shrink-0" aria-hidden="true" />
+                Developer
+              </Link>
+            ) : null}
             <a className="gym-nav-item gym-focus" href="https://y4.gg" target="_blank" rel="noreferrer" onClick={closeOnMobile}>
               <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
               y4 websites

@@ -10,18 +10,24 @@ import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 export const applicationRowClassName = "grid grid-cols-1 gap-3 px-4 py-4 sm:px-6";
 export const applicationMetadataClassName = "grid grid-cols-1 gap-3 wrap-anywhere rounded-lg bg-muted px-3 py-3 text-sm @md/applications:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]";
 
-export function ApplicationsList({ compact, children }: { compact?: boolean; children: ReactNode }) {
+export function ApplicationsList({ compact, developerAction, children }: {
+  compact?: boolean;
+  developerAction?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <Card className="@container/applications gap-0 py-0">
-      {compact ? (
+      {compact || developerAction ? (
         <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-4">
-          <CardTitle><h2>Your applications</h2></CardTitle>
-          <Button asChild variant="secondary" className="h-10 gap-2 px-3">
-            <Link href="/admin/applications">
-              Manage applications
-              <ChevronRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <CardTitle><h2>{compact ? "Your applications" : "OAuth clients"}</h2></CardTitle>
+          {compact ? (
+            <Button asChild variant="secondary" className="h-10 gap-2 px-3">
+              <Link href="/admin/applications">
+                Manage applications
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : developerAction}
         </CardHeader>
       ) : null}
       {children}
@@ -29,12 +35,14 @@ export function ApplicationsList({ compact, children }: { compact?: boolean; chi
   );
 }
 
-export function ApplicationsSkeleton({ compact }: { compact?: boolean }) {
+export function ApplicationsSkeleton({ compact, developer }: { compact?: boolean; developer?: boolean }) {
+  const actionSkeleton = <Skeleton className="h-10 w-36 rounded-xl" />;
+
   return (
     <>
-      {!compact ? <AdminPageHeading title="Applications" action={<Skeleton className="h-10 w-36 rounded-xl" />} /> : null}
-      <ApplicationsList compact={compact}>
-        <LoadingStatus>Loading applications…</LoadingStatus>
+      {!compact && !developer ? <AdminPageHeading title="Applications" action={actionSkeleton} /> : null}
+      <ApplicationsList compact={compact} developerAction={developer ? actionSkeleton : undefined}>
+        <LoadingStatus>{developer ? "Loading clients…" : "Loading applications…"}</LoadingStatus>
         <ul aria-hidden="true" className="divide-y">
           {["w-28", "w-36"].map((width) => (
             <li key={width} className={applicationRowClassName}>
@@ -47,9 +55,11 @@ export function ApplicationsSkeleton({ compact }: { compact?: boolean }) {
                   </div>
                   <Skeleton className="my-1 h-3 w-56" />
                 </div>
-                <div className="grid size-11 shrink-0 place-items-center">
-                  <MoreHorizontal className="size-4 text-muted-foreground/50" />
-                </div>
+                {!developer ? (
+                  <div className="grid size-11 shrink-0 place-items-center">
+                    <MoreHorizontal className="size-4 text-muted-foreground/50" />
+                  </div>
+                ) : null}
               </div>
               <dl className={applicationMetadataClassName}>
                 <div className="space-y-0.5">
