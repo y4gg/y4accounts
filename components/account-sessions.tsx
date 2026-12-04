@@ -57,12 +57,12 @@ export function SessionManagement({ sessions, currentSessionId, recentHours }: {
   }
 
   return (
-    <Card className="max-w-3xl">
+    <Card>
       <CardHeader>
         <CardTitle><h2>Signed-in devices</h2></CardTitle>
         <CardDescription>Sessions with recorded activity in the past {recentHours} hours are marked Active.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="@container/sessions space-y-3">
         <ul className="divide-y">
           {sessions.map((session) => (
             <SessionRow key={session.id} session={session} showActivity>
@@ -109,7 +109,7 @@ function SessionRow({ session, showActivity, children }: {
   const signedInDate = showActivity ? sessionDateTime : sessionDate;
 
   return (
-    <li className="grid items-start gap-2 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-4">
+    <li className="grid items-start gap-2 py-3 first:pt-0 last:pb-0 @sm/sessions:grid-cols-[minmax(0,1fr)_auto] @sm/sessions:gap-4">
       <div className="flex min-w-0 items-start gap-3">
         <span className="gym-icon-tile grid size-8 shrink-0 place-items-center rounded-md">
           <Icon aria-hidden="true" className="size-4" />
@@ -130,7 +130,11 @@ function SessionRow({ session, showActivity, children }: {
           ) : null}
         </div>
       </div>
-      {children ? <div className="ml-11 justify-self-start sm:ml-0 sm:justify-self-end">{children}</div> : null}
+      {children ? (
+        <div className="ms-11 justify-self-start @sm/sessions:ms-0 @sm/sessions:self-center @sm/sessions:justify-self-end">
+          {children}
+        </div>
+      ) : null}
     </li>
   );
 }
