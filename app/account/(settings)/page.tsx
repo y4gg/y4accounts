@@ -4,17 +4,18 @@ import { Suspense } from "react";
 import { AccountDashboard } from "@/components/account-dashboard";
 import { AccountSecurity, DeleteAccount } from "@/components/account-security";
 import { ActiveSessionSummary } from "@/components/account-sessions";
-import { AccountSecuritySkeleton, AccountSessionsSkeleton } from "@/components/account-skeletons";
+import { AccountSecuritySkeleton, AccountSessionsSkeleton, DeleteAccountSkeleton } from "@/components/account-skeletons";
 import { AuthErrorScreen } from "@/components/auth-shell";
 import { ProfileSettings } from "@/components/profile-settings";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
+import { LoadingStatus } from "@/components/ui/skeleton";
 import { getAccountSessions } from "@/lib/account-sessions";
 import { enabledSocialProviders } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { account } from "@/lib/db/schema";
 import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { requireSession } from "@/lib/session";
+
+import { AccountSettingsLayout } from "./settings-layout";
 
 export default async function AccountPage({ searchParams }: {
   searchParams: Promise<{ error?: string | string[]; provider?: string | string[] }>;
@@ -27,8 +28,8 @@ export default async function AccountPage({ searchParams }: {
 
   return (
     <AccountDashboard page="/account" session={session}>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 gap-5">
+      <AccountSettingsLayout
+        profile={
           <ProfileSettings
             initialName={session.user.name}
             initialUsername={session.user.username ?? ""}
@@ -37,7 +38,14 @@ export default async function AccountPage({ searchParams }: {
             profileLocked={!!session.user.profileLocked}
             usernameLocked={!!session.user.usernameLocked}
           />
-          <Suspense fallback={<AccountSecuritySkeleton providers={enabledSocialProviders} twoFactorEnabled={!!session.user.twoFactorEnabled} />}>
+        }
+        security={
+          <Suspense fallback={(
+            <>
+              <LoadingStatus>Loading sign-in methods…</LoadingStatus>
+              <AccountSecuritySkeleton providers={enabledSocialProviders} twoFactorEnabled={!!session.user.twoFactorEnabled} />
+            </>
+          )}>
             {signInMethods.then(({ hasPassword, providers }) => (
               <AccountSecurity
                 hasPassword={hasPassword}
@@ -48,29 +56,28 @@ export default async function AccountPage({ searchParams }: {
               />
             ))}
           </Suspense>
-        </div>
-        <div className="grid min-w-0 gap-5">
-          <Suspense fallback={<AccountSessionsSkeleton />}>
+        }
+        sessions={
+          <Suspense fallback={(
+            <>
+              <LoadingStatus>Loading active sessions…</LoadingStatus>
+              <AccountSessionsSkeleton />
+            </>
+          )}>
             <ActiveSessions userId={session.user.id} currentSessionId={session.session.id} />
           </Suspense>
-          <Card>
-            <CardHeader>
-              <CardTitle><h2>Delete account</h2></CardTitle>
-              <CardDescription>Delete your identity and all account data.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Suspense fallback={(
-                <>
-                  <LoadingStatus>Loading account options…</LoadingStatus>
-                  <Skeleton className="h-11 w-30 rounded-xl" />
-                </>
-              )}>
-                {signInMethods.then(({ hasPassword }) => <DeleteAccount hasPassword={hasPassword} />)}
-              </Suspense>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+        }
+        deleteAccount={
+          <Suspense fallback={(
+            <>
+              <LoadingStatus>Loading account options…</LoadingStatus>
+              <DeleteAccountSkeleton />
+            </>
+          )}>
+            {signInMethods.then(({ hasPassword }) => <DeleteAccount hasPassword={hasPassword} />)}
+          </Suspense>
+        }
+      />
     </AccountDashboard>
   );
 }

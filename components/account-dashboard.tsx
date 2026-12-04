@@ -14,14 +14,14 @@ const pageTitles = {
 
 export function AccountDashboard({ page, session, children }: {
   page: keyof typeof pageTitles;
-  session: Session;
+  session?: Session;
   children: ReactNode;
 }) {
   return (
     <SidebarProvider>
       <AccountSidebar
-        isAdmin={hasAdminRole(session.user.role)}
-        showDeveloper={hasDeveloperRole(session.user.role) && !session.session.impersonatedBy}
+        isAdmin={hasAdminRole(session?.user.role)}
+        showDeveloper={hasDeveloperRole(session?.user.role) && !session?.session.impersonatedBy}
         page={page}
       />
       <div className="min-h-svh min-w-0 flex-1">
