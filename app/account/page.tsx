@@ -1,18 +1,18 @@
-import { and, desc, eq, gt, isNotNull } from "drizzle-orm";
-import { userAgentFromString } from "next/server";
+import { eq, isNotNull } from "drizzle-orm";
 import { Suspense } from "react";
 
 import { AccountDashboard } from "@/components/account-dashboard";
 import { AccountSecurity, DeleteAccount } from "@/components/account-security";
-import { AccountSessions } from "@/components/account-sessions";
+import { ActiveSessionSummary } from "@/components/account-sessions";
 import { AccountSecuritySkeleton, AccountSessionsSkeleton } from "@/components/account-skeletons";
 import { AuthErrorScreen } from "@/components/auth-shell";
 import { ProfileSettings } from "@/components/profile-settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
+import { getAccountSessions } from "@/lib/account-sessions";
 import { enabledSocialProviders } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { account, session as sessionTable } from "@/lib/db/schema";
+import { account } from "@/lib/db/schema";
 import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { requireSession } from "@/lib/session";
 
@@ -86,21 +86,6 @@ async function getSignInMethods(userId: string) {
 }
 
 async function ActiveSessions({ userId, currentSessionId }: { userId: string; currentSessionId: string }) {
-  const activeSessions = await db.select({ id: sessionTable.id, userAgent: sessionTable.userAgent, createdAt: sessionTable.createdAt })
-    .from(sessionTable)
-    .where(and(eq(sessionTable.userId, userId), gt(sessionTable.expiresAt, new Date())))
-    .orderBy(desc(sessionTable.createdAt));
-
-  const sessions = activeSessions.map((entry) => {
-    const { browser, os, device } = userAgentFromString(entry.userAgent ?? "");
-    return {
-      id: entry.id,
-      current: entry.id === currentSessionId,
-      device: [browser.name, os.name].filter(Boolean).join(" on ") || "Unknown device",
-      mobile: device.type === "mobile" || device.type === "tablet",
-      signedInAt: entry.createdAt.toLocaleDateString("en", { dateStyle: "medium", timeZone: "UTC" }),
-    };
-  });
-
-  return <AccountSessions sessions={sessions} />;
+  const sessions = await getAccountSessions(userId, currentSessionId);
+  return <ActiveSessionSummary sessions={sessions.filter(({ current, recent }) => current || recent)} />;
 }
