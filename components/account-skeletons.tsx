@@ -99,6 +99,7 @@ export function AccountSessionsSkeleton() {
       </CardHeader>
       <CardContent className="space-y-4">
         <ul className="divide-y">
+          <SessionRowSkeleton status="current" />
           <SessionRowSkeleton />
         </ul>
         <div className="grid gap-1 border-t pt-2">
@@ -124,26 +125,33 @@ export function SessionManagementSkeleton({ recentHours }: { recentHours: number
       <LoadingStatus>Loading sessions…</LoadingStatus>
       <SessionManagementCard
         recentHours={recentHours}
-        rows={<SessionRowSkeleton showActivity />}
-        footer={(
-          <div className="grid h-lh w-42 max-w-full items-center text-sm">
-            <Skeleton className="h-3 w-full" />
-          </div>
+        rows={(
+          <>
+            <SessionRowSkeleton showActivity status="current" />
+            <SessionRowSkeleton showActivity status="active" />
+            <SessionRowSkeleton showActivity />
+          </>
         )}
+        footer={<Skeleton className="h-11 w-42 rounded-xl" />}
       />
     </>
   );
 }
 
-function SessionRowSkeleton({ showActivity = false }: { showActivity?: boolean }) {
+function SessionRowSkeleton({ showActivity = false, status }: {
+  showActivity?: boolean;
+  status?: "current" | "active";
+}) {
+  const isCurrent = status === "current";
+
   return (
     <SessionRowLayout
       icon={<Skeleton className="size-8 rounded-md" />}
-      action={showActivity ? <Skeleton className="h-11 w-26 rounded-xl" /> : null}
+      action={showActivity ? <Skeleton className={cn("h-11 rounded-xl", isCurrent ? "w-26" : "w-20")} /> : null}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="grid h-lh items-center"><Skeleton className="h-4 w-29" /></span>
-        <Skeleton className="h-6 w-13" />
+        {status ? <Skeleton className={cn("h-6", isCurrent ? "w-13" : "w-11")} /> : null}
       </div>
       <p className="text-sm">
         <Skeleton className="inline-block h-3 w-12 align-middle" />{" "}
