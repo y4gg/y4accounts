@@ -1,12 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { CodeXml, ExternalLink, LayoutDashboard, LogIn, Monitor, Settings2 } from "lucide-react";
+import { CodeXml, ExternalLink, LayoutDashboard, Monitor, Settings2 } from "lucide-react";
 
+import { AccountSwitcher, type AccountIdentity } from "@/components/account-switcher";
 import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export function AccountSidebar({ isAdmin, showDeveloper, page }: {
+export function AccountSidebar({ currentAccount, isAdmin, showDeveloper, page }: {
+  currentAccount?: AccountIdentity;
   isAdmin: boolean;
   showDeveloper: boolean;
   page: "/account" | "/account/sessions" | "/account/developer";
@@ -48,10 +51,9 @@ export function AccountSidebar({ isAdmin, showDeveloper, page }: {
                 Admin dashboard
               </Link>
             ) : null}
-            <Link className="gym-nav-item gym-focus" href="/login?switch=true" onNavigate={closeOnMobile}>
-              <LogIn className="size-5 shrink-0" aria-hidden="true" />
-              Sign in another account
-            </Link>
+            {currentAccount ? (
+              <AccountSwitcher currentAccount={currentAccount} onNavigate={closeOnMobile} />
+            ) : <Skeleton className="h-15 w-full rounded-xl" />}
           </div>
         </nav>
       </SidebarContent>

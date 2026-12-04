@@ -271,7 +271,6 @@ export const auth = betterAuth({
   },
   plugins: [
     authRateLimit,
-    multiSession({ maximumSessions: 5 }),
     lastLoginMethod({
       storeInDatabase: true,
       customResolveMethod: ({ path }) => path === "/sign-in/username" ? "username" : null,
@@ -289,6 +288,8 @@ export const auth = betterAuth({
       // Better Auth accepts the previous TOTP interval, giving expired codes 30 seconds of grace.
       totpOptions: { period: 30 },
     }),
+    // Let two-factor discard provisional credential sessions before remembering an account.
+    multiSession({ maximumSessions: 5 }),
     emailSignInCode(),
     emailSignInLink(issuer),
     oauthProvider({
