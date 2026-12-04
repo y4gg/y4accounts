@@ -7,6 +7,7 @@ import { AuthForm } from "@/components/auth-form";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { enabledSocialProviders } from "@/lib/auth";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
 import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
@@ -79,18 +80,44 @@ const authPageCopy = {
   register: { title: "Create your account", description: "Use one y4 account across all y4 apps." },
 };
 
+const authTerms = (
+  <p className="px-4 text-center text-sm leading-relaxed text-muted-foreground">
+    By continuing, you agree to the y4 terms and privacy policy.
+  </p>
+);
+
 export function AuthPage(props: AuthPageProps) {
   return (
-    <Suspense fallback={(
-      <AuthShell {...authPageCopy[props.mode]}>
-        <div role="status" className="grid gap-3">
-          <span className="sr-only">Loading {props.mode === "login" ? "sign-in" : "registration"}…</span>
-          <div aria-hidden="true" className="h-24 rounded-xl bg-muted motion-safe:animate-pulse" />
-        </div>
-      </AuthShell>
-    )}>
+    <Suspense fallback={<AuthPageSkeleton mode={props.mode} />}>
       <AuthPageContent {...props} />
     </Suspense>
+  );
+}
+
+function AuthPageSkeleton({ mode }: Pick<AuthPageProps, "mode">) {
+  const isRegister = mode === "register";
+
+  return (
+    <AuthShell {...authPageCopy[mode]} footer={<Skeleton className="my-0.5 h-4 w-44" />} after={authTerms}>
+      <LoadingStatus>{isRegister ? "Loading registration…" : "Loading sign-in…"}</LoadingStatus>
+      <div className="grid gap-4">
+        {(isRegister ? ["w-17", "w-23", "w-16"] : ["w-23"]).map((width) => (
+          <div key={width} className="grid gap-2">
+            <div className="grid h-5.5 content-center"><Skeleton className={`h-3.5 ${width}`} /></div>
+            <Skeleton className="h-11 rounded-xl bg-border" />
+          </div>
+        ))}
+        <div className="grid gap-2">
+          <Skeleton className="h-11 rounded-xl" />
+          {!isRegister ? <Skeleton className="h-11 rounded-xl bg-border" /> : null}
+        </div>
+        {enabledSocialProviders.length ? (
+          <div className="grid gap-2 border-t pt-4">
+            {enabledSocialProviders.map((provider) => <Skeleton key={provider} className="h-11 rounded-xl bg-border" />)}
+          </div>
+        ) : null}
+      </div>
+    </AuthShell>
   );
 }
 
@@ -118,11 +145,7 @@ async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
       title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : authPageCopy[mode].title}
       description={switchingAccount ? "Keep this account signed in while you add another session." : authPageCopy[mode].description}
       back={back}
-      after={(
-        <p className="px-4 text-center text-sm leading-relaxed text-muted-foreground">
-          By continuing, you agree to the y4 terms and privacy policy.
-        </p>
-      )}
+      after={authTerms}
       footer={(
         <p className="text-muted-foreground">
           {isRegister ? "Already have an account? " : "New to y4? "}
