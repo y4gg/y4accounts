@@ -20,20 +20,20 @@ export function AccountSwitchBack({ accountId }: { accountId?: string }) {
         if (original) await authClient.multiSession.setActive({ sessionToken: original.session.token });
       }
     } catch {
-      // The switch screen handles sessions that have expired.
+      // The account page handles sessions that have expired.
     }
-    window.location.assign("/account/switch");
+    window.location.assign("/account");
   }
 
   return (
     <Button asChild variant="ghost" className="-ml-2 h-9 justify-self-start aria-disabled:opacity-50">
-      <Link href={accountId ? "/account/switch" : "/login"} prefetch={false} aria-disabled={pending} onNavigate={(event) => {
+      <Link href={accountId ? "/account" : "/login"} prefetch={false} aria-disabled={pending} onNavigate={(event) => {
         if (!accountId) return;
         event.preventDefault();
         if (!pending) void returnToAccount();
       }}>
         <ArrowLeft aria-hidden="true" />
-        {accountId ? "Back to accounts" : "Back to sign in"}
+        {accountId ? "Back to account settings" : "Back to sign in"}
       </Link>
     </Button>
   );

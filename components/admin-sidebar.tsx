@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, ChevronRight, KeyRound, LayoutDashboard, Settings2, Users } from "lucide-react";
+import { ChevronRight, KeyRound, LayoutDashboard, Settings2, Users } from "lucide-react";
 
 import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
@@ -34,14 +34,10 @@ function AdminNavigation({ onNavigate }: { onNavigate?: () => void }) {
           </li>
         ))}
       </ul>
-      <div className="mt-auto grid gap-1 border-t pt-3">
+      <div className="mt-auto border-t pt-3">
         <Link className="gym-nav-item gym-focus" href="/account" onNavigate={onNavigate}>
           <Settings2 className="size-5 shrink-0" aria-hidden="true" />
           Account settings
-        </Link>
-        <Link className="gym-nav-item gym-focus" href="/account/switch" onNavigate={onNavigate}>
-          <ArrowLeftRight className="size-5 shrink-0" aria-hidden="true" />
-          Switch accounts
         </Link>
       </div>
     </nav>

@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 const pageTitles = {
   "/account": "Account settings",
   "/account/sessions": "Sessions",
-  "/account/switch": "Switch accounts",
   "/account/developer": "Developer",
 } as const;
 
@@ -28,7 +27,7 @@ export function AccountDashboard({ page, session, children }: {
       <div className="min-h-svh min-w-0 flex-1">
         <main className={cn(
           "mx-auto flex w-full flex-col gap-6 px-4 py-6 sm:px-6 md:py-10",
-          page === "/account/sessions" || page === "/account/switch" ? "max-w-3xl" : "max-w-6xl",
+          page === "/account/sessions" ? "max-w-3xl" : "max-w-6xl",
         )}>
           <header className="flex min-h-11 items-center justify-between gap-3">
             <h1 className="gym-page-title">{pageTitles[page]}</h1>
