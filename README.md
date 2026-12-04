@@ -35,7 +35,9 @@ Sign-up, sign-in codes and links, password reset requests, and email verificatio
 
 ## Usernames
 
-Choose an optional username when registering with email or add one later in Account settings. Usernames are unique regardless of case, are saved in lowercase, and can contain 3–30 letters, numbers, underscores, or periods. Use your username or email address to sign in with a password. Email codes, sign-in links, and password resets use your email address.
+Choose a username when registering with email. Accounts created through a sign-in provider and existing accounts without a username receive a random username. Usernames are unique regardless of case, are saved in lowercase, and can contain 3–30 letters, numbers, underscores, or periods. Use your username or email address to sign in with a password. Email codes, sign-in links, and password resets use your email address.
+
+Change your username in Account settings. Administrators can edit usernames and lock username editing from the Users dashboard.
 
 ## Assign the first admin
 
@@ -67,7 +69,7 @@ New apps ask users to approve the information they request and remember that app
 
 Let your OIDC library generate and validate `state` and `nonce` and verify the ID token using the discovered signing keys. Use the issuer (`iss`) and subject (`sub`) together to identify the Y4 user. Fetch profile and email fields from the discovered UserInfo endpoint and check `email_verified` before using email as proof of ownership. For apps with existing users, link a Y4 identity only after verifying control of the existing app account. Each app creates its own session and manages its own roles and permissions.
 
-UserInfo includes `preferred_username` when the user has set a username and grants the `profile` scope or approves that individual claim. Usernames can change.
+UserInfo includes `preferred_username` when the user grants the `profile` scope or approves that individual claim. Usernames can change.
 
 `https://*.preview.example.com/auth/callback` matches one subdomain label under `preview.example.com`. `https://app.example.com/auth/*` matches paths starting with `/auth/`. You can combine both forms. The scheme, port, and query string match the registered pattern.
 

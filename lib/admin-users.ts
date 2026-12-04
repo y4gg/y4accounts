@@ -10,6 +10,7 @@ const userFields = {
   id: user.id,
   name: user.name,
   username: user.username,
+  usernameLocked: user.usernameLocked,
   email: user.email,
   emailVerified: user.emailVerified,
   role: user.role,

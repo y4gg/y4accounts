@@ -4,7 +4,10 @@ import { bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
-  username: text("username").unique("user_username_unique"),
+  username: text("username").notNull()
+    .default(sql`'user_' || left(replace(gen_random_uuid()::text, '-', ''), 25)`)
+    .unique("user_username_unique"),
+  usernameLocked: boolean("username_locked").notNull().default(false),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   lastLoginMethod: text("last_login_method"),

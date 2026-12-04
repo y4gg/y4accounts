@@ -138,7 +138,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
     if (isRegister) {
       const name = String(formData.get("name") ?? "");
       const email = String(formData.get("email") ?? "").trim();
-      const username = String(formData.get("username") ?? "").trim() || undefined;
+      const username = String(formData.get("username") ?? "").trim();
       await authenticate(() => authClient.signUp.email({ name, email, username, password, callbackURL: "/" }));
       return;
     }

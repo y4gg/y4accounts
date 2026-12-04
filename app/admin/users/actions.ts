@@ -86,6 +86,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           const role = formData.get("role");
           if (!isAccountRole(role)) return { error: "Choose a valid role." };
           changes.profileLocked = formData.has("profileLocked");
+          changes.usernameLocked = formData.has("usernameLocked");
           changes.twoFactorRequired = formData.has("twoFactorRequired");
           const roleChanged = getAccountRole(target.role) !== role;
           if (roleChanged) changes.role = role;
@@ -149,6 +150,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
     revalidatePath("/admin");
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${id}`);
+    if (operation === "profile" || operation === "access") revalidatePath("/account");
     if (result.notice && result.recipient) {
       try {
         await sendAccountEmail(result.recipient, result.notice);

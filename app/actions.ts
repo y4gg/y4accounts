@@ -11,7 +11,7 @@ import { needsTwoFactor } from "@/lib/account-policy";
 import { isUniqueViolation } from "@/lib/db/errors";
 import { user } from "@/lib/db/schema";
 import { getCurrentSession } from "@/lib/session";
-import { parseUsername, usernameTaken } from "@/lib/usernames";
+import { parseUsername, usernameLockedMessage, usernameTaken } from "@/lib/usernames";
 
 export async function updateProfileAction(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -26,11 +26,19 @@ export async function updateProfileAction(formData: FormData) {
   const currentSession = await getCurrentSession();
   if (!currentSession) return { ok: false, error: "Sign in again before saving profile changes." };
   if (needsTwoFactor(currentSession)) return { ok: false, error: "Complete two-factor authentication first." };
+  if (currentSession.user.profileLocked) {
+    return { ok: false, error: "An administrator has locked profile editing for this account." };
+  }
+  if (username !== undefined && currentSession.user.usernameLocked) return { ok: false, error: usernameLockedMessage };
 
   try {
     const [updated] = await db.update(user).set({ name, username, updatedAt: new Date() })
-      .where(and(eq(user.id, currentSession.user.id), eq(user.profileLocked, false))).returning({ id: user.id });
-    if (!updated) return { ok: false, error: "An administrator has locked profile editing for this account." };
+      .where(and(
+        eq(user.id, currentSession.user.id),
+        eq(user.profileLocked, false),
+        username === undefined ? undefined : eq(user.usernameLocked, false),
+      )).returning({ id: user.id });
+    if (!updated) return { ok: false, error: "Reload Account settings before saving profile changes." };
   } catch (error) {
     if (isUniqueViolation(error, "user_username_unique")) return { ok: false, error: usernameTaken };
     throw error;

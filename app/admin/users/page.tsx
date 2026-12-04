@@ -143,7 +143,7 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
                 <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}>
                   <span className="grid min-w-0 gap-0.5 wrap-anywhere leading-snug">
                     <span className="font-semibold">{entry.name}</span>
-                    {entry.username ? <span className="text-sm text-muted-foreground">{entry.username}</span> : null}
+                    <span className="text-sm text-muted-foreground">{entry.username}</span>
                     <span className="text-sm text-muted-foreground">{entry.email}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
@@ -151,6 +151,7 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
                       <Badge variant={getAccountRole(entry.role) === "admin" ? "secondary" : "outline"}>{accountRoleLabels[getAccountRole(entry.role)]}</Badge>
                       {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
                       {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
+                      {entry.usernameLocked ? <Badge variant="outline">Username locked</Badge> : null}
                     </span>
                     <span className="text-sm leading-snug text-muted-foreground">
                       {entry.twoFactorRequired
