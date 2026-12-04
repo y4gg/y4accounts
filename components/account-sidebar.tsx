@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CodeXml, ExternalLink, LayoutDashboard, LogIn, Monitor, Settings2 } from "lucide-react";
+import { ArrowLeftRight, CodeXml, ExternalLink, LayoutDashboard, Monitor, Settings2 } from "lucide-react";
 
 import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
@@ -9,7 +9,7 @@ import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components
 export function AccountSidebar({ isAdmin, showDeveloper, page }: {
   isAdmin: boolean;
   showDeveloper: boolean;
-  page: "/account" | "/account/sessions" | "/account/developer";
+  page: "/account" | "/account/sessions" | "/account/developer" | "/account/switch";
 }) {
   const { setOpenMobile, isMobile } = useSidebar();
   const closeOnMobile = isMobile ? () => setOpenMobile(false) : undefined;
@@ -48,9 +48,9 @@ export function AccountSidebar({ isAdmin, showDeveloper, page }: {
                 Admin dashboard
               </Link>
             ) : null}
-            <Link className="gym-nav-item gym-focus" href="/login?switch=true" onNavigate={closeOnMobile}>
-              <LogIn className="size-5 shrink-0" aria-hidden="true" />
-              Sign in another account
+            <Link className="gym-nav-item gym-focus" href="/account/switch" aria-current={page === "/account/switch" ? "page" : undefined} onNavigate={closeOnMobile}>
+              <ArrowLeftRight className="size-5 shrink-0" aria-hidden="true" />
+              Switch accounts
             </Link>
           </div>
         </nav>
