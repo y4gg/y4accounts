@@ -32,6 +32,7 @@ export function readApplicationDetails(formData: FormData, allowWildcards = true
   const websiteUrl = String(formData.get("websiteUrl") ?? "").trim();
   const redirectUris = [...new Set(String(formData.get("redirectUris") ?? "").split(/\r?\n/).map((uri) => uri.trim()).filter(Boolean))];
   const skipConsent = formData.has("skipConsent");
+  const tokenEndpointAuthMethod = formData.get("tokenEndpointAuthMethod") ?? undefined;
 
   if (!name || name.length > 120 || !description || description.length > 1000) {
     return { ok: false as const, error: "Add a name up to 120 characters and a description up to 1,000 characters." };
@@ -42,8 +43,11 @@ export function readApplicationDetails(formData: FormData, allowWildcards = true
   if (redirectUris.length > 20 || redirectUris.some((uri) => uri.length > 2048 || !isAllowedApplicationUrl(uri, "callback", allowWildcards))) {
     return { ok: false as const, error: allowWildcards ? callbackError : exactCallbackError };
   }
+  if (tokenEndpointAuthMethod !== undefined && tokenEndpointAuthMethod !== "client_secret_basic" && tokenEndpointAuthMethod !== "client_secret_post") {
+    return { ok: false as const, error: "Choose a supported token endpoint authentication method." };
+  }
 
-  return { ok: true as const, name, description, websiteUrl, redirectUris, skipConsent };
+  return { ok: true as const, name, description, websiteUrl, redirectUris, skipConsent, tokenEndpointAuthMethod };
 }
 
 export function revalidateApplications() {
@@ -55,7 +59,7 @@ export function revalidateApplications() {
 export async function registerApplication(formData: FormData, requestHeaders: Headers, developerId?: string) {
   const details = readApplicationDetails(formData, !developerId);
   if (!details.ok) return details;
-  const { name, description, websiteUrl, redirectUris, skipConsent } = details;
+  const { name, description, websiteUrl, redirectUris, skipConsent, tokenEndpointAuthMethod } = details;
   if (!redirectUris.length) return { ok: false as const, error: developerId ? exactCallbackError : callbackError };
 
   const input: Parameters<typeof auth.api.adminCreateOAuthClient>[0] = {
@@ -68,7 +72,7 @@ export async function registerApplication(formData: FormData, requestHeaders: He
       scope: oidcScopes.join(" "),
       application_type: "web",
       grant_types: ["authorization_code"],
-      token_endpoint_auth_method: "client_secret_basic",
+      token_endpoint_auth_method: tokenEndpointAuthMethod ?? "client_secret_basic",
       require_pkce: true,
       skip_consent: developerId ? false : skipConsent,
     },

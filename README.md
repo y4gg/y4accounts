@@ -58,8 +58,10 @@ New apps ask users to approve the information they request and remember that app
 | Issuer | `https://account.y4.gg` |
 | Discovery | `https://account.y4.gg/.well-known/openid-configuration` |
 | Flow | Authorization Code with PKCE (`S256`) |
-| Client authentication | `client_secret_basic` |
+| Client authentication | `client_secret_basic` (default) or `client_secret_post`, as selected on the registration |
 | Scopes | `openid profile email` |
+
+Select `client_secret_post` under **Token endpoint authentication** for clients that send their credentials in the token request body, such as Home Assistant's OpenID Connect/SSO integration. Admins can update an existing registration under **Applications → Edit application** using the same client ID and secret.
 
 Let your OIDC library generate and validate `state` and `nonce` and verify the ID token using the discovered signing keys. Use the issuer (`iss`) and subject (`sub`) together to identify the Y4 user. Fetch profile and email fields from the discovered UserInfo endpoint and check `email_verified` before using email as proof of ownership. For apps with existing users, link a Y4 identity only after verifying control of the existing app account. Each app creates its own session and manages its own roles and permissions.
 

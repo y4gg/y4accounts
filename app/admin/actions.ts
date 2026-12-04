@@ -25,7 +25,7 @@ export async function updateApplicationAction(id: string, formData: FormData) {
   }
   const details = readApplicationDetails(formData);
   if (!details.ok) return details;
-  const { name, description, websiteUrl, redirectUris, skipConsent } = details;
+  const { name, description, websiteUrl, redirectUris, skipConsent, tokenEndpointAuthMethod } = details;
 
   try {
     // Managed registrations are shared by all admins, including legacy rows with no owner.
@@ -45,6 +45,7 @@ export async function updateApplicationAction(id: string, formData: FormData) {
         uri: websiteUrl || null,
         redirectUris,
         skipConsent,
+        tokenEndpointAuthMethod,
         metadata: { ...current.metadata, description },
         updatedAt: new Date(),
       }).where(eq(oauthClient.id, id));

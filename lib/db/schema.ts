@@ -292,5 +292,5 @@ export const oauthClientAssertion = pgTable("oauth_client_assertion", {
 
 export type ApplicationSummary = Pick<
   typeof oauthClient.$inferSelect,
-  "id" | "name" | "clientId" | "uri" | "redirectUris" | "createdAt" | "disabled" | "skipConsent" | "metadata"
+  "id" | "name" | "clientId" | "uri" | "redirectUris" | "createdAt" | "disabled" | "skipConsent" | "tokenEndpointAuthMethod" | "metadata"
 >;
