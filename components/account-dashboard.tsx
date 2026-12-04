@@ -7,6 +7,7 @@ import type { Session } from "@/lib/auth";
 
 const pageTitles = {
   "/account": "Account settings",
+  "/account/sessions": "Sessions",
   "/account/developer": "Developer",
 } as const;
 

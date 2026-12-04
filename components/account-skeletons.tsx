@@ -71,7 +71,7 @@ export function AccountSessionsSkeleton() {
           </div>
         </div>
         <div className="grid gap-1 border-t pt-2">
-          {["w-31", "w-13"].map((width) => (
+          {["w-26", "w-13"].map((width) => (
             <div key={width} className="flex h-11 items-center gap-3 px-3">
               <Skeleton className="size-4 rounded-sm" />
               <Skeleton className={`h-3.5 shrink ${width}`} />

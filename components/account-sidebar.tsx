@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CodeXml, ExternalLink, LayoutDashboard, LogIn, Settings2 } from "lucide-react";
+import { CodeXml, ExternalLink, LayoutDashboard, LogIn, Monitor, Settings2 } from "lucide-react";
 
 import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
@@ -9,7 +9,7 @@ import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components
 export function AccountSidebar({ isAdmin, showDeveloper, page }: {
   isAdmin: boolean;
   showDeveloper: boolean;
-  page: "/account" | "/account/developer";
+  page: "/account" | "/account/sessions" | "/account/developer";
 }) {
   const { setOpenMobile, isMobile } = useSidebar();
   const closeOnMobile = isMobile ? () => setOpenMobile(false) : undefined;
@@ -25,6 +25,10 @@ export function AccountSidebar({ isAdmin, showDeveloper, page }: {
             <Link className="gym-nav-item gym-focus" href="/account" aria-current={page === "/account" ? "page" : undefined} onNavigate={closeOnMobile}>
               <Settings2 className="size-5 shrink-0" aria-hidden="true" />
               Account settings
+            </Link>
+            <Link className="gym-nav-item gym-focus" href="/account/sessions" aria-current={page === "/account/sessions" ? "page" : undefined} onNavigate={closeOnMobile}>
+              <Monitor className="size-5 shrink-0" aria-hidden="true" />
+              Sessions
             </Link>
             {showDeveloper ? (
               <Link className="gym-nav-item gym-focus" href="/account/developer" aria-current={page === "/account/developer" ? "page" : undefined} onNavigate={closeOnMobile}>
