@@ -1,11 +1,20 @@
 import { passkeyClient } from "@better-auth/passkey/client";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
-import { emailOTPClient, lastLoginMethodClient, magicLinkClient, multiSessionClient, twoFactorClient } from "better-auth/client/plugins";
+import { emailOTPClient, lastLoginMethodClient, magicLinkClient, multiSessionClient, twoFactorClient, usernameClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
   baseURL: typeof window === "undefined" ? "http://localhost:3000" : window.location.origin,
-  plugins: [oauthProviderClient(), twoFactorClient(), passkeyClient(), multiSessionClient(), lastLoginMethodClient(), emailOTPClient(), magicLinkClient()],
+  plugins: [
+    oauthProviderClient(),
+    twoFactorClient(),
+    passkeyClient(),
+    multiSessionClient(),
+    lastLoginMethodClient(),
+    emailOTPClient(),
+    magicLinkClient(),
+    usernameClient({ displayUsername: false }),
+  ],
   disableDefaultFetchPlugins: true,
 });
 

@@ -1,13 +1,14 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { oauthProvider } from "@better-auth/oauth-provider";
-import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware, createEmailVerificationToken, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { APIError, createAuthMiddleware, createEmailVerificationToken, formCsrfMiddleware, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
 import { defaultRoles, userAc } from "better-auth/plugins/admin/access";
 import { jwt } from "better-auth/plugins/jwt";
 import { lastLoginMethod, multiSession } from "better-auth/plugins";
 import { twoFactor } from "better-auth/plugins/two-factor";
+import { username } from "better-auth/plugins/username";
 import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import "server-only";
@@ -22,6 +23,7 @@ import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { isLoopbackHost, validateApplicationRedirectUri } from "@/lib/oauth-callbacks";
 import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
+import { isValidUsername, usernameHelp, usernameLockedMessage } from "@/lib/usernames";
 
 const issuer = new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000").origin;
 const usesLoopbackHttp = issuer.startsWith("http:") && isLoopbackHost(new URL(issuer).hostname);
@@ -59,11 +61,22 @@ export const enabledSocialProviders = (Object.keys(socialProviderNames) as Socia
 const developerRegistration = new AsyncLocalStorage<string>();
 
 export const auth = betterAuth({
-  database: drizzleAdapter(db, {
-    provider: "pg",
-    schema,
-    transaction: true,
-  }),
+  database(options: BetterAuthOptions) {
+    const adapter = drizzleAdapter(db, { provider: "pg", schema, transaction: true })(options);
+    const update = adapter.update;
+    adapter.update = async <T>(input: Parameters<typeof update<T>>[0]) => {
+      if (input.model !== "user" || input.update.username === undefined) return update<T>(input);
+
+      // Check both locks in the same statement as a Better Auth profile update.
+      const updated = await update<T>({
+        ...input,
+        where: [...input.where, { field: "profileLocked", value: false }, { field: "usernameLocked", value: false }],
+      });
+      if (!updated) throw new APIError("FORBIDDEN", { message: "Reload Account settings before saving profile changes." });
+      return updated;
+    };
+    return adapter;
+  },
   appName: "Y4 Accounts",
   baseURL: issuer,
   secret: authSecret,
@@ -80,6 +93,7 @@ export const auth = betterAuth({
   rateLimit: rateLimitOptions,
   disabledPaths: [
     "/token", "/oauth2/create-client",
+    "/is-username-available",
     "/magic-link/verify",
     "/email-otp/check-verification-otp", "/email-otp/verify-email",
     "/email-otp/request-password-reset", "/forget-password/email-otp", "/email-otp/reset-password",
@@ -143,6 +157,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       profileLocked: { type: "boolean", defaultValue: false, input: false },
+      usernameLocked: { type: "boolean", defaultValue: false, input: false },
       twoFactorRequired: { type: "boolean", defaultValue: false, input: false },
     },
     deleteUser: { enabled: true },
@@ -174,6 +189,10 @@ export const auth = betterAuth({
         if (ctx.body?.type !== "sign-in") throw new APIError("BAD_REQUEST", { message: "Choose an email sign-in code." });
         return;
       }
+      if (path === "/sign-in/username") await formCsrfMiddleware(ctx);
+      if (path === "/sign-up/email" && (typeof ctx.body?.username !== "string" || !ctx.body.username.trim())) {
+        throw new APIError("BAD_REQUEST", { message: "Enter a username." });
+      }
       if (path === "/get-session" || path === "/sign-out" || path.startsWith("/sign-in/") ||
           path.startsWith("/sign-up/") || path.startsWith("/callback/") || path.startsWith("/magic-link/") ||
           path === "/request-password-reset" || path === "/reset-password" || path === "/reset-password/:token") return;
@@ -189,6 +208,10 @@ export const auth = betterAuth({
 
         if (user.profileLocked && (path === "/update-user" || path === "/change-email")) {
           throw new APIError("FORBIDDEN", { message: "An administrator has locked profile editing for this account." });
+        }
+        if (path === "/update-user" && ctx.body?.username !== undefined) {
+          if (user.usernameLocked) throw new APIError("FORBIDDEN", { message: usernameLockedMessage });
+          if (typeof ctx.body.username !== "string") throw new APIError("BAD_REQUEST", { message: usernameHelp });
         }
         if (user.twoFactorRequired && (path === "/two-factor/disable" ||
             (path === "/two-factor/enable" && (user.twoFactorEnabled || ctx.body?.method === "otp")))) {
@@ -249,7 +272,11 @@ export const auth = betterAuth({
   plugins: [
     authRateLimit,
     multiSession({ maximumSessions: 5 }),
-    lastLoginMethod({ storeInDatabase: true }),
+    lastLoginMethod({
+      storeInDatabase: true,
+      customResolveMethod: ({ path }) => path === "/sign-in/username" ? "username" : null,
+    }),
+    username({ displayUsername: false, usernameValidator: isValidUsername }),
     admin({ defaultRole: "user", roles: { ...defaultRoles, developer: userAc } }),
     jwt({
       jwt: { issuer },
@@ -274,6 +301,18 @@ export const auth = betterAuth({
         consentReferenceId: () => undefined,
       },
       scopes: oidcScopes,
+      advertisedMetadata: {
+        claims_supported: [
+          "sub", "iss", "aud", "exp", "iat", "sid", "scope", "azp",
+          "name", "picture", "given_name", "family_name", "email", "email_verified", "preferred_username",
+        ],
+      },
+      customUserInfoClaims: ({ user, scopes, requestedClaims }) => {
+        if (typeof user.username === "string" && (scopes.includes("profile") || requestedClaims.includes("preferred_username"))) {
+          return { preferred_username: user.username };
+        }
+        return {};
+      },
       requireOpenId: true,
       grantTypes: ["authorization_code"],
       allowDynamicClientRegistration: false,

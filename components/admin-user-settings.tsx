@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { UsernameField } from "@/components/username-field";
 import type { AccountRole } from "@/lib/account-policy";
 import type { AdminUser } from "@/lib/admin-users";
 
@@ -62,6 +63,7 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                   <Label htmlFor="admin-user-name">Full name</Label>
                   <Input id="admin-user-name" name="name" defaultValue={user.name} maxLength={200} required />
                 </div>
+                <UsernameField id="admin-user-username" key={user.username} defaultValue={user.username} autoComplete="off" />
                 <div className="grid gap-2">
                   <Label htmlFor="admin-user-email">Email address</Label>
                   <Input id="admin-user-email" name="email" type="email" key={user.email} defaultValue={user.email} maxLength={254} required disabled={isSelf} />
@@ -92,6 +94,10 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                     </select>
                   </div>
                   <div className="divide-y border-y">
+                    <div className="flex items-center gap-2.5 py-2.5">
+                      <Checkbox id="admin-username-locked" name="usernameLocked" defaultChecked={user.usernameLocked} />
+                      <Label htmlFor="admin-username-locked" className="leading-snug">Lock username editing</Label>
+                    </div>
                     <div className="flex items-center gap-2.5 py-2.5">
                       <Checkbox id="admin-profile-locked" name="profileLocked" defaultChecked={user.profileLocked} />
                       <Label htmlFor="admin-profile-locked" className="leading-snug">Lock profile editing</Label>

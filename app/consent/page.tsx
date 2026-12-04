@@ -11,7 +11,7 @@ import { getCurrentSession } from "@/lib/session";
 
 const scopeLabels: Record<string, string> = {
   openid: "Your y4 account ID",
-  profile: "Your name and profile picture",
+  profile: "Your name, username, and profile picture",
   email: "Your email address and verification status",
 };
 

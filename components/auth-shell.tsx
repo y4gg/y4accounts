@@ -101,7 +101,7 @@ function AuthPageSkeleton({ mode }: Pick<AuthPageProps, "mode">) {
     <AuthShell {...authPageCopy[mode]} footer={<Skeleton className="my-0.5 h-4 w-44" />} after={authTerms}>
       <LoadingStatus>{isRegister ? "Loading registration…" : "Loading sign-in…"}</LoadingStatus>
       <div className="grid gap-4">
-        {(isRegister ? ["w-17", "w-23", "w-16"] : ["w-23"]).map((width) => (
+        {(isRegister ? ["w-17", "w-23", "w-32", "w-16"] : ["w-40"]).map((width) => (
           <div key={width} className="grid gap-2">
             <div className="grid h-5.5 content-center"><Skeleton className={`h-3.5 ${width}`} /></div>
             <Skeleton className="h-11 rounded-xl bg-border" />

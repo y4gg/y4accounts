@@ -33,6 +33,12 @@ Password reset links expire after 30 minutes. Successful resets sign out the acc
 
 Sign-up, sign-in codes and links, password reset requests, and email verification resends share a limit of 10 requests per IP address per minute and five requests per recipient per 15 minutes. Password sign-in, code and link redemption, password resets, authenticator checks, and passkey sign-in have separate per-IP limits. PostgreSQL shares these limits across app instances. Limited requests return HTTP `429` with a `Retry-After` header in seconds.
 
+## Usernames
+
+Choose a username when registering with email. Accounts created through a sign-in provider and existing accounts without a username receive a random username. Usernames are unique regardless of case, are saved in lowercase, and can contain 3–30 letters, numbers, underscores, or periods. Use your username or email address to sign in with a password. Email codes, sign-in links, and password resets use your email address.
+
+Change your username in Account settings. Administrators can edit usernames and lock username editing from the Users dashboard.
+
 ## Assign the first admin
 
 After applying the migrations, use a trusted PostgreSQL connection to assign the `admin` role to an existing account. Replace the example email with the account you intend to promote.
@@ -64,6 +70,8 @@ New apps ask users to approve the information they request and remember that app
 Select `client_secret_post` under **Token endpoint authentication** for clients that send their credentials in the token request body, such as Home Assistant's OpenID Connect/SSO integration. Admins can update an existing registration under **Applications → Edit application** using the same client ID and secret.
 
 Let your OIDC library generate and validate `state` and `nonce` and verify the ID token using the discovered signing keys. Use the issuer (`iss`) and subject (`sub`) together to identify the Y4 user. Fetch profile and email fields from the discovered UserInfo endpoint and check `email_verified` before using email as proof of ownership. For apps with existing users, link a Y4 identity only after verifying control of the existing app account. Each app creates its own session and manages its own roles and permissions.
+
+UserInfo includes `preferred_username` when the user grants the `profile` scope or approves that individual claim. Usernames can change.
 
 `https://*.preview.example.com/auth/callback` matches one subdomain label under `preview.example.com`. `https://app.example.com/auth/*` matches paths starting with `/auth/`. You can combine both forms. The scheme, port, and query string match the registered pattern.
 

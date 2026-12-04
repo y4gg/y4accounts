@@ -1,8 +1,13 @@
-import { bigint, boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  username: text("username").notNull()
+    .default(sql`'user_' || left(replace(gen_random_uuid()::text, '-', ''), 25)`)
+    .unique("user_username_unique"),
+  usernameLocked: boolean("username_locked").notNull().default(false),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   lastLoginMethod: text("last_login_method"),
@@ -16,7 +21,9 @@ export const user = pgTable("user", {
   banExpires: timestamp("ban_expires", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
-});
+}, (table) => [
+  check("user_username_format", sql`${table.username} ~ '^[a-z0-9_.]{3,30}$'`),
+]);
 
 export const session = pgTable("session", {
   id: text("id").primaryKey(),

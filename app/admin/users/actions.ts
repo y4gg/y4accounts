@@ -7,9 +7,11 @@ import { headers } from "next/headers";
 import { getAccountRole, hasAdminRole, isAccountBanned, isAccountRole, needsTwoFactor } from "@/lib/account-policy";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { isUniqueViolation } from "@/lib/db/errors";
 import { oauthAccessToken, oauthRefreshToken, session, user } from "@/lib/db/schema";
 import { sendAccountEmail } from "@/lib/email";
 import { requireAdminSession } from "@/lib/session";
+import { parseUsername, usernameTaken } from "@/lib/usernames";
 
 type UserOperation = "profile" | "access" | "ban" | "unban" | "revoke";
 
@@ -66,8 +68,11 @@ export async function manageUserAction(id: string, operation: UserOperation, for
       let notice: Parameters<typeof sendAccountEmail>[1] | undefined;
       let revokeSessions = operation === "revoke";
       switch (operation) {
-        case "profile":
+        case "profile": {
+          const { username, error } = parseUsername(formData.get("username"));
+          if (error) return { error };
           changes.name = name;
+          if (username !== undefined) changes.username = username;
           if (!isSelf && email !== target.email.toLowerCase()) {
             const [existing] = await tx.select({ id: user.id }).from(user).where(eq(sql`lower(${user.email})`, email)).limit(1);
             if (existing) return { error: "Another account already uses that email address." };
@@ -76,10 +81,12 @@ export async function manageUserAction(id: string, operation: UserOperation, for
             revokeSessions = true;
           }
           break;
+        }
         case "access": {
           const role = formData.get("role");
           if (!isAccountRole(role)) return { error: "Choose a valid role." };
           changes.profileLocked = formData.has("profileLocked");
+          changes.usernameLocked = formData.has("usernameLocked");
           changes.twoFactorRequired = formData.has("twoFactorRequired");
           const roleChanged = getAccountRole(target.role) !== role;
           if (roleChanged) changes.role = role;
@@ -143,6 +150,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
     revalidatePath("/admin");
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${id}`);
+    if (operation === "profile" || operation === "access") revalidatePath("/account");
     if (result.notice && result.recipient) {
       try {
         await sendAccountEmail(result.recipient, result.notice);
@@ -153,9 +161,9 @@ export async function manageUserAction(id: string, operation: UserOperation, for
     }
     return {};
   } catch (error) {
-    const cause = error instanceof Error ? error.cause : undefined;
-    if (operation === "profile" && cause && typeof cause === "object" && "code" in cause && cause.code === "23505") {
-      return { error: "Another account already uses that email address." };
+    if (operation === "profile") {
+      if (isUniqueViolation(error, "user_username_unique")) return { error: usernameTaken };
+      if (isUniqueViolation(error, "user_email_unique")) return { error: "Another account already uses that email address." };
     }
     return { error: "Could not update this account. Try again." };
   }

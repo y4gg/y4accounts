@@ -31,9 +31,11 @@ export default async function AccountPage({ searchParams }: {
         <div className="grid min-w-0 gap-5">
           <ProfileSettings
             initialName={session.user.name}
+            initialUsername={session.user.username ?? ""}
             initialEmail={session.user.email}
             emailVerified={session.user.emailVerified}
             profileLocked={!!session.user.profileLocked}
+            usernameLocked={!!session.user.usernameLocked}
           />
           <Suspense fallback={<AccountSecuritySkeleton providers={enabledSocialProviders} twoFactorEnabled={!!session.user.twoFactorEnabled} />}>
             {signInMethods.then(({ hasPassword, providers }) => (

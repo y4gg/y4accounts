@@ -10,13 +10,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UsernameField } from "@/components/username-field";
 import { authClient } from "@/lib/auth-client";
+import { usernameLockedMessage } from "@/lib/usernames";
 
-export function ProfileSettings({ initialName, initialEmail, emailVerified, profileLocked }: {
+export function ProfileSettings({ initialName, initialUsername, initialEmail, emailVerified, profileLocked, usernameLocked }: {
   initialName: string;
+  initialUsername: string;
   initialEmail: string;
   emailVerified: boolean;
   profileLocked: boolean;
+  usernameLocked: boolean;
 }) {
   const [isPending, startTransition] = useTransition();
   const [verificationPending, startVerification] = useTransition();
@@ -77,6 +81,13 @@ export function ProfileSettings({ initialName, initialEmail, emailVerified, prof
             <Label htmlFor="profile-name">Full name</Label>
             <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
           </div>
+          <UsernameField
+            id="profile-username"
+            key={initialUsername}
+            defaultValue={initialUsername}
+            disabled={profileLocked || usernameLocked}
+            description={usernameLocked ? usernameLockedMessage : undefined}
+          />
           {feedback ? (
             <Alert role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
               {feedback.ok ? <CircleCheck /> : <CircleAlert />}
