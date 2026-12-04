@@ -2,7 +2,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
+import { APIError, createAuthMiddleware, createEmailVerificationToken, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
 import { defaultRoles, userAc } from "better-auth/plugins/admin/access";
 import { jwt } from "better-auth/plugins/jwt";
@@ -113,12 +113,21 @@ export const auth = betterAuth({
     },
     async onPasswordReset({ user }) {
       try {
+        let verificationUrl: URL | undefined;
+        if (!user.emailVerified) {
+          const token = await createEmailVerificationToken(authSecret, user.email, undefined, undefined, { userId: user.id });
+          verificationUrl = new URL("/api/auth/verify-email", issuer);
+          verificationUrl.searchParams.set("token", token);
+          verificationUrl.searchParams.set("callbackURL", "/login");
+        }
         await sendAccountEmail(user.email, {
           subject: "Your Y4 Accounts password was reset",
           paragraphs: [
             "Your password was reset and your previous Y4 Accounts sessions were signed out.",
+            ...(verificationUrl ? ["Use the link below to verify this email address for your Y4 account."] : []),
             "If you didn’t make this change, reset your password again and review your account security.",
           ],
+          action: verificationUrl ? { label: "Verify email address", url: verificationUrl.href } : undefined,
         });
       } catch (error) {
         console.error("[Y4 Accounts] Password reset notification failed.", error);

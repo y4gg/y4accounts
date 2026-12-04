@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, KeyRound, LoaderCircle, Mail } from "lucide-react";
 
 import { SocialProviderIcon } from "@/components/social-provider-icon";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -18,15 +18,16 @@ type AuthStep = "email" | "credentials" | EmailAction | "authenticator" | "recov
 
 const authActionClassName = "h-auto min-h-11 w-full gap-2 px-4 py-2 text-base whitespace-normal";
 const emailActions = {
-  code: { button: "Send sign-in code", status: "If you have a Y4 account at this address, check your inbox for a six-digit code." },
-  link: { button: "Send sign-in link", status: "If you have a Y4 account at this address, check your inbox for a sign-in link." },
-  reset: { button: "Send password reset link", status: "If you have a Y4 account at this address, check your inbox for a password reset link." },
+  code: { button: "Send sign-in code", message: "If this address is linked to a Y4 account, a six-digit sign-in code is on its way." },
+  link: { button: "Send sign-in link", message: "If this address is linked to a Y4 account, a sign-in link is on its way." },
+  reset: { button: "Send password reset link", message: "If this address is linked to a Y4 account, a password reset link is on its way." },
 };
 
-export function AuthForm({ mode, providers, initialError, oauthSignIn = false, oauthQuery, promptCreate = false, switchingAccount = false, requiredTwoFactor = false }: {
+export function AuthForm({ mode, providers, initialError, startWithPasswordReset = false, oauthSignIn = false, oauthQuery, promptCreate = false, switchingAccount = false, requiredTwoFactor = false }: {
   mode: AuthMode;
   providers: SocialProvider[];
   initialError: string;
+  startWithPasswordReset?: boolean;
   oauthSignIn?: boolean;
   oauthQuery?: string;
   promptCreate?: boolean;
@@ -36,38 +37,41 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
   const isRegister = mode === "register";
   const firstStep = isRegister ? "credentials" : "email";
   const [showPassword, setShowPassword] = useState(false);
-  const [step, setStep] = useState<AuthStep>(requiredTwoFactor ? "authenticator" : firstStep);
-  const [pending, setPending] = useState<"form" | "passkey" | SocialProvider | null>(null);
+  const [step, setStep] = useState<AuthStep>(requiredTwoFactor ? "authenticator" : startWithPasswordReset ? "reset" : firstStep);
+  const [pending, setPending] = useState<"email" | "form" | "passkey" | SocialProvider | null>(null);
   const [error, setError] = useState(initialError);
   const [email, setEmail] = useState("");
-  const [emailSent, setEmailSent] = useState(false);
+  const [emailRequested, setEmailRequested] = useState(false);
 
   function goToStep(nextStep: AuthStep) {
     setStep(nextStep);
     setShowPassword(false);
-    setEmailSent(false);
+    setEmailRequested(false);
     setError("");
   }
 
-  async function sendEmail(action: EmailAction) {
+  async function sendEmail(action: EmailAction, address = email) {
+    const recipient = address.trim();
+    setEmail(recipient);
     setError("");
-    setPending("form");
+    setPending("email");
+    const resetQuery = switchingAccount ? "switch=true" : oauthQuery;
     try {
       const { error } = action === "code"
-        ? await authClient.emailOtp.sendVerificationOtp({ email: email.trim(), type: "sign-in" })
+        ? await authClient.emailOtp.sendVerificationOtp({ email: recipient, type: "sign-in" })
         : action === "link"
           ? await authClient.signIn.magicLink({
-            email: email.trim(),
+            email: recipient,
             metadata: { switchingAccount, oauthQuery },
           })
           : await authClient.requestPasswordReset({
-            email: email.trim(),
-            redirectTo: oauthQuery ? `/reset-password?${oauthQuery}` : "/reset-password",
+            email: recipient,
+            redirectTo: resetQuery ? `/reset-password?${resetQuery}` : "/reset-password",
           });
       if (error) {
         setError(error.status === 429 ? "Too many email requests. Please try again later." : "Could not request an email. Try again.");
       } else {
-        setEmailSent(true);
+        setEmailRequested(true);
       }
     } catch {
       setError("Could not request an email. Try again.");
@@ -215,12 +219,13 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
   }
 
   const enteringEmail = step === "email";
-  const editingEmail = enteringEmail || isRegister;
+  const resettingPassword = step === "reset";
+  const editingEmail = enteringEmail || isRegister || (resettingPassword && !emailRequested);
   const emailField = (
     <div className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor="email">Email address</Label>
-        {!editingEmail ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep("email")}>Change email</Button> : null}
+        {!editingEmail ? <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep(resettingPassword ? "reset" : "email")}>Change email</Button> : null}
       </div>
       <Input
         key={editingEmail ? "editable-email" : "selected-email"}
@@ -232,8 +237,8 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
         autoComplete={isRegister ? "email" : "username"}
         value={email}
         onChange={(event) => setEmail(event.currentTarget.value)}
-        readOnly={!editingEmail}
-        autoFocus={enteringEmail && email !== ""}
+        readOnly={!editingEmail || pending === "email"}
+        autoFocus={(enteringEmail && email !== "") || (resettingPassword && editingEmail)}
         required
       />
     </div>
@@ -241,20 +246,31 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
 
   if (step === "code" || step === "link" || step === "reset") {
     const emailAction = step;
-    const enteringCode = emailAction === "code" && emailSent;
+    const enteringCode = emailAction === "code" && emailRequested;
+    const emailSubmitLabel = pending === "email" ? "Sending email…" : emailActions[emailAction].button;
+    const codeSubmitLabel = pending === "form" ? "Verifying…" : "Verify and sign in";
     return (
       <form method="post" className="grid gap-4" onSubmit={(event) => {
         event.preventDefault();
         if (pending !== null) return;
+        const formData = new FormData(event.currentTarget);
         if (enteringCode) {
-          const otp = String(new FormData(event.currentTarget).get("otp") ?? "").trim();
+          const otp = String(formData.get("otp") ?? "").trim();
           void authenticate(() => authClient.signIn.emailOtp({ email: email.trim(), otp }));
-        } else if (!emailSent) {
-          void sendEmail(emailAction);
+        } else if (!emailRequested) {
+          void sendEmail(emailAction, String(formData.get("email") ?? ""));
         }
       }}>
         {emailField}
-        <p role="status" className="text-sm text-muted-foreground empty:hidden">{emailSent ? emailActions[emailAction].status : ""}</p>
+        <Alert role="status" className={emailRequested ? undefined : "sr-only"}>
+          {emailRequested ? (
+            <>
+              <Mail aria-hidden="true" />
+              <AlertTitle>Check your email</AlertTitle>
+              <AlertDescription>{emailActions[emailAction].message} Check your spam folder if it doesn’t arrive.</AlertDescription>
+            </>
+          ) : null}
+        </Alert>
         {enteringCode ? (
           <div className="grid gap-2">
             <Label htmlFor="email-sign-in-code">Email code</Label>
@@ -262,16 +278,18 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
           </div>
         ) : null}
         {feedback}
-        {!emailSent || enteringCode ? (
+        {!emailRequested || enteringCode ? (
           <Button type="submit" className={authActionClassName} disabled={pending !== null}>
-            {pending ? "Working…" : enteringCode ? "Verify and sign in" : emailActions[emailAction].button}
+            {enteringCode ? codeSubmitLabel : emailSubmitLabel}
           </Button>
         ) : null}
         <div className="flex flex-wrap gap-x-4 gap-y-2">
-          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep("credentials")}>Back to password</Button>
-          {emailSent ? (
+          <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => goToStep(resettingPassword ? "email" : "credentials")}>
+            {resettingPassword ? "Back to sign in" : "Back to password"}
+          </Button>
+          {emailRequested ? (
             <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => void sendEmail(emailAction)}>
-              {enteringCode ? "Send a new code" : "Resend link"}
+              {pending === "email" ? "Sending email…" : enteringCode ? "Send a new code" : "Resend link"}
             </Button>
           ) : null}
         </div>
@@ -341,7 +359,9 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
           </Button>
         ) : null}
       </div>
-      {!isRegister && !enteringEmail ? (
+      {enteringEmail ? (
+        <Button type="button" variant="link" className="h-auto justify-self-start p-0" disabled={pending !== null} onClick={() => goToStep("reset")}>Forgot password?</Button>
+      ) : !isRegister ? (
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => requestEmailSignIn("code")}>Email me a code</Button>
           <Button type="button" variant="link" className="h-auto p-0" disabled={pending !== null} onClick={() => requestEmailSignIn("link")}>Email me a sign-in link</Button>
