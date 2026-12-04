@@ -1,7 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { AdminPageHeading } from "@/components/admin-page-heading";
+import { LoadingCard } from "@/components/loading-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,9 +20,22 @@ const filters = [
   { value: "2fa", label: "2FA required" },
 ] as const;
 
-export default async function UsersPage({ searchParams }: {
+type UsersPageProps = {
   searchParams: Promise<{ q?: string; filter?: string; page?: string }>;
-}) {
+};
+
+export default function UsersPage({ searchParams }: UsersPageProps) {
+  return (
+    <>
+      <AdminPageHeading title="Users" />
+      <Suspense fallback={<LoadingCard message="Loading users…" />}>
+        <UserDirectory searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+async function UserDirectory({ searchParams }: UsersPageProps) {
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim().slice(0, 200) : "";
   const filter = filters.find(({ value }) => value === params.filter)?.value ?? "";
@@ -38,66 +53,63 @@ export default async function UsersPage({ searchParams }: {
   }
 
   return (
-    <>
-      <AdminPageHeading title="Users" />
-      <Card className="@container/users gap-0 py-0">
-        <form action="/admin/users" className="grid items-end gap-3 border-b p-4 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto] @lg/users:px-6">
-          <div className="grid gap-2">
-            <Label htmlFor="user-search">Name or email</Label>
-            <Input id="user-search" type="search" name="q" defaultValue={query} maxLength={200} />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="user-filter">Account status</Label>
-            <select id="user-filter" className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base" name="filter" defaultValue={filter}>
-              {filters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </div>
-          <Button className="justify-self-start" type="submit">Search</Button>
-        </form>
+    <Card className="@container/users gap-0 py-0">
+      <form action="/admin/users" className="grid items-end gap-3 border-b p-4 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto] @lg/users:px-6">
+        <div className="grid gap-2">
+          <Label htmlFor="user-search">Name or email</Label>
+          <Input id="user-search" type="search" name="q" defaultValue={query} maxLength={200} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="user-filter">Account status</Label>
+          <select id="user-filter" className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base" name="filter" defaultValue={filter}>
+            {filters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <Button className="justify-self-start" type="submit">Search</Button>
+      </form>
 
-        {users.length ? (
-          <>
-            <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] gap-4 border-b bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground @3xl/users:grid">
-              <span>Account</span><span>Access</span><span>Two-factor authentication</span>
-            </div>
-            <ul className="divide-y">
-              {users.map((entry) => (
-                <li key={entry.id}>
-                  <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className="grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 px-4 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring @lg/users:px-6 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]">
-                    <span className="grid min-w-0 gap-0.5 wrap-anywhere leading-snug">
-                      <span className="font-semibold">{entry.name}</span>
-                      <span className="text-sm text-muted-foreground">{entry.email}</span>
+      {users.length ? (
+        <>
+          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] gap-4 border-b bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground @3xl/users:grid">
+            <span>Account</span><span>Access</span><span>Two-factor authentication</span>
+          </div>
+          <ul className="divide-y">
+            {users.map((entry) => (
+              <li key={entry.id}>
+                <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className="grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 px-4 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring @lg/users:px-6 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]">
+                  <span className="grid min-w-0 gap-0.5 wrap-anywhere leading-snug">
+                    <span className="font-semibold">{entry.name}</span>
+                    <span className="text-sm text-muted-foreground">{entry.email}</span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
+                    <span className="flex flex-wrap gap-1">
+                      <Badge variant={hasAdminRole(entry.role) ? "secondary" : "outline"}>{hasAdminRole(entry.role) ? "Admin" : "User"}</Badge>
+                      {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
+                      {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
                     </span>
-                    <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
-                      <span className="flex flex-wrap gap-1">
-                        <Badge variant={hasAdminRole(entry.role) ? "secondary" : "outline"}>{hasAdminRole(entry.role) ? "Admin" : "User"}</Badge>
-                        {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
-                        {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
-                      </span>
-                      <span className="text-sm leading-snug text-muted-foreground">
-                        {entry.twoFactorRequired
-                          ? entry.twoFactorEnabled ? "2FA required (enrolled)" : "2FA required (setup pending)"
-                          : entry.twoFactorEnabled ? "2FA enabled" : "2FA off"}
-                      </span>
+                    <span className="text-sm leading-snug text-muted-foreground">
+                      {entry.twoFactorRequired
+                        ? entry.twoFactorEnabled ? "2FA required (enrolled)" : "2FA required (setup pending)"
+                        : entry.twoFactorEnabled ? "2FA enabled" : "2FA off"}
                     </span>
-                    <ChevronRight className="col-start-2 row-span-2 row-start-1 size-4 text-muted-foreground @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="px-4 py-6 text-muted-foreground @lg/users:px-6">{query || filter || page > 1 ? "No users match this search." : "No users have registered yet."}</p>
-        )}
+                  </span>
+                  <ChevronRight className="col-start-2 row-span-2 row-start-1 size-4 text-muted-foreground @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="px-4 py-6 text-muted-foreground @lg/users:px-6">{query || filter || page > 1 ? "No users match this search." : "No users have registered yet."}</p>
+      )}
 
-        {page > 1 || hasNextPage ? (
-          <nav aria-label="User directory pages" className="flex flex-wrap items-center justify-between gap-2 border-t p-4 @lg/users:px-6">
-            {page > 1 ? <Button asChild variant="outline"><Link href={pageLink(page - 1)}><ChevronLeft aria-hidden="true" /> Previous</Link></Button> : <span />}
-            <span className="text-sm text-muted-foreground">Page {page}</span>
-            {hasNextPage ? <Button asChild variant="outline"><Link href={pageLink(page + 1)}>Next <ChevronRight aria-hidden="true" /></Link></Button> : <span />}
-          </nav>
-        ) : null}
-      </Card>
-    </>
+      {page > 1 || hasNextPage ? (
+        <nav aria-label="User directory pages" className="flex flex-wrap items-center justify-between gap-2 border-t p-4 @lg/users:px-6">
+          {page > 1 ? <Button asChild variant="outline"><Link href={pageLink(page - 1)}><ChevronLeft aria-hidden="true" /> Previous</Link></Button> : <span />}
+          <span className="text-sm text-muted-foreground">Page {page}</span>
+          {hasNextPage ? <Button asChild variant="outline"><Link href={pageLink(page + 1)}>Next <ChevronRight aria-hidden="true" /></Link></Button> : <span />}
+        </nav>
+      ) : null}
+    </Card>
   );
 }

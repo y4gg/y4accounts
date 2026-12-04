@@ -1,11 +1,12 @@
-import { Activity, ArrowUpRight, Users } from "lucide-react";
+import { Activity, ArrowUpRight, Users, type LucideIcon } from "lucide-react";
+import { Suspense } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
 type OverviewStatsProps = {
-  userCount: number | null;
-  activeSessionCount: number | null;
-  applicationCount: number | null;
+  userCount: Promise<number | null>;
+  activeSessionCount: Promise<number | null>;
+  applicationCount: Promise<number | null>;
 };
 
 export function OverviewStats({ userCount, activeSessionCount, applicationCount }: OverviewStatsProps) {
@@ -17,18 +18,35 @@ export function OverviewStats({ userCount, activeSessionCount, applicationCount 
 
   return (
     <section aria-label="Overview metrics" className="grid gap-3 @xl/admin:grid-cols-3 @xl/admin:gap-4">
-      {metrics.map(({ label, value, icon: Icon }) => (
-        <Card key={label} className="gap-2 py-4">
-          <CardHeader className="flex items-start justify-between gap-2">
-            <CardDescription className="text-sm font-semibold text-foreground">{label}</CardDescription>
-            <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <p className="wrap-anywhere text-3xl leading-tight font-semibold tracking-tight tabular-nums">{value?.toLocaleString("en-US") ?? "—"}</p>
-            {value === null ? <p className="mt-1 text-sm text-muted-foreground">Unavailable</p> : null}
-          </CardContent>
-        </Card>
-      ))}
+      {metrics.map((metric) => <OverviewMetric key={metric.label} {...metric} />)}
     </section>
+  );
+}
+
+const valueClassName = "wrap-anywhere text-3xl leading-tight font-semibold tracking-tight tabular-nums";
+
+function OverviewMetric({ label, value, icon: Icon }: { label: string; value: Promise<number | null>; icon: LucideIcon }) {
+  return (
+    <Card className="gap-2 py-4">
+      <CardHeader className="flex items-start justify-between gap-2">
+        <CardDescription className="text-sm font-semibold text-foreground">{label}</CardDescription>
+        <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <Suspense fallback={<p role="status" className={valueClassName}><span aria-hidden="true">—</span><span className="sr-only">Loading {label.toLowerCase()}…</span></p>}>
+          <MetricValue value={value} />
+        </Suspense>
+      </CardContent>
+    </Card>
+  );
+}
+
+async function MetricValue({ value }: { value: Promise<number | null> }) {
+  const count = await value;
+  return (
+    <>
+      <p className={valueClassName}>{count?.toLocaleString("en-US") ?? "—"}</p>
+      {count === null ? <p className="mt-1 text-sm text-muted-foreground">Unavailable</p> : null}
+    </>
   );
 }

@@ -1,8 +1,5 @@
-import { redirect } from "next/navigation";
+import { AuthPage } from "@/components/auth-shell";
 
-import { getCurrentSession, getSignedInPath } from "@/lib/session";
-
-export default async function HomePage() {
-  const session = await getCurrentSession();
-  redirect(session ? getSignedInPath(session) : "/login");
+export default function HomePage() {
+  return <AuthPage mode="login" />;
 }

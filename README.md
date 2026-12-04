@@ -14,7 +14,7 @@ cp .env.example .env.local
 bun run dev
 ```
 
-The entry page sends guests to `/login`, regular users to `/account`, and admins to `/admin`. The personal account page is available to all signed-in users. The admin dashboard and application management (`/admin/applications`) require the Better Auth `admin` role.
+The entry page shows the sign-in form to guests and sends signed-in users to `/account` or `/admin` based on their role. The personal account page is available to all signed-in users. The admin dashboard and application management (`/admin/applications`) require the Better Auth `admin` role.
 
 Set `DATABASE_URL` to your PostgreSQL connection string. The `dev` and `start` scripts run the checked-in migration before launching Next.js. `drizzle-kit generate` and `drizzle-kit migrate` are available for managed schema migrations.
 
@@ -72,6 +72,8 @@ To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loop
 Select the Dockerfile build type, use the repository root as the build context, and route traffic to container port `3000`. The image runs `bun run start`, which applies the checked-in PostgreSQL migrations before starting Next.js.
 
 Keep the app reachable through its reverse proxy. The app reads `X-Forwarded-For` by default. Configure the proxy to replace any client-supplied value, or set `BETTER_AUTH_IP_HEADER` to a single-value client IP header that the proxy sets. For a forwarded chain, set `BETTER_AUTH_TRUSTED_PROXIES` to the comma-separated IP addresses or CIDR ranges of your trusted proxies. Requests without a resolvable IP share a bucket.
+
+Pass streamed responses through the proxy as they arrive so the browser can show the page while account data loads. The app sends `X-Accel-Buffering: no` for proxies such as nginx that honor it.
 
 Set `DATABASE_URL`, `BETTER_AUTH_URL=https://account.y4.gg`, and `BETTER_AUTH_SECRET` in the application's runtime environment. Generate a stable secret with `openssl rand -hex 32` for a new deployment. Keep the existing production secret across deployments so current sessions and signing keys remain usable. Deploy this migration with the new app version because it replaces the legacy application table. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for email delivery. See [`.env.example`](.env.example) for the variable names and formats.
 

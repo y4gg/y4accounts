@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { AccountSwitchBack } from "@/components/account-switch-back";
 import { AuthForm } from "@/components/auth-form";
@@ -69,11 +69,33 @@ export function InvalidSignInRequest() {
   return <AuthErrorScreen title="Sign-in request unavailable" description="Return to your app and start sign-in again." />;
 }
 
-export async function AuthPage({ mode, searchParams }: {
+type AuthPageProps = {
   mode: "login" | "register";
-  searchParams: Promise<AuthSearchParams>;
-}) {
-  const params = await searchParams;
+  searchParams?: Promise<AuthSearchParams>;
+};
+
+const authPageCopy = {
+  login: { title: "Welcome back", description: "Sign in with your y4 account." },
+  register: { title: "Create your account", description: "Use one y4 account across all y4 apps." },
+};
+
+export function AuthPage(props: AuthPageProps) {
+  return (
+    <Suspense fallback={(
+      <AuthShell {...authPageCopy[props.mode]}>
+        <div role="status" className="grid gap-3">
+          <span className="sr-only">Loading {props.mode === "login" ? "sign-in" : "registration"}…</span>
+          <div aria-hidden="true" className="h-24 rounded-xl bg-muted motion-safe:animate-pulse" />
+        </div>
+      </AuthShell>
+    )}>
+      <AuthPageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
+  const params = searchParams ? await searchParams : {};
   const oauthQuery = await getVerifiedOAuthQuery(params);
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
 
@@ -93,8 +115,8 @@ export async function AuthPage({ mode, searchParams }: {
 
   return (
     <AuthShell
-      title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : isRegister ? "Create your account" : "Welcome back"}
-      description={switchingAccount ? "Keep this account signed in while you add another session." : isRegister ? "Use one y4 account across all y4 apps." : "Sign in with your y4 account."}
+      title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : authPageCopy[mode].title}
+      description={switchingAccount ? "Keep this account signed in while you add another session." : authPageCopy[mode].description}
       back={back}
       after={(
         <p className="px-4 text-center text-sm leading-relaxed text-muted-foreground">
