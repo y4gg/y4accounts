@@ -3,15 +3,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AdminPageHeading } from "@/components/admin-page-heading";
-import { LoadingCard } from "@/components/loading-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { isAccountBanned } from "@/lib/account-policy";
 import { listAdminUsers } from "@/lib/admin-users";
 import { hasAdminRole } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 
 const filters = [
   { value: "", label: "All accounts" },
@@ -19,6 +20,12 @@ const filters = [
   { value: "locked", label: "Profile locked" },
   { value: "2fa", label: "2FA required" },
 ] as const;
+
+const directoryCardClassName = "@container/users gap-0 py-0";
+const directorySearchClassName = "grid items-end gap-3 border-b p-4 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto] @lg/users:px-6";
+const directoryColumnsClassName = "grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
+const directoryRowClassName = "grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 px-4 py-4 @lg/users:px-6 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
+const directoryChevronClassName = "col-start-2 row-span-2 row-start-1 @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto";
 
 type UsersPageProps = {
   searchParams: Promise<{ q?: string; filter?: string; page?: string }>;
@@ -28,9 +35,60 @@ export default function UsersPage({ searchParams }: UsersPageProps) {
   return (
     <>
       <AdminPageHeading title="Users" />
-      <Suspense fallback={<LoadingCard message="Loading users…" />}>
+      <Suspense fallback={<UserDirectorySkeleton />}>
         <UserDirectory searchParams={searchParams} />
       </Suspense>
+    </>
+  );
+}
+
+function UserDirectoryColumns() {
+  return (
+    <div aria-hidden="true" className={cn(directoryColumnsClassName, "hidden gap-4 border-b bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground @3xl/users:grid")}>
+      <span>Account</span><span>Access</span><span>Two-factor authentication</span>
+    </div>
+  );
+}
+
+function UserDirectorySkeleton() {
+  return (
+    <Card className={directoryCardClassName}>
+      <div className={directorySearchClassName}>
+        <div className="grid gap-2">
+          <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-24" /></div>
+          <Skeleton className="h-11 rounded-xl" />
+        </div>
+        <div className="grid gap-2 @lg/users:w-33">
+          <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-22" /></div>
+          <Skeleton className="h-11 rounded-xl" />
+        </div>
+        <Skeleton className="h-11 w-18 rounded-xl" />
+      </div>
+      <UserDirectoryResultsSkeleton />
+    </Card>
+  );
+}
+
+function UserDirectoryResultsSkeleton() {
+  return (
+    <>
+      <LoadingStatus>Loading users…</LoadingStatus>
+      <UserDirectoryColumns />
+      <ul aria-hidden="true" className="divide-y">
+        {["w-23", "w-30", "w-26"].map((width) => (
+          <li key={width} className={directoryRowClassName}>
+            <div className="grid min-w-0 content-center gap-2 py-1">
+              <Skeleton className={`h-3.5 ${width}`} />
+              <Skeleton className="h-3 w-44" />
+            </div>
+            <div className="flex items-center gap-3 @3xl/users:contents">
+              <Skeleton className="h-5.5 w-11" />
+              <Skeleton className="h-3 w-20 shrink" />
+            </div>
+            <ChevronRight className={cn(directoryChevronClassName, "size-4 text-muted-foreground/50")} />
+          </li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -41,20 +99,9 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
   const filter = filters.find(({ value }) => value === params.filter)?.value ?? "";
   const pageNumber = typeof params.page === "string" ? Number(params.page) : 1;
   const page = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
-  const { users, hasNextPage } = await listAdminUsers({ query, filter, page });
-  const now = Date.now();
-
-  function pageLink(value: number) {
-    const params = new URLSearchParams();
-    if (query) params.set("q", query);
-    if (filter) params.set("filter", filter);
-    if (value > 1) params.set("page", String(value));
-    return `/admin/users${params.size ? `?${params}` : ""}`;
-  }
-
   return (
-    <Card className="@container/users gap-0 py-0">
-      <form action="/admin/users" className="grid items-end gap-3 border-b p-4 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto] @lg/users:px-6">
+    <Card className={directoryCardClassName}>
+      <form action="/admin/users" className={directorySearchClassName}>
         <div className="grid gap-2">
           <Label htmlFor="user-search">Name or email</Label>
           <Input id="user-search" type="search" name="q" defaultValue={query} maxLength={200} />
@@ -67,16 +114,34 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
         </div>
         <Button className="justify-self-start" type="submit">Search</Button>
       </form>
+      <Suspense fallback={<UserDirectoryResultsSkeleton />}>
+        <UserDirectoryResults query={query} filter={filter} page={page} />
+      </Suspense>
+    </Card>
+  );
+}
 
+async function UserDirectoryResults({ query, filter, page }: Parameters<typeof listAdminUsers>[0]) {
+  const { users, hasNextPage } = await listAdminUsers({ query, filter, page });
+  const now = Date.now();
+
+  function pageLink(value: number) {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (filter) params.set("filter", filter);
+    if (value > 1) params.set("page", String(value));
+    return `/admin/users${params.size ? `?${params}` : ""}`;
+  }
+
+  return (
+    <>
       {users.length ? (
         <>
-          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem] gap-4 border-b bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground @3xl/users:grid">
-            <span>Account</span><span>Access</span><span>Two-factor authentication</span>
-          </div>
+          <UserDirectoryColumns />
           <ul className="divide-y">
             {users.map((entry) => (
               <li key={entry.id}>
-                <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className="grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 px-4 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring @lg/users:px-6 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]">
+                <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}>
                   <span className="grid min-w-0 gap-0.5 wrap-anywhere leading-snug">
                     <span className="font-semibold">{entry.name}</span>
                     <span className="text-sm text-muted-foreground">{entry.email}</span>
@@ -93,7 +158,7 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
                         : entry.twoFactorEnabled ? "2FA enabled" : "2FA off"}
                     </span>
                   </span>
-                  <ChevronRight className="col-start-2 row-span-2 row-start-1 size-4 text-muted-foreground @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto" aria-hidden="true" />
+                  <ChevronRight className={cn(directoryChevronClassName, "size-4 text-muted-foreground")} aria-hidden="true" />
                 </Link>
               </li>
             ))}
@@ -110,6 +175,6 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
           {hasNextPage ? <Button asChild variant="outline"><Link href={pageLink(page + 1)}>Next <ChevronRight aria-hidden="true" /></Link></Button> : <span />}
         </nav>
       ) : null}
-    </Card>
+    </>
   );
 }

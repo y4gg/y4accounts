@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AdminPageHeading } from "@/components/admin-page-heading";
+import { ApplicationsSkeleton } from "@/components/applications-list";
 import { ApplicationsManager } from "@/components/applications-manager";
-import { LoadingCard } from "@/components/loading-card";
 import { OverviewStats } from "@/components/overview-stats";
 import { Button } from "@/components/ui/button";
 import { getApplications, getOverviewCounts } from "@/lib/data";
@@ -23,7 +23,7 @@ export default function AdminPage() {
         activeSessionCount={counts.then((data) => data?.activeSessionCount ?? null)}
         applicationCount={applications.then((data) => data?.length ?? null)}
       />
-      <Suspense fallback={<LoadingCard title="Your applications" message="Loading applications…" />}>
+      <Suspense fallback={<ApplicationsSkeleton compact />}>
         {applications.then((data) => <ApplicationsManager applications={data} compact />)}
       </Suspense>
     </>

@@ -1,17 +1,17 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, CircleAlert, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { CircleAlert, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { createApplicationAction, deleteApplicationAction, updateApplicationAction } from "@/app/admin/actions";
 import { AdminPageHeading } from "@/components/admin-page-heading";
+import { applicationMetadataClassName, applicationRowClassName, ApplicationsList } from "@/components/applications-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardDescription } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -157,18 +157,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           <AlertDescription>{feedback.message}</AlertDescription>
         </Alert>
       ) : null}
-      <Card className="@container/applications gap-0 py-0">
-        {compact ? (
-          <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-4">
-            <CardTitle><h2>Your applications</h2></CardTitle>
-            <Button asChild variant="secondary" className="h-10 gap-2 px-3">
-              <Link href="/admin/applications">
-                Manage applications
-                <ChevronRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </CardHeader>
-        ) : null}
+      <ApplicationsList compact={compact}>
         {visibleApplications === null ? (
           <div className="p-4 sm:p-6">
             <Alert variant="destructive">
@@ -179,7 +168,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         ) : visibleApplications.length ? (
           <ul aria-label="Registered applications" className="divide-y">
             {visibleApplications.map((app) => (
-              <li key={app.id} className="grid gap-3 px-4 py-4 sm:px-6">
+              <li key={app.id} className={applicationRowClassName}>
                 <div className="flex items-start gap-3">
                   <Avatar aria-hidden="true" className="gym-icon-tile mt-1 rounded-md">
                     <AvatarFallback className="rounded-md bg-transparent text-base font-semibold text-inherit">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
@@ -200,7 +189,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                     onRemove={() => handleDelete(app.id)}
                   />
                 </div>
-                <dl className="grid gap-3 wrap-anywhere rounded-lg bg-muted px-3 py-3 text-sm @md/applications:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <dl className={applicationMetadataClassName}>
                   <div className="space-y-0.5">
                     <dt className="font-semibold text-muted-foreground">Client ID</dt>
                     <dd className="font-mono">{app.clientId}</dd>
@@ -237,7 +226,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
             ) : null}
           </div>
         )}
-      </Card>
+      </ApplicationsList>
       <DialogContent
         showCloseButton={!isPending}
         onCloseAutoFocus={(event) => {
