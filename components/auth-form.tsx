@@ -196,9 +196,9 @@ export function AuthForm({ mode, providers, initialError, oauthSignIn = false, o
             autoFocus
             disabled={pending !== null}
           />
-          <p className="text-sm text-muted-foreground">
-            {isRecovery ? "Enter one of the recovery codes you saved." : "Enter the six-digit code from your authenticator app."}
-          </p>
+          {isRecovery ? (
+            <p className="text-sm text-muted-foreground">Enter one of the recovery codes you saved.</p>
+          ) : null}
         </div>
         {feedback}
         <Button type="submit" className={authActionClassName} disabled={pending !== null}>
