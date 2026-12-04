@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { isAccountBanned } from "@/lib/account-policy";
+import { accountRoleLabels, getAccountRole, isAccountBanned } from "@/lib/account-policy";
 import { listAdminUsers } from "@/lib/admin-users";
-import { hasAdminRole } from "@/lib/auth";
 
 const filters = [
   { value: "", label: "All accounts" },
@@ -83,7 +82,7 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
                     <span className="flex flex-wrap gap-1">
-                      <Badge variant={hasAdminRole(entry.role) ? "secondary" : "outline"}>{hasAdminRole(entry.role) ? "Admin" : "User"}</Badge>
+                      <Badge variant={getAccountRole(entry.role) === "admin" ? "secondary" : "outline"}>{accountRoleLabels[getAccountRole(entry.role)]}</Badge>
                       {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
                       {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
                     </span>

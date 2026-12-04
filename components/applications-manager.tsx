@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronRight, CircleAlert, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
 
+import { registerClientAction } from "@/app/account/developer/actions";
 import { createApplicationAction, deleteApplicationAction, updateApplicationAction } from "@/app/admin/actions";
 import { AdminPageHeading } from "@/components/admin-page-heading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -63,7 +64,11 @@ function ApplicationActions({ name, disabled, onEdit, onRemove }: {
   );
 }
 
-export function ApplicationsManager({ applications, compact = false }: { applications: ApplicationSummary[] | null; compact?: boolean }) {
+export function ApplicationsManager({ applications, compact = false, developer = false }: {
+  applications: ApplicationSummary[] | null;
+  compact?: boolean;
+  developer?: boolean;
+}) {
   const router = useRouter();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -73,7 +78,8 @@ export function ApplicationsManager({ applications, compact = false }: { applica
   const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
   const editTrigger = useRef<HTMLButtonElement | null>(null);
   const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
-  const ApplicationName = compact ? "h3" : "h2";
+  const ApplicationName = compact || developer ? "h3" : "h2";
+  const createAction = developer ? registerClientAction : createApplicationAction;
 
   function handleOpenChange(open: boolean) {
     if (isPending) return;
@@ -103,7 +109,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
 
     startTransition(async () => {
       try {
-        const result = editing ? await updateApplicationAction(editing.id, formData) : await createApplicationAction(formData);
+        const result = editing ? await updateApplicationAction(editing.id, formData) : await createAction(formData);
         if (!result.ok) {
           setError(result.error);
           return;
@@ -139,7 +145,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
 
   return (
     <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
-      {!compact ? (
+      {!compact && !developer ? (
         <AdminPageHeading
           title="Applications"
           action={(
@@ -158,6 +164,16 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         </Alert>
       ) : null}
       <Card className="@container/applications gap-0 py-0">
+        {developer ? (
+          <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-4">
+            <CardTitle><h2>OAuth clients</h2></CardTitle>
+            <DialogTrigger asChild>
+              <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+                <Plus aria-hidden="true" /> Register client
+              </Button>
+            </DialogTrigger>
+          </CardHeader>
+        ) : null}
         {compact ? (
           <CardHeader className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b py-4">
             <CardTitle><h2>Your applications</h2></CardTitle>
@@ -173,11 +189,11 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           <div className="p-4 sm:p-6">
             <Alert variant="destructive">
               <CircleAlert />
-              <AlertDescription>Applications couldn’t be loaded. Refresh the page to try again.</AlertDescription>
+              <AlertDescription>{developer ? "Clients couldn’t be loaded." : "Applications couldn’t be loaded."} Refresh the page to try again.</AlertDescription>
             </Alert>
           </div>
         ) : visibleApplications.length ? (
-          <ul aria-label="Registered applications" className="divide-y">
+          <ul aria-label={developer ? "Registered clients" : "Registered applications"} className="divide-y">
             {visibleApplications.map((app) => (
               <li key={app.id} className="grid gap-3 px-4 py-4 sm:px-6">
                 <div className="flex items-start gap-3">
@@ -193,12 +209,14 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                       <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{app.metadata.description}</p>
                     ) : null}
                   </div>
-                  <ApplicationActions
-                    name={app.name ?? "unnamed application"}
-                    disabled={isPending}
-                    onEdit={(trigger) => handleEdit(app, trigger)}
-                    onRemove={() => handleDelete(app.id)}
-                  />
+                  {!developer ? (
+                    <ApplicationActions
+                      name={app.name ?? "unnamed application"}
+                      disabled={isPending}
+                      onEdit={(trigger) => handleEdit(app, trigger)}
+                      onRemove={() => handleDelete(app.id)}
+                    />
+                  ) : null}
                 </div>
                 <dl className="grid gap-3 wrap-anywhere rounded-lg bg-muted px-3 py-3 text-sm @md/applications:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                   <div className="space-y-0.5">
@@ -227,7 +245,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
           </ul>
         ) : (
           <div className="grid justify-items-center gap-3 px-6 py-6 text-center">
-            <CardDescription>No applications yet.</CardDescription>
+            <CardDescription>{developer ? "No clients registered yet." : "No applications yet."}</CardDescription>
             {compact ? (
               <DialogTrigger asChild>
                 <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
@@ -250,7 +268,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         {credentials ? (
           <>
             <DialogHeader>
-              <DialogTitle>Application registered</DialogTitle>
+              <DialogTitle>{developer ? "Client registered" : "Application registered"}</DialogTitle>
               <DialogDescription>Save the client secret in your app’s server environment. It is shown only once.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4">
@@ -270,9 +288,9 @@ export function ApplicationsManager({ applications, compact = false }: { applica
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{editing ? "Edit application" : "Add an application"}</DialogTitle>
+              <DialogTitle>{developer ? "Register an OAuth client" : editing ? "Edit application" : "Add an application"}</DialogTitle>
               <DialogDescription>
-                {editing ? "Update the registration details. Changes apply to new sign-ins." : "Register a y4 app you control."}
+                {developer ? "Use Y4 Accounts sign-in in an application you control." : editing ? "Update the registration details. Changes apply to new sign-ins." : "Register a y4 app you control."}
               </DialogDescription>
             </DialogHeader>
             <form key={editing?.id ?? "new"} onSubmit={handleSave} className="grid gap-4">
@@ -291,26 +309,30 @@ export function ApplicationsManager({ applications, compact = false }: { applica
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="app-callbacks">Callback URLs</Label>
-                  <Textarea id="app-callbacks" name="redirectUris" className="font-mono" defaultValue={editing?.redirectUris.join("\n") ?? ""} maxLength={40960} placeholder="https://app.y4.gg/auth/callback" aria-describedby="app-callbacks-help" required={editing?.disabled !== true || editing.redirectUris.length > 0} />
+                  <Textarea id="app-callbacks" name="redirectUris" className="font-mono" defaultValue={editing?.redirectUris.join("\n") ?? ""} maxLength={40960} placeholder={developer ? "https://app.example.com/auth/callback" : "https://app.y4.gg/auth/callback"} aria-describedby="app-callbacks-help" required={editing?.disabled !== true || editing.redirectUris.length > 0} />
                   <p id="app-callbacks-help" className="text-sm text-muted-foreground">
-                    Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.
+                    {developer ? "Enter one exact callback URL per line." : (
+                      <>Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.</>
+                    )}
                   </p>
                 </div>
-                <div className="flex items-start gap-2.5">
-                  <Checkbox
-                    id="app-skip-consent"
-                    name="skipConsent"
-                    className="mt-0.5"
-                    defaultChecked={editing?.skipConsent === true}
-                    aria-describedby="app-skip-consent-help"
-                  />
-                  <div className="grid gap-0.5">
-                    <Label htmlFor="app-skip-consent" className="leading-snug">Skip consent screen</Label>
-                    <p id="app-skip-consent-help" className="text-sm text-muted-foreground">
-                      Let signed-in users continue directly to this app.
-                    </p>
+                {!developer ? (
+                  <div className="flex items-start gap-2.5">
+                    <Checkbox
+                      id="app-skip-consent"
+                      name="skipConsent"
+                      className="mt-0.5"
+                      defaultChecked={editing?.skipConsent === true}
+                      aria-describedby="app-skip-consent-help"
+                    />
+                    <div className="grid gap-0.5">
+                      <Label htmlFor="app-skip-consent" className="leading-snug">Skip consent screen</Label>
+                      <p id="app-skip-consent-help" className="text-sm text-muted-foreground">
+                        Let signed-in users continue directly to this app.
+                      </p>
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </fieldset>
               {error ? (
                 <Alert variant="destructive">
@@ -320,7 +342,7 @@ export function ApplicationsManager({ applications, compact = false }: { applica
               ) : null}
               <DialogFooter>
                 <DialogClose asChild><Button type="button" variant="outline" disabled={isPending}>Cancel</Button></DialogClose>
-                <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : editing ? "Save changes" : "Create application"}</Button>
+                <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : developer ? "Register client" : editing ? "Save changes" : "Create application"}</Button>
               </DialogFooter>
             </form>
           </>

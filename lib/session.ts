@@ -4,8 +4,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { auth, hasAdminRole, type Session } from "@/lib/auth";
-import { isAccountBanned, needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
+import { auth, type Session } from "@/lib/auth";
+import { hasAdminRole, hasDeveloperRole, isAccountBanned, needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
 
 export async function getCurrentSession() {
   const session = await auth.api.getSession({
@@ -30,5 +30,11 @@ export async function requireSession() {
 export const requireAdminSession = cache(async () => {
   const session = await requireSession();
   if (!hasAdminRole(session.user.role)) redirect("/account");
+  return session;
+});
+
+export const requireDeveloperSession = cache(async () => {
+  const session = await requireSession();
+  if (!hasDeveloperRole(session.user.role) || session.session.impersonatedBy) redirect("/account");
   return session;
 });

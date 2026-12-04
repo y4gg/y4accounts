@@ -142,7 +142,7 @@ export const oauthClient = pgTable(
     requirePKCE: boolean("require_pkce"),
     dpopBoundAccessTokens: boolean("dpop_bound_access_tokens").default(false),
     referenceId: text("reference_id"),
-    metadata: jsonb("metadata").$type<{ description?: string }>(),
+    metadata: jsonb("metadata").$type<{ description?: string; developerRegistration?: boolean }>(),
   },
   (table) => [index("oauthClient_userId_idx").on(table.userId)],
 );

@@ -4,13 +4,12 @@ import { Suspense } from "react";
 
 import { AccountSecurity, DeleteAccount } from "@/components/account-security";
 import { AccountSessions } from "@/components/account-sessions";
-import { AccountSidebar } from "@/components/account-sidebar";
+import { AccountDashboard } from "@/components/account-dashboard";
 import { AuthErrorScreen } from "@/components/auth-shell";
 import { LoadingCard } from "@/components/loading-card";
 import { ProfileSettings } from "@/components/profile-settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { enabledSocialProviders, hasAdminRole } from "@/lib/auth";
+import { enabledSocialProviders } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { account, session as sessionTable } from "@/lib/db/schema";
 import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
@@ -24,57 +23,47 @@ export default async function AccountPage({ searchParams }: {
   if (setupError) return <AuthErrorScreen {...setupError} returnTo="/account" />;
 
   const signInMethods = getSignInMethods(session.user.id);
-  const isAdmin = hasAdminRole(session.user.role);
 
   return (
-    <SidebarProvider>
-      <AccountSidebar isAdmin={isAdmin} />
-      <div className="min-h-svh min-w-0 flex-1">
-        <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-10">
-          <header className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="gym-page-title">Account settings</h1>
-            <SidebarTrigger className="size-11 md:hidden" aria-label="Open account navigation" />
-          </header>
-          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="grid min-w-0 gap-5">
-              <ProfileSettings
-                initialName={session.user.name}
-                initialEmail={session.user.email}
-                emailVerified={session.user.emailVerified}
-                profileLocked={!!session.user.profileLocked}
+    <AccountDashboard page="/account" session={session}>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-5">
+          <ProfileSettings
+            initialName={session.user.name}
+            initialEmail={session.user.email}
+            emailVerified={session.user.emailVerified}
+            profileLocked={!!session.user.profileLocked}
+          />
+          <Suspense fallback={<LoadingCard title="Security" message="Loading sign-in methods…" />}>
+            {signInMethods.then(({ hasPassword, providers }) => (
+              <AccountSecurity
+                hasPassword={hasPassword}
+                providers={providers}
+                providerError={socialAuthError(error, "connect")}
+                twoFactorEnabled={!!session.user.twoFactorEnabled}
+                twoFactorRequired={!!session.user.twoFactorRequired}
               />
-              <Suspense fallback={<LoadingCard title="Security" message="Loading sign-in methods…" />}>
-                {signInMethods.then(({ hasPassword, providers }) => (
-                  <AccountSecurity
-                    hasPassword={hasPassword}
-                    providers={providers}
-                    providerError={socialAuthError(error, "connect")}
-                    twoFactorEnabled={!!session.user.twoFactorEnabled}
-                    twoFactorRequired={!!session.user.twoFactorRequired}
-                  />
-                ))}
+            ))}
+          </Suspense>
+        </div>
+        <div className="grid min-w-0 gap-5">
+          <Suspense fallback={<LoadingCard title="Active sessions" message="Loading active sessions…" />}>
+            <ActiveSessions userId={session.user.id} currentSessionId={session.session.id} />
+          </Suspense>
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Delete account</h2></CardTitle>
+              <CardDescription>Delete your identity and all account data.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading account options…</p>}>
+                {signInMethods.then(({ hasPassword }) => <DeleteAccount hasPassword={hasPassword} />)}
               </Suspense>
-            </div>
-            <div className="grid min-w-0 gap-5">
-              <Suspense fallback={<LoadingCard title="Active sessions" message="Loading active sessions…" />}>
-                <ActiveSessions userId={session.user.id} currentSessionId={session.session.id} />
-              </Suspense>
-              <Card>
-                <CardHeader>
-                  <CardTitle><h2>Delete account</h2></CardTitle>
-                  <CardDescription>Delete your identity and all account data.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading account options…</p>}>
-                    {signInMethods.then(({ hasPassword }) => <DeleteAccount hasPassword={hasPassword} />)}
-                  </Suspense>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </main>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </SidebarProvider>
+    </AccountDashboard>
   );
 }
 

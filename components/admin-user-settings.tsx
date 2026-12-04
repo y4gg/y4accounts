@@ -11,15 +11,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { AccountRole } from "@/lib/account-policy";
 import type { AdminUser } from "@/lib/admin-users";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
 const dateTimeFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 const selectClassName = "gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base";
 
-export function AdminUserSettings({ user, isAdmin, isSelf, banned }: {
+export function AdminUserSettings({ user, role, isSelf, banned }: {
   user: AdminUser;
-  isAdmin: boolean;
+  role: AccountRole;
   isSelf: boolean;
   banned: boolean;
 }) {
@@ -84,8 +85,9 @@ export function AdminUserSettings({ user, isAdmin, isSelf, banned }: {
                 <fieldset className="grid min-w-0 gap-4" disabled={isSelf || pending}>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Label htmlFor="admin-user-role">Role</Label>
-                    <select className={`${selectClassName} w-full max-w-48`} id="admin-user-role" name="role" defaultValue={isAdmin ? "admin" : "user"}>
+                    <select className={`${selectClassName} w-full max-w-48`} id="admin-user-role" name="role" key={role} defaultValue={role}>
                       <option value="user">User</option>
+                      <option value="developer">Developer</option>
                       <option value="admin">Administrator</option>
                     </select>
                   </div>
