@@ -28,6 +28,7 @@ async function listApplications(condition?: SQL): Promise<ApplicationSummary[] |
       createdAt: oauthClient.createdAt,
       disabled: oauthClient.disabled,
       skipConsent: oauthClient.skipConsent,
+      tokenEndpointAuthMethod: oauthClient.tokenEndpointAuthMethod,
       metadata: oauthClient.metadata,
     }).from(oauthClient).where(condition).orderBy(desc(oauthClient.createdAt));
   } catch (error) {

@@ -80,6 +80,7 @@ export function ApplicationsManager({ applications, compact = false, developer =
   const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
   const ApplicationName = compact || developer ? "h3" : "h2";
   const createAction = developer ? registerClientAction : createApplicationAction;
+  const tokenEndpointAuthMethod = editing?.tokenEndpointAuthMethod ?? "client_secret_basic";
 
   function handleOpenChange(open: boolean) {
     if (isPending) return;
@@ -304,6 +305,20 @@ export function ApplicationsManager({ applications, compact = false, developer =
                     )}
                   </p>
                 </div>
+                {tokenEndpointAuthMethod === "client_secret_basic" || tokenEndpointAuthMethod === "client_secret_post" ? (
+                  <div className="grid gap-2">
+                    <Label htmlFor="app-token-auth-method">Token endpoint authentication</Label>
+                    <select
+                      id="app-token-auth-method"
+                      name="tokenEndpointAuthMethod"
+                      className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base"
+                      defaultValue={tokenEndpointAuthMethod}
+                    >
+                      <option value="client_secret_basic">client_secret_basic (Authorization header)</option>
+                      <option value="client_secret_post">client_secret_post (request body)</option>
+                    </select>
+                  </div>
+                ) : null}
                 {!developer ? (
                   <div className="flex items-start gap-2.5">
                     <Checkbox
