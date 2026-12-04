@@ -2,13 +2,14 @@ import { and, desc, eq, gt, isNotNull } from "drizzle-orm";
 import { userAgentFromString } from "next/server";
 import { Suspense } from "react";
 
+import { AccountDashboard } from "@/components/account-dashboard";
 import { AccountSecurity, DeleteAccount } from "@/components/account-security";
 import { AccountSessions } from "@/components/account-sessions";
-import { AccountDashboard } from "@/components/account-dashboard";
+import { AccountSecuritySkeleton, AccountSessionsSkeleton } from "@/components/account-skeletons";
 import { AuthErrorScreen } from "@/components/auth-shell";
-import { LoadingCard } from "@/components/loading-card";
 import { ProfileSettings } from "@/components/profile-settings";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { enabledSocialProviders } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { account, session as sessionTable } from "@/lib/db/schema";
@@ -34,7 +35,7 @@ export default async function AccountPage({ searchParams }: {
             emailVerified={session.user.emailVerified}
             profileLocked={!!session.user.profileLocked}
           />
-          <Suspense fallback={<LoadingCard title="Security" message="Loading sign-in methods…" />}>
+          <Suspense fallback={<AccountSecuritySkeleton providers={enabledSocialProviders} twoFactorEnabled={!!session.user.twoFactorEnabled} />}>
             {signInMethods.then(({ hasPassword, providers }) => (
               <AccountSecurity
                 hasPassword={hasPassword}
@@ -47,7 +48,7 @@ export default async function AccountPage({ searchParams }: {
           </Suspense>
         </div>
         <div className="grid min-w-0 gap-5">
-          <Suspense fallback={<LoadingCard title="Active sessions" message="Loading active sessions…" />}>
+          <Suspense fallback={<AccountSessionsSkeleton />}>
             <ActiveSessions userId={session.user.id} currentSessionId={session.session.id} />
           </Suspense>
           <Card>
@@ -56,7 +57,12 @@ export default async function AccountPage({ searchParams }: {
               <CardDescription>Delete your identity and all account data.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading account options…</p>}>
+              <Suspense fallback={(
+                <>
+                  <LoadingStatus>Loading account options…</LoadingStatus>
+                  <Skeleton className="h-11 w-30 rounded-xl" />
+                </>
+              )}>
                 {signInMethods.then(({ hasPassword }) => <DeleteAccount hasPassword={hasPassword} />)}
               </Suspense>
             </CardContent>

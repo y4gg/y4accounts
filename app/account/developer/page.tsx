@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 
 import { AccountDashboard } from "@/components/account-dashboard";
+import { ApplicationsSkeleton } from "@/components/applications-list";
 import { ApplicationsManager } from "@/components/applications-manager";
-import { LoadingCard } from "@/components/loading-card";
 import { getDeveloperApplications } from "@/lib/data";
 import { requireDeveloperSession } from "@/lib/session";
 
@@ -11,7 +11,7 @@ export default async function DeveloperPage() {
 
   return (
     <AccountDashboard page="/account/developer" session={session}>
-      <Suspense fallback={<LoadingCard title="OAuth clients" message="Loading clients…" />}>
+      <Suspense fallback={<ApplicationsSkeleton developer />}>
         <DeveloperApplications />
       </Suspense>
     </AccountDashboard>

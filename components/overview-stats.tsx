@@ -2,6 +2,8 @@ import { Activity, ArrowUpRight, Users, type LucideIcon } from "lucide-react";
 import { Suspense } from "react";
 
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 type OverviewStatsProps = {
   userCount: Promise<number | null>;
@@ -33,7 +35,12 @@ function OverviewMetric({ label, value, icon: Icon }: { label: string; value: Pr
         <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <Suspense fallback={<p role="status" className={valueClassName}><span aria-hidden="true">—</span><span className="sr-only">Loading {label.toLowerCase()}…</span></p>}>
+        <Suspense fallback={(
+          <div className={cn(valueClassName, "flex min-h-[1.25em] items-center")}>
+            <LoadingStatus>{`Loading count of ${label.toLowerCase()}…`}</LoadingStatus>
+            <Skeleton className="h-6 w-10 rounded-md" />
+          </div>
+        )}>
           <MetricValue value={value} />
         </Suspense>
       </CardContent>
