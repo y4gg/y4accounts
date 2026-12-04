@@ -44,7 +44,7 @@ export function ProfileSettings({ initialName, initialEmail, emailVerified, prof
         const { error } = await authClient.sendVerificationEmail({ email: initialEmail, callbackURL: "/account" });
         setFeedback(error
           ? { ok: false, message: error.message || "Could not send a verification email. Try again." }
-          : { ok: true, message: "Check your inbox for a verification link." });
+          : { ok: true, message: `A verification link is on its way to ${initialEmail}. Check your inbox and spam folder.` });
       } catch {
         setFeedback({ ok: false, message: "Could not send a verification email. Try again." });
       }

@@ -127,6 +127,7 @@ async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
   if (params.sig && !oauthQuery) return <InvalidSignInRequest />;
 
   const switchingAccount = !oauthQuery && params.switch === "true";
+  const startWithPasswordReset = mode === "login" && params.reset === "true";
   const session = oauthQuery ? null : await getCurrentSession();
   const setupError = socialAuthSetupError(params.error, params.provider);
   const back = switchingAccount ? <AccountSwitchBack accountId={session?.user.id} /> : null;
@@ -134,7 +135,7 @@ async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
     const page = mode === "register" ? "/register" : "/login";
     return <AuthErrorScreen {...setupError} back={back} returnTo={switchingAccount ? `${page}?switch=true` : page} />;
   }
-  if (!switchingAccount && session) redirect(getSignedInPath(session));
+  if (!switchingAccount && !startWithPasswordReset && session) redirect(getSignedInPath(session));
 
   const isRegister = mode === "register";
   const otherPage = isRegister ? "/login" : "/register";
@@ -161,6 +162,7 @@ async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
         oauthQuery={oauthQuery?.toString()}
         promptCreate={oauthQuery?.get("prompt")?.split(/\s+/).includes("create") ?? false}
         switchingAccount={switchingAccount}
+        startWithPasswordReset={startWithPasswordReset}
         providers={enabledSocialProviders}
         initialError={socialAuthError(params.error, "sign-in")}
       />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -8,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 
-export function ResetPasswordForm({ token, login }: { token: string; login: string }) {
+export function ResetPasswordForm({ token, login, requestReset }: { token: string; login: string; requestReset: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [invalidToken, setInvalidToken] = useState(false);
 
   async function reset(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,7 +27,11 @@ export function ResetPasswordForm({ token, login }: { token: string; login: stri
     try {
       const { error } = await authClient.resetPassword({ token, newPassword });
       if (error) {
-        setError(error.code === "INVALID_TOKEN" ? "This link has expired or already been used. Request a new one from sign in." : error.message || "Could not reset your password. Try again.");
+        if (error.code === "INVALID_TOKEN") {
+          setInvalidToken(true);
+          return;
+        }
+        setError(error.message || "Could not reset your password. Try again.");
         return;
       }
       window.location.replace(login);
@@ -34,6 +40,15 @@ export function ResetPasswordForm({ token, login }: { token: string; login: stri
     } finally {
       setPending(false);
     }
+  }
+
+  if (invalidToken) {
+    return (
+      <div className="grid gap-4">
+        <Alert variant="destructive"><AlertDescription>This link has expired or already been used.</AlertDescription></Alert>
+        <Button asChild className="h-11 w-full text-base font-semibold"><Link href={requestReset}>Request a new reset link</Link></Button>
+      </div>
+    );
   }
 
   return (
