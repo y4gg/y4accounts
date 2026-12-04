@@ -24,6 +24,7 @@ const directoryCardClassName = "@container/users gap-0 py-0";
 const directorySearchClassName = "grid items-end gap-3 border-b p-4 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto] @lg/users:px-6";
 const directoryColumnsClassName = "grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
 const directoryRowClassName = "grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 px-4 py-4 @lg/users:px-6 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
+const directoryAccountClassName = "grid min-w-0 gap-0.5 wrap-anywhere leading-snug";
 const directoryChevronClassName = "col-start-2 row-span-2 row-start-1 @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto";
 
 type UsersPageProps = {
@@ -76,9 +77,10 @@ function UserDirectoryResultsSkeleton() {
       <ul aria-hidden="true" className="divide-y">
         {["w-23", "w-30", "w-26"].map((width) => (
           <li key={width} className={directoryRowClassName}>
-            <div className="grid min-w-0 content-center gap-2 py-1">
-              <Skeleton className={`h-3.5 ${width}`} />
-              <Skeleton className="h-3 w-44" />
+            <div className={directoryAccountClassName}>
+              <span className="grid h-lh items-center"><Skeleton className={`h-3.5 ${width}`} /></span>
+              <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-24" /></span>
+              <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-44" /></span>
             </div>
             <div className="flex items-center gap-3 @3xl/users:contents">
               <Skeleton className="h-5.5 w-11" />
@@ -141,7 +143,7 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
             {users.map((entry) => (
               <li key={entry.id}>
                 <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}>
-                  <span className="grid min-w-0 gap-0.5 wrap-anywhere leading-snug">
+                  <span className={directoryAccountClassName}>
                     <span className="font-semibold">{entry.name}</span>
                     <span className="text-sm text-muted-foreground">{entry.username}</span>
                     <span className="text-sm text-muted-foreground">{entry.email}</span>

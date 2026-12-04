@@ -6,9 +6,10 @@ import { CodeXml, ExternalLink, LayoutDashboard, Monitor, Settings2 } from "luci
 import { AccountSwitcher, type AccountIdentity } from "@/components/account-switcher";
 import { AccountBrand } from "@/components/brand-mark";
 import { Sidebar, SidebarContent, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function AccountSidebar({ currentAccount, isAdmin, showDeveloper, page }: {
-  currentAccount: AccountIdentity;
+  currentAccount?: AccountIdentity;
   isAdmin: boolean;
   showDeveloper: boolean;
   page: "/account" | "/account/sessions" | "/account/developer";
@@ -50,7 +51,9 @@ export function AccountSidebar({ currentAccount, isAdmin, showDeveloper, page }:
                 Admin dashboard
               </Link>
             ) : null}
-            <AccountSwitcher currentAccount={currentAccount} onNavigate={closeOnMobile} />
+            {currentAccount ? (
+              <AccountSwitcher currentAccount={currentAccount} onNavigate={closeOnMobile} />
+            ) : <Skeleton className="h-15 w-full rounded-xl" />}
           </div>
         </nav>
       </SidebarContent>
