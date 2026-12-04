@@ -27,8 +27,8 @@ export default async function AccountPage({ searchParams }: {
 
   return (
     <AccountDashboard page="/account" session={session}>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 gap-5">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-4">
           <ProfileSettings
             initialName={session.user.name}
             initialEmail={session.user.email}
@@ -47,7 +47,7 @@ export default async function AccountPage({ searchParams }: {
             ))}
           </Suspense>
         </div>
-        <div className="grid min-w-0 gap-5">
+        <div className="grid min-w-0 gap-4">
           <Suspense fallback={<AccountSessionsSkeleton />}>
             <ActiveSessions userId={session.user.id} currentSessionId={session.session.id} />
           </Suspense>

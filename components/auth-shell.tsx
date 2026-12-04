@@ -12,7 +12,6 @@ import { enabledSocialProviders } from "@/lib/auth";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
 import { socialAuthError, socialAuthSetupError } from "@/lib/social-auth";
 import { getCurrentSession, getSignedInPath } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 export function AuthShell({ title, description, back, children, footer, after }: {
   title: string;
@@ -23,18 +22,18 @@ export function AuthShell({ title, description, back, children, footer, after }:
   after?: ReactNode;
 }) {
   return (
-    <main className="grid min-h-svh place-items-center px-4 py-8 sm:py-12">
-      <div className="grid w-full max-w-lg gap-5">
-        <div className="justify-self-center"><BrandMark size={48} /></div>
-        <Card className={cn("gap-6 rounded-xl", footer ? "pb-0" : undefined)}>
-          <CardHeader className="sm:px-8">
+    <main className="grid min-h-svh place-items-center px-4 py-6">
+      <div className="grid w-full max-w-sm gap-4">
+        <div className="justify-self-center"><BrandMark size={36} /></div>
+        <Card className={footer ? "pb-0" : undefined}>
+          <CardHeader>
             {back}
-            <CardTitle className="text-3xl sm:text-4xl"><h1>{title}</h1></CardTitle>
+            <CardTitle className="gym-page-title"><h1>{title}</h1></CardTitle>
             <CardDescription>{description}</CardDescription>
           </CardHeader>
-          {children ? <CardContent className="sm:px-8">{children}</CardContent> : null}
+          {children ? <CardContent>{children}</CardContent> : null}
           {footer ? (
-            <CardFooter className="border-t text-sm sm:px-8 [.border-t]:py-4">{footer}</CardFooter>
+            <CardFooter className="border-t text-sm [.border-t]:py-3">{footer}</CardFooter>
           ) : null}
         </Card>
         {after}

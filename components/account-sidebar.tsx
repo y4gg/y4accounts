@@ -16,7 +16,7 @@ export function AccountSidebar({ isAdmin, showDeveloper, page }: {
 
   return (
     <Sidebar className="y4-account-sidebar md:flex md:flex-col">
-      <SidebarHeader className="y4-account-sidebar-header shrink-0 px-5 pt-6 pb-6">
+      <SidebarHeader className="y4-account-sidebar-header shrink-0">
         <AccountBrand />
       </SidebarHeader>
       <SidebarContent className="px-4 pt-3">

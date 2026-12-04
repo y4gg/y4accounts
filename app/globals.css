@@ -48,9 +48,8 @@
 
 :root {
   color-scheme: light dark;
-  /* Y4 graphite palette, as used in Gym Progress. */
-  --radius: 0.75rem;
-  --background: #f5f5f2;
+  --radius: 0.5rem;
+  --background: #e8ebf0;
   --foreground: #191b24;
   --card: #ffffff;
   --card-foreground: var(--foreground);
@@ -89,16 +88,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #15161c;
+    --background: #14171f;
     --foreground: #f3f4f7;
-    --card: #1e2028;
+    --card: #222733;
     --primary: #e7e8ee;
     --primary-foreground: #22242c;
     --action-hover: #ffffff;
     --action-pressed: #ccced8;
     --secondary: #292c37;
     --muted-foreground: #b4b7c4;
-    --accent: #323542;
+    --accent: #313848;
     --border: #373a48;
     --input: #808598;
     --ring: #bec2d3;
@@ -118,8 +117,18 @@
   }
 
   body {
-    @apply text-base leading-relaxed text-foreground;
-    background: var(--canvas-light) no-repeat;
+    @apply text-base leading-snug text-foreground;
+    isolation: isolate;
+  }
+
+  body::before {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    background-color: var(--canvas-plane);
+    clip-path: polygon(65% 0, 100% 0, 100% 48%, 34% 100%, 0 100%, 0 66%);
+    pointer-events: none;
+    content: "";
   }
 
   button:not(:disabled),
