@@ -54,7 +54,7 @@ function UserDirectorySkeleton() {
     <Card className={directoryCardClassName}>
       <div className={directorySearchClassName}>
         <div className="grid gap-2">
-          <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-24" /></div>
+          <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-40" /></div>
           <Skeleton className="h-11 rounded-xl" />
         </div>
         <div className="grid gap-2 @lg/users:w-33">
@@ -102,7 +102,7 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
     <Card className={directoryCardClassName}>
       <form action="/admin/users" className={directorySearchClassName}>
         <div className="grid gap-2">
-          <Label htmlFor="user-search">Name or email</Label>
+          <Label htmlFor="user-search">Name, username, or email</Label>
           <Input id="user-search" type="search" name="q" defaultValue={query} maxLength={200} />
         </div>
         <div className="grid gap-2">
@@ -143,6 +143,7 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
                 <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}>
                   <span className="grid min-w-0 gap-0.5 wrap-anywhere leading-snug">
                     <span className="font-semibold">{entry.name}</span>
+                    {entry.username ? <span className="text-sm text-muted-foreground">{entry.username}</span> : null}
                     <span className="text-sm text-muted-foreground">{entry.email}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">

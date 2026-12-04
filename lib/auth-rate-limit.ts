@@ -38,7 +38,7 @@ const endpointLimits = new Map<string, EndpointLimit>([
 export const rateLimitOptions = {
   enabled: true,
   // The plugin handles these endpoints with shared counters. Better Auth applies its defaults elsewhere.
-  customRules: Object.fromEntries([...emailPaths, ...endpointLimits.keys()].map((path) => [path, false as const])),
+  customRules: Object.fromEntries([...emailPaths, ...endpointLimits.keys(), "/sign-in/username"].map((path) => [path, false as const])),
 } satisfies BetterAuthRateLimitOptions;
 
 const limitError = { code: "RATE_LIMITED", message: "Too many requests. Please try again later." };
@@ -91,12 +91,14 @@ export const authRateLimit = {
 
     const path = pathname.slice(basePath.length);
     const sendsEmail = emailPaths.has(path);
-    const limit = sendsEmail ? emailIpLimit : endpointLimits.get(path);
+    // Both identifiers authenticate the same password credential.
+    const limitPath = path === "/sign-in/username" ? "/sign-in/email" : path;
+    const limit = sendsEmail ? emailIpLimit : endpointLimits.get(limitPath);
     if (!limit || request.method !== limit.method) return;
 
     scheduleCleanup();
     const ip = getIP(request, ctx.options) ?? "unknown";
-    const retryAfter = await consumeLimit(sendsEmail ? "ip:email" : `ip:${path}`, ip, ctx.secret, limit);
+    const retryAfter = await consumeLimit(sendsEmail ? "ip:email" : `ip:${limitPath}`, ip, ctx.secret, limit);
     if (retryAfter !== null) {
       return { response: Response.json(limitError, { status: 429, headers: { "Retry-After": String(retryAfter) } }) };
     }

@@ -9,6 +9,7 @@ import { requireAdminSession } from "@/lib/session";
 const userFields = {
   id: user.id,
   name: user.name,
+  username: user.username,
   email: user.email,
   emailVerified: user.emailVerified,
   role: user.role,
@@ -37,7 +38,7 @@ export async function listAdminUsers({ query, filter, page }: {
   const pageSize = 25;
 
   const rows = await db.select(userFields).from(user)
-    .where(and(query ? or(ilike(user.name, search), ilike(user.email, search)) : undefined, condition))
+    .where(and(query ? or(ilike(user.name, search), ilike(user.username, search), ilike(user.email, search)) : undefined, condition))
     .orderBy(desc(user.createdAt), desc(user.id)).limit(pageSize + 1).offset((page - 1) * pageSize);
   return { users: rows.slice(0, pageSize), hasNextPage: rows.length > pageSize };
 }
