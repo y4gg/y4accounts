@@ -17,9 +17,12 @@ export function AccountDashboard({ page, session, children }: {
   session: Session;
   children: ReactNode;
 }) {
+  const { id, name, email } = session.user;
+
   return (
     <SidebarProvider>
       <AccountSidebar
+        currentAccount={{ id, name, email }}
         isAdmin={hasAdminRole(session.user.role)}
         showDeveloper={hasDeveloperRole(session.user.role) && !session.session.impersonatedBy}
         page={page}
