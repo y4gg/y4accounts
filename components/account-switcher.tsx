@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, UserPlus } from "lucide-react";
+import { ChevronsUpDown, LogOut, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -18,6 +18,9 @@ import { authClient } from "@/lib/auth-client";
 
 export type AccountIdentity = { id: string; name: string; email: string };
 type SignedInAccount = AccountIdentity & { sessionToken: string };
+type AccountAction =
+  | { kind: "switch"; sessionToken: string }
+  | { kind: "sign-out"; sessionToken: string | null };
 const accountListFreshnessMs = 5_000;
 
 export function AccountSwitcher({ currentAccount, onNavigate }: {
@@ -26,61 +29,74 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
 }) {
   const [accounts, setAccounts] = useState<SignedInAccount[]>([]);
   const [listError, setListError] = useState(false);
-  const [switchStatus, setSwitchStatus] = useState<"idle" | "switching" | "error">("idle");
-  const switching = switchStatus === "switching";
+  const [pendingAction, setPendingAction] = useState<AccountAction["kind"] | null>(null);
+  const [actionError, setActionError] = useState("");
+  const actionInProgress = useRef(false);
   const listRequest = useRef({ pending: false, lastLoadedAt: 0 });
+  const menuContent = useRef<HTMLDivElement>(null);
 
   async function loadAccounts() {
     const request = listRequest.current;
-    if (request.pending || Date.now() - request.lastLoadedAt < accountListFreshnessMs) return;
+    if (actionInProgress.current || request.pending || Date.now() - request.lastLoadedAt < accountListFreshnessMs) return;
     request.pending = true;
     setListError(false);
     try {
-      const { data } = await authClient.multiSession.listDeviceSessions({
-        fetchOptions: { cache: "no-store" },
-      });
-      if (!data) {
-        setListError(true);
-        return;
-      }
-      setAccounts(data.flatMap(({ session, user: { id, name, email } }) => (
-        id === currentAccount.id ? [] : [{ id, name, email, sessionToken: session.token }]
-      )));
+      const deviceAccounts = await getDeviceAccounts();
+      if (request !== listRequest.current) return;
+      setAccounts(deviceAccounts.filter(({ id }) => id !== currentAccount.id));
       request.lastLoadedAt = Date.now();
     } catch {
-      setListError(true);
+      if (request === listRequest.current) setListError(true);
     } finally {
       request.pending = false;
     }
   }
 
-  async function switchToAccount(account: SignedInAccount) {
-    setSwitchStatus("switching");
+  async function updateAccount(accountId: string, { kind, sessionToken }: AccountAction) {
+    if (actionInProgress.current) return;
+    actionInProgress.current = true;
+    listRequest.current = { pending: false, lastLoadedAt: 0 };
+    setPendingAction(kind);
+    setActionError("");
+
+    let succeeded = false;
     try {
-      const { data } = await authClient.multiSession.setActive({ sessionToken: account.sessionToken });
-      if (data?.user.id === account.id) {
-        window.location.replace("/");
-        return;
+      if (kind === "switch") {
+        const { data } = await authClient.multiSession.setActive({ sessionToken });
+        succeeded = data?.user.id === accountId;
+      } else {
+        succeeded = await signOutAccount(accountId, sessionToken);
       }
     } catch {
-      // The session may have expired since the dropdown opened.
+      // Refresh the list after an unsuccessful action in case a session expired.
     }
-    listRequest.current.lastLoadedAt = 0;
-    setSwitchStatus("error");
+
+    if (succeeded && (kind === "switch" || accountId === currentAccount.id)) {
+      window.location.replace("/");
+      return;
+    }
+
+    actionInProgress.current = false;
+    setPendingAction(null);
+    if (!succeeded) {
+      setActionError(kind === "switch" ? "Couldn’t switch accounts. Try again." : "Couldn’t sign out this account. Try again.");
+      void loadAccounts();
+      return;
+    }
+
+    if (menuContent.current?.contains(document.activeElement)) menuContent.current.focus();
+    setAccounts((previous) => previous.filter(({ id }) => id !== accountId));
   }
 
   return (
     <DropdownMenu onOpenChange={(open) => {
-      if (!open) return;
-      setSwitchStatus("idle");
-      void loadAccounts();
+      if (open) void loadAccounts();
     }}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="gym-nav-item gym-focus w-full text-left disabled:opacity-60"
+          className="gym-nav-item gym-focus w-full text-left"
           aria-label={`Switch account, current account ${currentAccount.email}`}
-          disabled={switching}
           onPointerEnter={() => void loadAccounts()}
           onFocus={() => void loadAccounts()}
         >
@@ -89,29 +105,41 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
+        ref={menuContent}
         align="start"
         side="top"
         sideOffset={6}
         className="w-(--radix-dropdown-menu-trigger-width) rounded-xl p-1.5 motion-reduce:animate-none"
       >
         <DropdownMenuRadioGroup value={currentAccount.id} aria-label="Signed-in accounts">
-          <DropdownMenuRadioItem value={currentAccount.id} textValue={currentAccount.email} className="rounded-lg" disabled={switching}>
-            <AccountLabel account={currentAccount} />
-          </DropdownMenuRadioItem>
-          {accounts.map((account) => (
-            <DropdownMenuRadioItem
-              key={account.id}
-              value={account.id}
-              textValue={account.email}
-              className="rounded-lg"
-              disabled={switching}
-              onSelect={(event) => {
-                event.preventDefault();
-                void switchToAccount(account);
-              }}
-            >
-              <AccountLabel account={account} />
-            </DropdownMenuRadioItem>
+          {[{ ...currentAccount, sessionToken: null }, ...accounts].map(({ sessionToken, ...account }) => (
+            <div key={account.id} role="none" className="grid grid-cols-[minmax(0,1fr)_auto] gap-1">
+              <DropdownMenuRadioItem
+                value={account.id}
+                textValue={account.email}
+                className="rounded-lg focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                disabled={pendingAction !== null}
+                onSelect={sessionToken ? (event) => {
+                  event.preventDefault();
+                  void updateAccount(account.id, { kind: "switch", sessionToken });
+                } : undefined}
+              >
+                <AccountLabel account={account} />
+              </DropdownMenuRadioItem>
+              <DropdownMenuItem
+                asChild
+                className="size-10 cursor-pointer justify-center self-center rounded-lg p-0 text-muted-foreground focus:text-destructive"
+                disabled={pendingAction !== null}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  void updateAccount(account.id, { kind: "sign-out", sessionToken });
+                }}
+              >
+                <button type="button" aria-label={`Sign out ${account.email}`} title={`Sign out ${account.email}`}>
+                  <LogOut className="text-current" aria-hidden="true" />
+                </button>
+              </DropdownMenuItem>
+            </div>
           ))}
           {listError ? (
             <p role="status" className="px-2 py-1.5 text-sm text-muted-foreground">
@@ -119,10 +147,14 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
             </p>
           ) : null}
         </DropdownMenuRadioGroup>
-        {switching ? <p role="status" className="px-2 py-1.5 text-sm text-muted-foreground">Switching accounts…</p> : null}
-        {switchStatus === "error" ? <p role="alert" className="px-2 py-1.5 text-sm text-destructive">Couldn’t switch accounts. Try again.</p> : null}
+        {pendingAction ? (
+          <p role="status" className="px-2 py-1.5 text-sm text-muted-foreground">
+            {pendingAction === "switch" ? "Switching accounts…" : "Signing out…"}
+          </p>
+        ) : null}
+        {actionError ? <p role="alert" className="px-2 py-1.5 text-sm text-destructive">{actionError}</p> : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="min-h-10 rounded-lg" disabled={switching}>
+        <DropdownMenuItem asChild className="min-h-10 rounded-lg" disabled={pendingAction !== null}>
           <Link href="/login?switch=true" prefetch={false} onNavigate={onNavigate}>
             <UserPlus aria-hidden="true" />
             Sign in to another account
@@ -131,6 +163,40 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+async function getDeviceAccounts(): Promise<SignedInAccount[]> {
+  const { data } = await authClient.multiSession.listDeviceSessions({
+    fetchOptions: { cache: "no-store" },
+  });
+  if (!data) throw new Error("Couldn’t load accounts.");
+  return data.map(({ session, user: { id, name, email } }) => ({ id, name, email, sessionToken: session.token }));
+}
+
+async function signOutAccount(accountId: string, sessionToken: string | null) {
+  const deviceAccounts = sessionToken ? [] : await getDeviceAccounts();
+  const token = sessionToken ?? deviceAccounts.find(({ id }) => id === accountId)?.sessionToken;
+  if (token) {
+    const { data } = await authClient.multiSession.revoke({ sessionToken: token });
+    return data?.status === true;
+  }
+
+  // The active session can be missing from the device list, for example when it reached its limit.
+  const { data: active } = await authClient.getSession({ query: { disableCookieCache: true, disableRefresh: true } });
+  if (active?.user.id !== accountId) return false;
+
+  const { data } = await authClient.revokeSession({ token: active.session.token });
+  if (!data?.status) return false;
+
+  for (const account of deviceAccounts) {
+    try {
+      const { data: next } = await authClient.multiSession.setActive({ sessionToken: account.sessionToken });
+      if (next?.user.id === account.id) break;
+    } catch {
+      // Try the next account if this session is unavailable.
+    }
+  }
+  return true;
 }
 
 function AccountLabel({ account: { name, email } }: { account: AccountIdentity }) {
