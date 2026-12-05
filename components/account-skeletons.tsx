@@ -102,13 +102,11 @@ export function AccountSessionsSkeleton() {
           <SessionRowSkeleton status="current" />
           <SessionRowSkeleton />
         </ul>
-        <div className="grid gap-1 border-t pt-2">
-          {["w-26", "w-13"].map((width) => (
-            <div key={width} className="flex h-11 items-center gap-3 px-3">
-              <Skeleton className="size-4 rounded-sm" />
-              <Skeleton className={`h-3.5 shrink ${width}`} />
-            </div>
-          ))}
+        <div className="border-t pt-2">
+          <div className="flex h-11 items-center gap-3 px-3">
+            <Skeleton className="size-4 rounded-sm" />
+            <Skeleton className="h-3.5 w-26 shrink" />
+          </div>
         </div>
       </CardContent>
     </Card>

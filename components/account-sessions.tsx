@@ -28,14 +28,13 @@ export function ActiveSessionSummary({ sessions }: { sessions: AccountSession[] 
         <ul className="divide-y">
           {sessions.map((session) => <SessionRow key={session.id} session={session} />)}
         </ul>
-        <div className="grid gap-1 border-t pt-2">
+        <div className="grid border-t pt-2">
           <Button asChild variant="ghost" className="justify-start gap-3">
             <Link href="/account/sessions">
               <Monitor aria-hidden="true" />
               Manage sessions
             </Link>
           </Button>
-          <SignOutButton className="w-full justify-start gap-3" />
         </div>
       </CardContent>
     </Card>
@@ -130,7 +129,7 @@ function SessionRow({ session, showActivity, children }: {
   );
 }
 
-function SignOutButton({ className }: { className?: string }) {
+function SignOutButton() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -153,7 +152,7 @@ function SignOutButton({ className }: { className?: string }) {
 
   return (
     <div className="grid gap-2">
-      <Button type="button" variant="ghost" className={className} onClick={() => void signOut()} disabled={pending}>
+      <Button type="button" variant="ghost" onClick={() => void signOut()} disabled={pending}>
         <LogOut aria-hidden="true" />
         {pending ? "Signing out…" : "Sign out"}
       </Button>
