@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 export function AuthShell({ title, description, back, children, footer, after }: {
   title: string;
-  description: string;
+  description?: string;
   back?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
@@ -30,7 +30,7 @@ export function AuthShell({ title, description, back, children, footer, after }:
           <CardHeader className="sm:px-8">
             {back}
             <CardTitle className="text-3xl sm:text-4xl"><h1>{title}</h1></CardTitle>
-            <CardDescription>{description}</CardDescription>
+            {description ? <CardDescription>{description}</CardDescription> : null}
           </CardHeader>
           {children ? <CardContent className="sm:px-8">{children}</CardContent> : null}
           {footer ? (
@@ -144,7 +144,7 @@ async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
   return (
     <AuthShell
       title={switchingAccount ? (isRegister ? "Create another account" : "Sign in to another account") : authPageCopy[mode].title}
-      description={switchingAccount ? "Keep this account signed in while you add another session." : authPageCopy[mode].description}
+      description={switchingAccount ? undefined : authPageCopy[mode].description}
       back={back}
       after={authTerms}
       footer={(
