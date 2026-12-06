@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { oauthClient } from "@/lib/db/schema";
-import { callbackError, readApplicationDetails, registerApplication, revalidateApplications } from "@/lib/oauth-applications";
+import { callbackError, readApplicationDetails, registerApplication, revalidateApplications, rotateApplicationSecret } from "@/lib/oauth-applications";
 import { requireAdminSession } from "@/lib/session";
 
 export async function createApplicationAction(formData: FormData) {
@@ -16,6 +16,14 @@ export async function createApplicationAction(formData: FormData) {
     return { ok: false as const, error: "Open Applications in y4 and try again." };
   }
   return registerApplication(formData, requestHeaders);
+}
+
+export async function rotateApplicationSecretAction(id: string) {
+  await requireAdminSession();
+  if ((await headers()).get("origin") !== auth.options.baseURL) {
+    return { ok: false as const, error: "Open Applications in y4 and try again." };
+  }
+  return rotateApplicationSecret(id);
 }
 
 export async function updateApplicationAction(id: string, formData: FormData) {

@@ -2,10 +2,10 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CircleAlert, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
+import { CircleAlert, MoreHorizontal, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
 
-import { registerClientAction } from "@/app/account/developer/actions";
-import { createApplicationAction, deleteApplicationAction, updateApplicationAction } from "@/app/admin/actions";
+import { registerClientAction, rotateClientSecretAction } from "@/app/account/developer/actions";
+import { createApplicationAction, deleteApplicationAction, rotateApplicationSecretAction, updateApplicationAction } from "@/app/admin/actions";
 import { AdminPageHeading } from "@/components/admin-page-heading";
 import { applicationMetadataClassName, applicationRowClassName, ApplicationsList } from "@/components/applications-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -30,14 +30,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApplicationSummary } from "@/lib/db/schema";
 
-function ApplicationActions({ name, disabled, onEdit, onRemove }: {
+function ApplicationActions({ name, disabled, onEdit, onRotate, onRemove }: {
   name: string;
   disabled: boolean;
-  onEdit: (trigger: HTMLButtonElement | null) => void;
-  onRemove: () => void;
+  onEdit?: (trigger: HTMLButtonElement | null) => void;
+  onRotate?: (trigger: HTMLButtonElement | null) => void;
+  onRemove?: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
-  const openingEditor = useRef(false);
+  const openingDialog = useRef(false);
 
   return (
     <DropdownMenu>
@@ -47,18 +48,30 @@ function ApplicationActions({ name, disabled, onEdit, onRemove }: {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onCloseAutoFocus={(event) => {
-        if (openingEditor.current) event.preventDefault();
-        openingEditor.current = false;
+        if (openingDialog.current) event.preventDefault();
+        openingDialog.current = false;
       }}>
-        <DropdownMenuItem disabled={disabled} onSelect={() => {
-          openingEditor.current = true;
-          onEdit(trigger.current);
-        }}>
-          <Pencil aria-hidden="true" /> Edit application
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled={disabled} variant="destructive" onSelect={onRemove}>
-          <Trash2 aria-hidden="true" /> Remove app
-        </DropdownMenuItem>
+        {onEdit ? (
+          <DropdownMenuItem disabled={disabled} onSelect={() => {
+            openingDialog.current = true;
+            onEdit(trigger.current);
+          }}>
+            <Pencil aria-hidden="true" /> Edit application
+          </DropdownMenuItem>
+        ) : null}
+        {onRotate ? (
+          <DropdownMenuItem disabled={disabled} onSelect={() => {
+            openingDialog.current = true;
+            onRotate(trigger.current);
+          }}>
+            <RotateCw aria-hidden="true" /> Rotate client secret
+          </DropdownMenuItem>
+        ) : null}
+        {onRemove ? (
+          <DropdownMenuItem disabled={disabled} variant="destructive" onSelect={onRemove}>
+            <Trash2 aria-hidden="true" /> Remove app
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -74,32 +87,40 @@ export function ApplicationsManager({ applications, compact = false, developer =
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
-  const [editing, setEditing] = useState<ApplicationSummary | null>(null);
+  const [rowDialog, setRowDialog] = useState<{ mode: "edit" | "rotate"; app: ApplicationSummary } | null>(null);
   const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
-  const editTrigger = useRef<HTMLButtonElement | null>(null);
+  const rowDialogTrigger = useRef<HTMLButtonElement | null>(null);
   const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
   const ApplicationName = compact || developer ? "h3" : "h2";
   const createAction = developer ? registerClientAction : createApplicationAction;
+  const editing = rowDialog?.mode === "edit" ? rowDialog.app : null;
+  const rotating = rowDialog?.mode === "rotate" ? rowDialog.app : null;
   const tokenEndpointAuthMethod = editing?.tokenEndpointAuthMethod ?? "client_secret_basic";
+  const dialogError = error ? (
+    <Alert variant="destructive">
+      <CircleAlert />
+      <AlertDescription>{error}</AlertDescription>
+    </Alert>
+  ) : null;
 
   function handleOpenChange(open: boolean) {
     if (isPending) return;
     setError("");
     setCredentials(null);
     if (open) {
-      editTrigger.current = null;
-      setEditing(null);
+      rowDialogTrigger.current = null;
+      setRowDialog(null);
       setFeedback(null);
     }
     setIsDialogOpen(open);
   }
 
-  function handleEdit(app: ApplicationSummary, trigger: HTMLButtonElement | null) {
+  function openRowDialog(mode: "edit" | "rotate", app: ApplicationSummary, trigger: HTMLButtonElement | null) {
     setError("");
     setCredentials(null);
     setFeedback(null);
-    editTrigger.current = trigger;
-    setEditing(app);
+    rowDialogTrigger.current = trigger;
+    setRowDialog({ mode, app });
     setIsDialogOpen(true);
   }
 
@@ -124,6 +145,25 @@ export function ApplicationsManager({ applications, compact = false, developer =
         router.refresh();
       } catch {
         setError("Could not save this application. Try again.");
+      }
+    });
+  }
+
+  function handleRotate() {
+    if (!rotating || isPending) return;
+    setError("");
+
+    startTransition(async () => {
+      try {
+        const rotateAction = developer ? rotateClientSecretAction : rotateApplicationSecretAction;
+        const result = await rotateAction(rotating.id);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        setCredentials(result);
+      } catch {
+        setError("Could not rotate the client secret. Try again.");
       }
     });
   }
@@ -198,12 +238,13 @@ export function ApplicationsManager({ applications, compact = false, developer =
                       <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{app.metadata.description}</p>
                     ) : null}
                   </div>
-                  {!developer ? (
+                  {!developer || app.canRotateSecret ? (
                     <ApplicationActions
                       name={app.name ?? "unnamed application"}
                       disabled={isPending}
-                      onEdit={(trigger) => handleEdit(app, trigger)}
-                      onRemove={() => handleDelete(app.id)}
+                      onEdit={developer ? undefined : (trigger) => openRowDialog("edit", app, trigger)}
+                      onRotate={app.canRotateSecret ? (trigger) => openRowDialog("rotate", app, trigger) : undefined}
+                      onRemove={developer ? undefined : () => handleDelete(app.id)}
                     />
                   ) : null}
                 </div>
@@ -248,16 +289,16 @@ export function ApplicationsManager({ applications, compact = false, developer =
       <DialogContent
         showCloseButton={!isPending}
         onCloseAutoFocus={(event) => {
-          if (!editTrigger.current) return;
+          if (!rowDialogTrigger.current) return;
           event.preventDefault();
-          editTrigger.current.focus();
-          editTrigger.current = null;
+          rowDialogTrigger.current.focus();
+          rowDialogTrigger.current = null;
         }}
       >
         {credentials ? (
           <>
             <DialogHeader>
-              <DialogTitle>{developer ? "Client registered" : "Application registered"}</DialogTitle>
+              <DialogTitle>{rotating ? "Client secret rotated" : developer ? "Client registered" : "Application registered"}</DialogTitle>
               <DialogDescription>Save the client secret in your app’s server environment. It is shown only once.</DialogDescription>
             </DialogHeader>
             <div className="grid gap-4">
@@ -272,6 +313,22 @@ export function ApplicationsManager({ applications, compact = false, developer =
             </div>
             <DialogFooter>
               <DialogClose asChild><Button type="button" disabled={isPending}>Done</Button></DialogClose>
+            </DialogFooter>
+          </>
+        ) : rotating ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Rotate client secret?</DialogTitle>
+              <DialogDescription>
+                The current secret for {rotating.name ?? rotating.clientId} will stop working immediately. Update the app with the new secret to resume sign-ins.
+              </DialogDescription>
+            </DialogHeader>
+            {dialogError}
+            <DialogFooter>
+              <DialogClose asChild><Button type="button" variant="outline" disabled={isPending}>Cancel</Button></DialogClose>
+              <Button type="button" variant="destructive" disabled={isPending} onClick={handleRotate}>
+                {isPending ? "Rotating…" : "Rotate client secret"}
+              </Button>
             </DialogFooter>
           </>
         ) : (
@@ -337,12 +394,7 @@ export function ApplicationsManager({ applications, compact = false, developer =
                   </div>
                 ) : null}
               </fieldset>
-              {error ? (
-                <Alert variant="destructive">
-                  <CircleAlert />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              ) : null}
+              {dialogError}
               <DialogFooter>
                 <DialogClose asChild><Button type="button" variant="outline" disabled={isPending}>Cancel</Button></DialogClose>
                 <Button type="submit" disabled={isPending}>{isPending ? "Saving…" : developer ? "Register client" : editing ? "Save changes" : "Create application"}</Button>

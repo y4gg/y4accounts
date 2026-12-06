@@ -1,14 +1,25 @@
 import "server-only";
 
 import { APIError } from "better-auth/api";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { randomBytes } from "node:crypto";
 
-import { auth, oidcScopes, registerDeveloperOAuthClient } from "@/lib/auth";
+import { auth, hashOAuthClientSecret, oidcScopes, registerDeveloperOAuthClient } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { oauthClient } from "@/lib/db/schema";
 import { isLoopbackHost, isWildcardCallbackUrl } from "@/lib/oauth-callbacks";
 
 const issuer = new URL(auth.options.baseURL);
 export const callbackError = "Enter up to 20 callback URLs without fragments. Put * in the first subdomain label or at the end of a path as /*.";
 const exactCallbackError = "Enter one to 20 exact callback URLs without fragments or wildcards.";
+
+export const clientCanRotateSecret = sql<boolean>`coalesce(${oauthClient.clientSecret}, '') <> ''
+  and coalesce(${oauthClient.tokenEndpointAuthMethod}, 'client_secret_basic') in ('client_secret_basic', 'client_secret_post')`;
+
+export function developerApplicationCondition(userId: string) {
+  return and(eq(oauthClient.userId, userId), sql`${oauthClient.metadata} @> '{"developerRegistration": true}'::jsonb`);
+}
 
 function isAllowedApplicationUrl(value: string, field: "website" | "callback", allowWildcards: boolean) {
   if (/[#\\\s]/.test(value)) return false;
@@ -93,5 +104,35 @@ export async function registerApplication(formData: FormData, requestHeaders: He
         ? "Use valid HTTPS callback URLs without URL credentials. Local HTTP callbacks are available when running y4 locally."
         : "That application could not be created. Try again.",
     };
+  }
+}
+
+export async function rotateApplicationSecret(id: string, developerId?: string) {
+  const condition = and(
+    eq(oauthClient.id, id),
+    clientCanRotateSecret,
+    developerId === undefined ? undefined : developerApplicationCondition(developerId),
+  );
+
+  try {
+    const [current] = await db.select({ secretHash: oauthClient.clientSecret }).from(oauthClient).where(condition);
+    if (!current?.secretHash) {
+      return { ok: false as const, error: "This client is unavailable or does not use a client secret." };
+    }
+
+    const clientSecret = randomBytes(32).toString("base64url");
+    // Keep an overlapping rotation from replacing the secret another request just issued.
+    const [client] = await db.update(oauthClient).set({
+      clientSecret: hashOAuthClientSecret(clientSecret),
+      updatedAt: new Date(),
+    }).where(and(condition, eq(oauthClient.clientSecret, current.secretHash)))
+      .returning({ clientId: oauthClient.clientId });
+    if (!client) {
+      return { ok: false as const, error: "This client changed. Close this dialog and try again." };
+    }
+
+    return { ok: true as const, clientId: client.clientId, clientSecret };
+  } catch {
+    return { ok: false as const, error: "Could not rotate the client secret. Try again." };
   }
 }

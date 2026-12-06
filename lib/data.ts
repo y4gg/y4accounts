@@ -1,7 +1,8 @@
-import { and, desc, eq, gt, sql, type SQL } from "drizzle-orm";
+import { desc, gt, type SQL } from "drizzle-orm";
 
 import { oauthClient, session, user, type ApplicationSummary } from "@/lib/db/schema";
 import { db } from "@/lib/db";
+import { clientCanRotateSecret, developerApplicationCondition } from "@/lib/oauth-applications";
 import { requireAdminSession, requireDeveloperSession } from "@/lib/session";
 
 export async function getApplications(): Promise<ApplicationSummary[] | null> {
@@ -11,10 +12,7 @@ export async function getApplications(): Promise<ApplicationSummary[] | null> {
 
 export async function getDeveloperApplications(): Promise<ApplicationSummary[] | null> {
   const { user } = await requireDeveloperSession();
-  return listApplications(and(
-    eq(oauthClient.userId, user.id),
-    sql`${oauthClient.metadata} @> '{"developerRegistration": true}'::jsonb`,
-  ));
+  return listApplications(developerApplicationCondition(user.id));
 }
 
 async function listApplications(condition?: SQL): Promise<ApplicationSummary[] | null> {
@@ -30,6 +28,7 @@ async function listApplications(condition?: SQL): Promise<ApplicationSummary[] |
       skipConsent: oauthClient.skipConsent,
       tokenEndpointAuthMethod: oauthClient.tokenEndpointAuthMethod,
       metadata: oauthClient.metadata,
+      canRotateSecret: clientCanRotateSecret,
     }).from(oauthClient).where(condition).orderBy(desc(oauthClient.createdAt));
   } catch (error) {
     console.error("Could not load applications.", error);
