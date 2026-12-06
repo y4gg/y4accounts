@@ -54,7 +54,7 @@ Requiring two-factor authentication ends the user's existing sessions. At the ne
 ## Connect a Y4 app
 
 1. Sign in as an admin at `/admin/applications` and add your app. Enter one callback URL or pattern per line. Register only first-party apps you control.
-2. Copy the client ID and the one-time client secret to your app's server environment. If you lose the secret, create a replacement registration, switch the app to it, then remove the old registration. Registrations from before OpenID Connect appear inactive and need fresh credentials and callback URLs.
+2. Copy the client ID and the one-time client secret to your app's server environment. Registrations from before OpenID Connect appear inactive and need fresh credentials and callback URLs.
 3. Configure your framework's OpenID Connect client with the settings below. Route your app's sign-in and sign-up entry points through the provider. A new user can create a Y4 account on the provider's sign-in screen and return to your app.
 
 New apps ask users to approve the information they request and remember that approval for later sign-ins. Select **Skip consent screen** when adding or editing an app to let signed-in users continue directly to it. An explicit OIDC `prompt=consent` request still displays the screen.
@@ -68,6 +68,8 @@ New apps ask users to approve the information they request and remember that app
 | Scopes | `openid profile email` |
 
 Select `client_secret_post` under **Token endpoint authentication** for clients that send their credentials in the token request body, such as Home Assistant's OpenID Connect/SSO integration. Admins can update an existing registration under **Applications → Edit application** using the same client ID and secret.
+
+To replace a client secret, open the registration's actions menu and select **Rotate client secret**. Admins can rotate secrets in **Applications**, and developers can rotate secrets for their own registrations in **Developer**. The old secret stops working immediately. Copy the new secret when it appears and update your app's server environment.
 
 Let your OIDC library generate and validate `state` and `nonce` and verify the ID token using the discovered signing keys. Use the issuer (`iss`) and subject (`sub`) together to identify the Y4 user. Fetch profile and email fields from the discovered UserInfo endpoint and check `email_verified` before using email as proof of ownership. For apps with existing users, link a Y4 identity only after verifying control of the existing app account. Each app creates its own session and manages its own roles and permissions.
 

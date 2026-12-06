@@ -13,7 +13,7 @@ import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { after } from "next/server";
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 import { sendAccountEmail, sendVerificationEmail } from "@/lib/email";
 import { emailSignInCode, emailSignInLink } from "@/lib/email-sign-in";
@@ -33,6 +33,11 @@ if (!configuredSecret && !usesLoopbackHttp) {
 }
 const authSecret = configuredSecret || randomUUID();
 export const oidcScopes = ["openid", "profile", "email"];
+
+export function hashOAuthClientSecret(secret: string) {
+  // Match Better Auth's default hashed format for existing registrations.
+  return createHash("sha256").update(secret).digest("base64url");
+}
 
 const verificationPaths = new Set(["/two-factor/verify-totp", "/two-factor/verify-backup-code"]);
 const emailSessionPaths = new Set(["/sign-in/email-otp", "/magic-link/verify"]);
@@ -320,7 +325,7 @@ export const auth = betterAuth({
       clientPrivileges: ({ action, user, session }) => action === "create" && !!user &&
         (hasAdminRole(user.role) ||
           (hasDeveloperRole(user.role) && !session?.impersonatedBy && developerRegistration.getStore() === user.id)),
-      storeClientSecret: "hashed",
+      storeClientSecret: { hash: hashOAuthClientSecret },
       validateRedirectUri: validateApplicationRedirectUri,
       allowInsecureRedirectUri: (url) => usesLoopbackHttp && url.protocol === "http:" && isLoopbackHost(url.hostname),
     }),
