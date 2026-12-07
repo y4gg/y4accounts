@@ -113,14 +113,14 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                       <Checkbox id="admin-profile-locked" name="profileLocked" defaultChecked={user.profileLocked} />
                       <Label htmlFor="admin-profile-locked" className="leading-snug">Lock profile editing</Label>
                     </div>
-                    <div className="flex items-start gap-2.5 py-2.5">
-                      <Checkbox className="mt-0.5" id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
-                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Checkbox id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
                         <Label htmlFor="admin-two-factor-required" className="leading-snug">Require two-factor authentication</Label>
-                        <p id="admin-two-factor-help" className="text-sm text-muted-foreground">
-                          {user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll."}
-                        </p>
                       </div>
+                      <p id="admin-two-factor-help" className="ms-auto text-end text-sm text-muted-foreground">
+                        {user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll."}
+                      </p>
                     </div>
                   </div>
                 </fieldset>
