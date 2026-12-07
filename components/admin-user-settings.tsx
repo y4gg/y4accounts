@@ -57,8 +57,8 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
             <CardHeader>
               <CardTitle><h2>Profile</h2></CardTitle>
             </CardHeader>
-            <CardContent>
-              <form className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
+            <CardContent className="grid gap-4">
+              <form id="admin-user-profile" className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
                 <div className="grid gap-2">
                   <Label htmlFor="admin-user-name">Full name</Label>
                   <Input id="admin-user-name" name="name" defaultValue={user.name} maxLength={200} required />
@@ -68,12 +68,23 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                   <Label htmlFor="admin-user-email">Email address</Label>
                   <Input id="admin-user-email" name="email" type="email" key={user.email} defaultValue={user.email} maxLength={254} required disabled={isSelf} />
                 </div>
-                <p className="col-span-full text-sm text-muted-foreground">
-                  {user.emailVerified ? "Email verified." : "Email unverified."}
-                  {isSelf ? " Another administrator can change this address." : " Changing the email clears verification and signs out all sessions."}
-                </p>
-                <Button className="justify-self-start" type="submit" disabled={pending}>Save profile</Button>
               </form>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button type="submit" form="admin-user-profile" disabled={pending}>Save profile</Button>
+                {!isSelf && !user.emailVerified ? (
+                  <AccountActionDialog
+                    trigger={<Button type="button" variant="outline" disabled={pending}>Verify email</Button>}
+                    title="Verify email address?"
+                    confirmLabel="Verify email"
+                    description={`Mark ${user.email} as verified.`}
+                    pendingLabel="Verifying…"
+                    onConfirm={(data) => {
+                      data.set("expectedEmail", user.email);
+                      return save("verify-email", data, "Email verified.");
+                    }}
+                  />
+                ) : null}
+              </div>
             </CardContent>
           </Card>
 
@@ -102,14 +113,14 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                       <Checkbox id="admin-profile-locked" name="profileLocked" defaultChecked={user.profileLocked} />
                       <Label htmlFor="admin-profile-locked" className="leading-snug">Lock profile editing</Label>
                     </div>
-                    <div className="flex items-start gap-2.5 py-2.5">
-                      <Checkbox className="mt-0.5" id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
-                      <div className="grid gap-0.5">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Checkbox id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
                         <Label htmlFor="admin-two-factor-required" className="leading-snug">Require two-factor authentication</Label>
-                        <p id="admin-two-factor-help" className="text-sm text-muted-foreground">
-                          {user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll."}
-                        </p>
                       </div>
+                      <p id="admin-two-factor-help" className="ms-auto text-end text-sm text-muted-foreground">
+                        {user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll."}
+                      </p>
                     </div>
                   </div>
                 </fieldset>

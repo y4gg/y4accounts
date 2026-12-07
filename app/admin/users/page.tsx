@@ -151,6 +151,7 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
                     <span className="flex flex-wrap gap-1">
                       <Badge variant={getAccountRole(entry.role) === "admin" ? "secondary" : "outline"}>{accountRoleLabels[getAccountRole(entry.role)]}</Badge>
+                      {!entry.emailVerified ? <Badge variant="secondary">Email unverified</Badge> : null}
                       {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
                       {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
                       {entry.usernameLocked ? <Badge variant="outline">Username locked</Badge> : null}
