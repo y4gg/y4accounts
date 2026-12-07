@@ -55,7 +55,22 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
         <div className="grid min-w-0 gap-5">
           <Card>
             <CardHeader>
-              <CardTitle><h2>Profile</h2></CardTitle>
+              <CardTitle className="self-center"><h2>Profile</h2></CardTitle>
+              {!isSelf && !user.emailVerified ? (
+                <CardAction className="self-center">
+                  <AccountActionDialog
+                    trigger={<Button type="button" variant="outline" disabled={pending}>Verify email</Button>}
+                    title="Verify email address?"
+                    confirmLabel="Verify email"
+                    description={`Mark ${user.email} as verified.`}
+                    pendingLabel="Verifying…"
+                    onConfirm={(data) => {
+                      data.set("expectedEmail", user.email);
+                      return save("verify-email", data, "Email verified.");
+                    }}
+                  />
+                </CardAction>
+              ) : null}
             </CardHeader>
             <CardContent>
               <form className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
@@ -68,10 +83,6 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                   <Label htmlFor="admin-user-email">Email address</Label>
                   <Input id="admin-user-email" name="email" type="email" key={user.email} defaultValue={user.email} maxLength={254} required disabled={isSelf} />
                 </div>
-                <p className="col-span-full text-sm text-muted-foreground">
-                  {user.emailVerified ? "Email verified." : "Email unverified."}
-                  {isSelf ? " Another administrator can change this address." : " Changing the email clears verification and signs out all sessions."}
-                </p>
                 <Button className="justify-self-start" type="submit" disabled={pending}>Save profile</Button>
               </form>
             </CardContent>

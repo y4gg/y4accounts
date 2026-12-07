@@ -13,9 +13,9 @@ import { sendAccountEmail } from "@/lib/email";
 import { requireAdminSession } from "@/lib/session";
 import { parseUsername, usernameTaken } from "@/lib/usernames";
 
-type UserOperation = "profile" | "access" | "ban" | "unban" | "revoke";
+type UserOperation = "profile" | "verify-email" | "access" | "ban" | "unban" | "revoke";
 
-const operations = new Set<UserOperation>(["profile", "access", "ban", "unban", "revoke"]);
+const operations = new Set<UserOperation>(["profile", "verify-email", "access", "ban", "unban", "revoke"]);
 const banDurations = new Map([
   ["1d", 86_400_000],
   ["7d", 7 * 86_400_000],
@@ -82,6 +82,12 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           }
           break;
         }
+        case "verify-email":
+          if (formData.get("expectedEmail") !== target.email) {
+            return { error: "The email address changed. Reload this page and try again." };
+          }
+          if (!target.emailVerified) changes.emailVerified = true;
+          break;
         case "access": {
           const role = formData.get("role");
           if (!isAccountRole(role)) return { error: "Choose a valid role." };
@@ -150,7 +156,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
     revalidatePath("/admin");
     revalidatePath("/admin/users");
     revalidatePath(`/admin/users/${id}`);
-    if (operation === "profile" || operation === "access") revalidatePath("/account");
+    if (operation === "profile" || operation === "verify-email" || operation === "access") revalidatePath("/account");
     if (result.notice && result.recipient) {
       try {
         await sendAccountEmail(result.recipient, result.notice);
