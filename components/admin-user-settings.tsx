@@ -70,6 +70,7 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                 </div>
               </form>
               <div className="flex flex-wrap items-center gap-2">
+                <Button type="submit" form="admin-user-profile" disabled={pending}>Save profile</Button>
                 {!isSelf && !user.emailVerified ? (
                   <AccountActionDialog
                     trigger={<Button type="button" variant="outline" disabled={pending}>Verify email</Button>}
@@ -83,7 +84,6 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                     }}
                   />
                 ) : null}
-                <Button type="submit" form="admin-user-profile" disabled={pending}>Save profile</Button>
               </div>
             </CardContent>
           </Card>
@@ -115,7 +115,7 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                     </div>
                     <div className="flex items-start gap-2.5 py-2.5">
                       <Checkbox className="mt-0.5" id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
-                      <div className="grid gap-0.5">
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                         <Label htmlFor="admin-two-factor-required" className="leading-snug">Require two-factor authentication</Label>
                         <p id="admin-two-factor-help" className="text-sm text-muted-foreground">
                           {user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll."}
