@@ -55,9 +55,22 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
         <div className="grid min-w-0 gap-5">
           <Card>
             <CardHeader>
-              <CardTitle className="self-center"><h2>Profile</h2></CardTitle>
-              {!isSelf && !user.emailVerified ? (
-                <CardAction className="self-center">
+              <CardTitle><h2>Profile</h2></CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4">
+              <form id="admin-user-profile" className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
+                <div className="grid gap-2">
+                  <Label htmlFor="admin-user-name">Full name</Label>
+                  <Input id="admin-user-name" name="name" defaultValue={user.name} maxLength={200} required />
+                </div>
+                <UsernameField id="admin-user-username" key={user.username} defaultValue={user.username} autoComplete="off" />
+                <div className="grid gap-2">
+                  <Label htmlFor="admin-user-email">Email address</Label>
+                  <Input id="admin-user-email" name="email" type="email" key={user.email} defaultValue={user.email} maxLength={254} required disabled={isSelf} />
+                </div>
+              </form>
+              <div className="flex flex-wrap items-center gap-2">
+                {!isSelf && !user.emailVerified ? (
                   <AccountActionDialog
                     trigger={<Button type="button" variant="outline" disabled={pending}>Verify email</Button>}
                     title="Verify email address?"
@@ -69,22 +82,9 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                       return save("verify-email", data, "Email verified.");
                     }}
                   />
-                </CardAction>
-              ) : null}
-            </CardHeader>
-            <CardContent>
-              <form className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
-                <div className="grid gap-2">
-                  <Label htmlFor="admin-user-name">Full name</Label>
-                  <Input id="admin-user-name" name="name" defaultValue={user.name} maxLength={200} required />
-                </div>
-                <UsernameField id="admin-user-username" key={user.username} defaultValue={user.username} autoComplete="off" />
-                <div className="grid gap-2">
-                  <Label htmlFor="admin-user-email">Email address</Label>
-                  <Input id="admin-user-email" name="email" type="email" key={user.email} defaultValue={user.email} maxLength={254} required disabled={isSelf} />
-                </div>
-                <Button className="justify-self-start" type="submit" disabled={pending}>Save profile</Button>
-              </form>
+                ) : null}
+                <Button type="submit" form="admin-user-profile" disabled={pending}>Save profile</Button>
+              </div>
             </CardContent>
           </Card>
 
