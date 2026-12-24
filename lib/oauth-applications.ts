@@ -7,7 +7,8 @@ import { randomBytes } from "node:crypto";
 
 import { auth, hashOAuthClientSecret, oidcScopes, registerDeveloperOAuthClient } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { oauthClient } from "@/lib/db/schema";
+import { oauthClient, registrationAccess } from "@/lib/db/schema";
+import { readApplicationAccess } from "@/lib/oauth-access";
 import { isLoopbackHost, isWildcardCallbackUrl } from "@/lib/oauth-callbacks";
 
 const issuer = new URL(auth.options.baseURL);
@@ -90,9 +91,11 @@ export async function registerApplication(formData: FormData, requestHeaders: He
   };
 
   try {
+    const access = developerId ? { ok: true as const, accessList: null } : await readApplicationAccess(formData);
+    if (!access.ok) return access;
     const client = developerId
       ? await registerDeveloperOAuthClient(developerId, input)
-      : await auth.api.adminCreateOAuthClient(input);
+      : await registrationAccess.run(access.accessList, () => auth.api.adminCreateOAuthClient(input));
     if (!client.client_secret) return { ok: false as const, error: "Could not issue client credentials." };
 
     revalidateApplications();

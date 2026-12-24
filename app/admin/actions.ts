@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { oauthClient } from "@/lib/db/schema";
+import { readApplicationAccess } from "@/lib/oauth-access";
 import { callbackError, readApplicationDetails, registerApplication, revalidateApplications, rotateApplicationSecret } from "@/lib/oauth-applications";
 import { requireAdminSession } from "@/lib/session";
 
@@ -40,6 +41,7 @@ export async function updateApplicationAction(id: string, formData: FormData) {
     const result = await db.transaction(async (tx) => {
       const [current] = await tx.select({
         disabled: oauthClient.disabled,
+        accessList: oauthClient.accessList,
         metadata: oauthClient.metadata,
         redirectUris: oauthClient.redirectUris,
       }).from(oauthClient).where(eq(oauthClient.id, id)).for("update");
@@ -48,7 +50,10 @@ export async function updateApplicationAction(id: string, formData: FormData) {
         return { ok: false as const, error: callbackError };
       }
 
+      const access = await readApplicationAccess(formData, current.accessList, tx);
+      if (!access.ok) return access;
       await tx.update(oauthClient).set({
+        accessList: access.accessList,
         name,
         uri: websiteUrl || null,
         redirectUris,
