@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, UserPlus } from "lucide-react";
+import { ExternalLink, LogOut, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -23,10 +23,7 @@ type AccountAction =
   | { kind: "sign-out"; sessionToken: string | null };
 const accountListFreshnessMs = 5_000;
 
-export function AccountSwitcher({ currentAccount, onNavigate }: {
-  currentAccount: AccountIdentity;
-  onNavigate?: () => void;
-}) {
+export function AccountSwitcher({ currentAccount }: { currentAccount: AccountIdentity }) {
   const [accounts, setAccounts] = useState<SignedInAccount[]>([]);
   const [listError, setListError] = useState(false);
   const [pendingAction, setPendingAction] = useState<AccountAction["kind"] | null>(null);
@@ -95,21 +92,19 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="gym-nav-item gym-focus w-full text-left"
+          className="focus-ring shrink-0 rounded-full transition-opacity hover:opacity-85"
           aria-label={`Switch account, current account ${currentAccount.email}`}
           onPointerEnter={() => void loadAccounts()}
           onFocus={() => void loadAccounts()}
         >
-          <AccountLabel account={currentAccount} />
-          <ChevronsUpDown className="size-4 shrink-0" aria-hidden="true" />
+          <AccountAvatar account={currentAccount} className="size-11 text-base" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         ref={menuContent}
-        align="start"
-        side="top"
+        align="end"
         sideOffset={6}
-        className="w-(--radix-dropdown-menu-trigger-width) rounded-xl p-1.5 motion-reduce:animate-none"
+        className="w-80 max-w-[calc(100vw-2rem)] motion-reduce:animate-none"
       >
         <DropdownMenuRadioGroup value={currentAccount.id} aria-label="Signed-in accounts">
           {[{ ...currentAccount, sessionToken: null }, ...accounts].map(({ sessionToken, ...account }) => (
@@ -117,7 +112,7 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
               <DropdownMenuRadioItem
                 value={account.id}
                 textValue={account.email}
-                className="rounded-lg focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                className="rounded-md focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
                 disabled={pendingAction !== null}
                 onSelect={sessionToken ? (event) => {
                   event.preventDefault();
@@ -128,7 +123,7 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
               </DropdownMenuRadioItem>
               <DropdownMenuItem
                 asChild
-                className="size-10 cursor-pointer justify-center self-center rounded-lg p-0 text-muted-foreground focus:text-destructive"
+                className="size-10 cursor-pointer justify-center self-center rounded-md p-0 text-muted-foreground focus:text-destructive"
                 disabled={pendingAction !== null}
                 onSelect={(event) => {
                   event.preventDefault();
@@ -154,11 +149,17 @@ export function AccountSwitcher({ currentAccount, onNavigate }: {
         ) : null}
         {actionError ? <p role="alert" className="px-2 py-1.5 text-sm text-destructive">{actionError}</p> : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="min-h-10 rounded-lg" disabled={pendingAction !== null}>
-          <Link href="/login?switch=true" prefetch={false} onNavigate={onNavigate}>
+        <DropdownMenuItem asChild className="min-h-10 rounded-md" disabled={pendingAction !== null}>
+          <Link href="/login?switch=true" prefetch={false}>
             <UserPlus aria-hidden="true" />
             Sign in to another account
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-10 rounded-md">
+          <a href="https://y4.gg" target="_blank" rel="noreferrer">
+            <ExternalLink aria-hidden="true" />
+            y4 websites
+          </a>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -199,12 +200,19 @@ async function signOutAccount(accountId: string, sessionToken: string | null) {
   return true;
 }
 
-function AccountLabel({ account: { name, email } }: { account: AccountIdentity }) {
+function AccountAvatar({ account: { name, email }, className }: { account: AccountIdentity; className?: string }) {
+  return (
+    <Avatar aria-hidden="true" className={className}>
+      <AvatarFallback className="text-[length:inherit]">{(name || email).slice(0, 1).toUpperCase()}</AvatarFallback>
+    </Avatar>
+  );
+}
+
+function AccountLabel({ account }: { account: AccountIdentity }) {
+  const { name, email } = account;
   return (
     <>
-      <Avatar aria-hidden="true">
-        <AvatarFallback>{(name || email).slice(0, 1).toUpperCase()}</AvatarFallback>
-      </Avatar>
+      <AccountAvatar account={account} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold text-foreground">{name}</span>
         <span className="block truncate text-sm leading-tight font-normal text-muted-foreground">{email}</span>

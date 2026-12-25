@@ -35,7 +35,7 @@ async function ResetPasswordContent({ searchParams }: { searchParams: Promise<Au
       {token ? (
         <ResetPasswordForm token={token} login={login} requestReset={requestReset} />
       ) : (
-        <Button asChild className="h-11 w-full text-base font-semibold"><Link href={requestReset}>Request a new reset link</Link></Button>
+        <Button asChild size="lg" className="w-full"><Link href={requestReset}>Request a new reset link</Link></Button>
       )}
     </AuthShell>
   );

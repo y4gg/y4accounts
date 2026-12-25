@@ -46,7 +46,7 @@ export function ResetPasswordForm({ token, login, requestReset }: { token: strin
     return (
       <div className="grid gap-4">
         <Alert variant="destructive"><AlertDescription>This link has expired or already been used.</AlertDescription></Alert>
-        <Button asChild className="h-11 w-full text-base font-semibold"><Link href={requestReset}>Request a new reset link</Link></Button>
+        <Button asChild size="lg" className="w-full"><Link href={requestReset}>Request a new reset link</Link></Button>
       </div>
     );
   }
@@ -55,14 +55,14 @@ export function ResetPasswordForm({ token, login, requestReset }: { token: strin
     <form method="post" className="grid gap-4" onSubmit={reset}>
       <div className="grid gap-2">
         <Label htmlFor="new-password">New password</Label>
-        <Input className="h-11 px-3" id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="At least 8 characters" required disabled={pending} />
+        <Input id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="At least 8 characters" required disabled={pending} />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="confirm-password">Confirm password</Label>
-        <Input className="h-11 px-3" id="confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required disabled={pending} />
+        <Input id="confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required disabled={pending} />
       </div>
       {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
-      <Button type="submit" className="h-11 w-full text-base font-semibold" disabled={pending}>{pending ? "Resetting password…" : "Reset password"}</Button>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending ? "Resetting password…" : "Reset password"}</Button>
     </form>
   );
 }

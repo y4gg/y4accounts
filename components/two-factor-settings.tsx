@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SettingRow } from "@/components/ui/section";
 import { authClient } from "@/lib/auth-client";
 
 type Step =
@@ -142,11 +143,7 @@ export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollment
 
   const finishingEnrollment = step?.name === "recovery" && !!onEnrollmentComplete;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
-      <div className="space-y-1">
-        <p className="font-semibold">Two-factor authentication</p>
-        {enabled ? <p className="text-sm text-muted-foreground">{required ? "Required by an administrator" : "On (authenticator app)"}</p> : null}
-      </div>
+    <SettingRow title="Two-factor authentication" detail={enabled ? required ? "Required by an administrator" : "On (authenticator app)" : required ? undefined : "Off"}>
       <Dialog open={step !== null} onOpenChange={(open) => {
         if (!pending && !finishingEnrollment) {
           setError("");
@@ -170,7 +167,7 @@ export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollment
                 </div>
               ) : step.name === "recovery" ? (
                 <>
-                  <ul className="grid select-text gap-2 rounded-md border bg-muted p-4 font-mono text-sm min-[360px]:grid-cols-2">
+                  <ul className="grid select-text gap-2 rounded-md bg-tonal-subtle p-4 font-mono text-sm min-[360px]:grid-cols-2">
                     {step.codes.map((code) => <li key={code}>{code}</li>)}
                   </ul>
                   {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
@@ -215,6 +212,6 @@ export function TwoFactorSettings({ enabled, required, hasPassword, onEnrollment
           ) : null}
         </DialogContent>
       </Dialog>
-    </div>
+    </SettingRow>
   );
 }

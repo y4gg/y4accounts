@@ -5,9 +5,8 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 
 import { updateProfileAction } from "@/app/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionHeader, SettingRow } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UsernameField } from "@/components/username-field";
@@ -25,7 +24,6 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
   const [isPending, startTransition] = useTransition();
   const [verificationPending, startVerification] = useTransition();
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
-  const initials = initialName.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,38 +54,30 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h2>Profile details</h2></CardTitle>
-        {profileLocked ? <CardDescription>An administrator has locked profile editing for your account.</CardDescription> : null}
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="flex items-center gap-3">
-          <Avatar aria-hidden="true" size="lg">
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 wrap-anywhere">
-            <p className="font-semibold">{initialName}</p>
-            <p className="text-muted-foreground">{initialEmail}</p>
-            {!emailVerified ? (
-              <Button type="button" variant="link" className="h-auto p-0" disabled={verificationPending} onClick={verifyEmail}>
-                {verificationPending ? "Sending…" : "Send verification email"}
-              </Button>
-            ) : null}
+    <Section>
+      <SectionHeader title="Profile" description={profileLocked ? "An administrator has locked profile editing for your account." : undefined} />
+      <div className="segments">
+        {!emailVerified ? (
+          <SettingRow title="Verify your email" detail={`We’ll send a link to ${initialEmail}.`}>
+            <Button type="button" variant="secondary" disabled={verificationPending} onClick={verifyEmail}>
+              {verificationPending ? "Sending…" : "Send verification email"}
+            </Button>
+          </SettingRow>
+        ) : null}
+        <form className="grid gap-5 py-5!" onSubmit={handleSubmit}>
+          <div className="grid items-start gap-5 @xl/page:grid-cols-2 @xl/page:gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="profile-name">Full name</Label>
+              <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
+            </div>
+            <UsernameField
+              id="profile-username"
+              key={initialUsername}
+              defaultValue={initialUsername}
+              disabled={profileLocked || usernameLocked}
+              description={usernameLocked ? usernameLockedMessage : undefined}
+            />
           </div>
-        </div>
-        <form className="grid gap-4" onSubmit={handleSubmit}>
-          <div className="grid gap-2">
-            <Label htmlFor="profile-name">Full name</Label>
-            <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
-          </div>
-          <UsernameField
-            id="profile-username"
-            key={initialUsername}
-            defaultValue={initialUsername}
-            disabled={profileLocked || usernameLocked}
-            description={usernameLocked ? usernameLockedMessage : undefined}
-          />
           {feedback ? (
             <Alert role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
               {feedback.ok ? <CircleCheck /> : <CircleAlert />}
@@ -100,7 +90,7 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
             </Button>
           ) : null}
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </Section>
   );
 }

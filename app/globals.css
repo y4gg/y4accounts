@@ -1,18 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "./surfaces.css";
 
 @theme inline {
-  --font-sans: var(--font-barlow-semi-condensed);
-  --font-heading: var(--font-barlow-semi-condensed);
+  --font-sans: var(--font-host-grotesk);
   --font-mono: var(--font-geist-mono);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -27,84 +23,82 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-tonal: var(--tonal);
+  --color-tonal-hover: var(--tonal-hover);
+  --color-tonal-subtle: var(--tonal-subtle);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
   color-scheme: light dark;
-  /* Y4 graphite palette, as used in Gym Progress. */
-  --radius: 0.75rem;
-  --background: #f5f5f2;
-  --foreground: #191b24;
+
+  /* The three logo colors. They stay the same in light and dark mode. */
+  --brand: #30354d;
+  --brand-foreground: #f8f6ff;
+  --brand-accent: #d9d4ff;
+  --brand-accent-hover: #c8c1fb;
+
+  --background: #f3f2f9;
+  --foreground: #1f2336;
   --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #2d303a;
+  --primary: var(--brand);
   --primary-foreground: #ffffff;
-  --action-hover: #20222b;
-  --action-pressed: #15171d;
-  --secondary: #edeef2;
+  --primary-hover: #424967;
+  --secondary: var(--brand-accent);
   --secondary-foreground: var(--foreground);
-  --muted: var(--secondary);
-  --muted-foreground: #555866;
-  --accent: #eceef2;
+  --secondary-hover: var(--brand-accent-hover);
+  --muted: #edecf6;
+  --muted-foreground: #585d78;
+  --accent: #e9e7f5;
   --accent-foreground: var(--foreground);
-  --border: #dfe0e7;
-  --input: #7f8392;
-  --ring: #565a6a;
+  --border: #e2e1ee;
+  --input: #8287a3;
+  --ring: #6256c9;
+  /* Translucent fills for quiet controls, so they work on the page and on tiles. */
+  --tonal: #4a3fb017;
+  --tonal-hover: #4a3fb02b;
+  --tonal-subtle: #4a3fb00d;
   --success: #12654b;
   --destructive: #a92739;
+  --destructive-foreground: #ffffff;
   --danger-surface: #fdecef;
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --scrim: #1f233666;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #15161c;
-    --foreground: #f3f4f7;
-    --card: #1e2028;
-    --primary: #e7e8ee;
-    --primary-foreground: #22242c;
-    --action-hover: #ffffff;
-    --action-pressed: #ccced8;
-    --secondary: #292c37;
-    --muted-foreground: #b4b7c4;
-    --accent: #323542;
-    --border: #373a48;
-    --input: #808598;
-    --ring: #bec2d3;
+    --background: #12141e;
+    --foreground: #f1f0fa;
+    --card: #1e2130;
+    --primary: var(--brand-accent);
+    --primary-foreground: #1f2336;
+    --primary-hover: #f1efff;
+    --secondary: #3f4566;
+    --secondary-hover: #4d547a;
+    --muted: #272b3d;
+    --muted-foreground: #b1b5cd;
+    --accent: #2e3349;
+    --border: #2e3349;
+    --input: #767c9d;
+    --ring: #b3aaff;
+    --tonal: #d9d4ff17;
+    --tonal-hover: #d9d4ff2b;
+    --tonal-subtle: #d9d4ff0d;
     --success: #88ddbb;
     --destructive: #ffa7b1;
+    --destructive-foreground: #3a1119;
     --danger-surface: #422831;
+    --scrim: #0b0d16b3;
   }
 }
 
@@ -119,7 +113,6 @@
 
   body {
     @apply text-base leading-relaxed text-foreground;
-    background: var(--canvas-light) no-repeat;
   }
 
   button:not(:disabled),
@@ -129,6 +122,54 @@
 }
 
 @layer components {
+  /* Shared by inputs, textareas, and native selects. */
+  .field {
+    @apply min-h-12 w-full min-w-0 rounded-md border border-foreground/10 bg-tonal-subtle px-4 py-2.5 text-base transition-colors;
+  }
+
+  .field:hover:not(:disabled, :read-only) {
+    @apply border-foreground/25;
+  }
+
+  select.field {
+    appearance: none;
+    padding-inline-end: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23858aa6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+  }
+
+  select.field option {
+    @apply bg-card text-foreground;
+  }
+
+  .field:disabled {
+    @apply cursor-not-allowed text-muted-foreground opacity-70;
+  }
+
+  .field[aria-invalid="true"] {
+    @apply border-destructive bg-(--danger-surface);
+  }
+
+  /* A list split into tiles. Only the outer corners are fully rounded, so the tiles read as one group. */
+  .segments {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .segments > * {
+    @apply rounded-sm bg-card px-5 py-4;
+  }
+
+  .segments > :first-child {
+    @apply rounded-t-xl;
+  }
+
+  .segments > :last-child {
+    @apply rounded-b-xl;
+  }
+
   .skeleton {
     background-color: color-mix(in srgb, var(--muted), var(--foreground) 12%);
   }
@@ -138,6 +179,20 @@
       animation: skeleton-pulse 2.4s ease-in-out 300ms infinite;
     }
   }
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.field.focus-ring:focus-visible {
+  border-color: var(--ring);
+  outline-offset: -1px;
+}
+
+.bg-brand .focus-ring:focus-visible {
+  outline-color: var(--brand-foreground);
 }
 
 @keyframes skeleton-pulse {

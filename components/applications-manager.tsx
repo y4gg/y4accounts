@@ -8,13 +8,12 @@ import { CircleAlert, LockKeyhole, MoreHorizontal, Pencil, Plus, RotateCw, Trash
 import { registerClientAction, rotateClientSecretAction } from "@/app/account/developer/actions";
 import { createApplicationAction, deleteApplicationAction, rotateApplicationSecretAction } from "@/app/admin/actions";
 import { ApplicationFormFields } from "@/components/application-form-fields";
-import { AdminPageHeading } from "@/components/admin-page-heading";
-import { applicationMetadataClassName, applicationRowClassName, ApplicationsList } from "@/components/applications-list";
+import { PageHeading } from "@/components/page-layout";
+import { applicationMetadataClassName, ApplicationsList } from "@/components/applications-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CardDescription } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -174,11 +173,11 @@ export function ApplicationsManager({ applications, compact = false, developer =
   return (
     <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
       {!compact && !developer ? (
-        <AdminPageHeading
+        <PageHeading
           title="Applications"
           action={(
             <DialogTrigger asChild>
-              <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+              <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
                 <Plus aria-hidden="true" /> Add application
               </Button>
             </DialogTrigger>
@@ -195,35 +194,33 @@ export function ApplicationsManager({ applications, compact = false, developer =
         compact={compact}
         developerAction={developer ? (
           <DialogTrigger asChild>
-            <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+            <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
               <Plus aria-hidden="true" /> Register client
             </Button>
           </DialogTrigger>
         ) : undefined}
       >
         {visibleApplications === null ? (
-          <div className="p-4 sm:p-6">
-            <Alert variant="destructive">
-              <CircleAlert />
-              <AlertDescription>{developer ? "Clients couldn’t be loaded." : "Applications couldn’t be loaded."} Refresh the page to try again.</AlertDescription>
-            </Alert>
-          </div>
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertDescription>{developer ? "Clients couldn’t be loaded." : "Applications couldn’t be loaded."} Refresh the page to try again.</AlertDescription>
+          </Alert>
         ) : visibleApplications.length ? (
-          <ul aria-label={developer ? "Registered clients" : "Registered applications"} className="divide-y">
+          <ul aria-label={developer ? "Registered clients" : "Registered applications"} className="segments">
             {visibleApplications.map((app) => (
-              <li key={app.id} className={applicationRowClassName}>
-                <div className="flex items-start gap-3">
-                  <Avatar aria-hidden="true" className="gym-icon-tile mt-1 rounded-md">
-                    <AvatarFallback className="rounded-md bg-transparent text-base font-semibold text-inherit">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
+              <li key={app.id}>
+                <div className="flex items-center gap-4">
+                  <Avatar aria-hidden="true" className="size-12 rounded-md">
+                    <AvatarFallback className="rounded-md text-xl">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1 wrap-anywhere">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <ApplicationName className="text-lg leading-snug font-semibold">{app.name ?? "Unnamed application"}</ApplicationName>
-                      <Badge variant={app.disabled ? "outline" : "secondary"}>{app.disabled ? "Inactive" : "Active"}</Badge>
+                      <ApplicationName className="leading-snug font-medium">{app.name ?? "Unnamed application"}</ApplicationName>
+                      {app.disabled ? <Badge variant="outline">Inactive</Badge> : null}
                       {app.restricted ? <Badge variant="outline"><LockKeyhole aria-hidden="true" /> Restricted</Badge> : null}
                     </div>
                     {app.metadata?.description ? (
-                      <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{app.metadata.description}</p>
+                      <p className="max-w-[65ch] text-sm text-muted-foreground">{app.metadata.description}</p>
                     ) : null}
                   </div>
                   {!developer || app.canRotateSecret ? (
@@ -236,42 +233,42 @@ export function ApplicationsManager({ applications, compact = false, developer =
                     />
                   ) : null}
                 </div>
-                <dl className={applicationMetadataClassName}>
-                  <div className="space-y-0.5">
-                    <dt className="font-semibold text-muted-foreground">Client ID</dt>
-                    <dd className="font-mono">{app.clientId}</dd>
-                  </div>
-                  <div className="space-y-0.5">
-                    <dt className="font-semibold text-muted-foreground">Created</dt>
-                    <dd>{app.createdAt?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) ?? "Unknown"}</dd>
-                  </div>
-                  {!compact ? (
-                    <div className="col-span-full space-y-0.5">
-                      <dt className="font-semibold text-muted-foreground">Callback URLs</dt>
+                {!compact ? (
+                  <dl className={applicationMetadataClassName}>
+                    <div>
+                      <dt className="text-muted-foreground">Client ID</dt>
+                      <dd className="font-mono">{app.clientId}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-muted-foreground">Created</dt>
+                      <dd>{app.createdAt?.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) ?? "Unknown"}</dd>
+                    </div>
+                    <div className="col-span-full">
+                      <dt className="text-muted-foreground">Callback URLs</dt>
                       <dd>
                         {app.redirectUris.length ? (
-                          <ul className="space-y-1 font-mono">
+                          <ul className="font-mono">
                             {app.redirectUris.map((uri) => <li key={uri}>{uri}</li>)}
                           </ul>
                         ) : "None"}
                       </dd>
                     </div>
-                  ) : null}
-                </dl>
+                  </dl>
+                ) : null}
               </li>
             ))}
           </ul>
         ) : (
-          <div className="grid justify-items-center gap-3 px-6 py-6 text-center">
-            <CardDescription>{developer ? "No clients registered yet." : "No applications yet."}</CardDescription>
+          <div className="segments"><div className="grid justify-items-start gap-3">
+            <p className="text-muted-foreground">{developer ? "No clients registered yet." : "No applications yet."}</p>
             {compact ? (
               <DialogTrigger asChild>
-                <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
+                <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
                   <Plus aria-hidden="true" /> Add your first app
                 </Button>
               </DialogTrigger>
             ) : null}
-          </div>
+          </div></div>
         )}
       </ApplicationsList>
       <DialogContent
