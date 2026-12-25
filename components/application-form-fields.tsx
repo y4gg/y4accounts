@@ -18,7 +18,7 @@ function ApplicationAccessFields({ app }: { app: ApplicationSummary | null }) {
         <select
           id="app-access"
           name="access"
-          className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base"
+          className="field focus-ring"
           value={restricted ? "restricted" : "open"}
           onChange={(event) => setRestricted(event.target.value === "restricted")}
         >
@@ -93,7 +93,7 @@ export function ApplicationFormFields({ app, developer = false }: {
           <select
             id="app-token-auth-method"
             name="tokenEndpointAuthMethod"
-            className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base"
+            className="field focus-ring"
             defaultValue={tokenEndpointAuthMethod}
           >
             <option value="client_secret_basic">client_secret_basic (Authorization header)</option>

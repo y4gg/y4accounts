@@ -7,7 +7,7 @@ import { updateProfileAction } from "@/app/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UsernameField } from "@/components/username-field";
@@ -56,12 +56,12 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h2>Profile details</h2></CardTitle>
-        {profileLocked ? <CardDescription>An administrator has locked profile editing for your account.</CardDescription> : null}
-      </CardHeader>
-      <CardContent className="space-y-5">
+    <Section>
+      <SectionHeader>
+        <SectionTitle><h2>Profile details</h2></SectionTitle>
+        {profileLocked ? <SectionDescription>An administrator has locked profile editing for your account.</SectionDescription> : null}
+      </SectionHeader>
+      <SectionContent className="space-y-5">
         <div className="flex items-center gap-3">
           <Avatar aria-hidden="true" size="lg">
             <AvatarFallback>{initials}</AvatarFallback>
@@ -100,7 +100,7 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
             </Button>
           ) : null}
         </form>
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }

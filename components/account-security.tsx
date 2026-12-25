@@ -10,7 +10,7 @@ import { SocialProviderIcon } from "@/components/social-provider-icon";
 import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient, followAuthRedirect } from "@/lib/auth-client";
@@ -30,11 +30,11 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
   const passwordAction = hasPassword ? "Change password" : "Add password";
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h2>Security</h2></CardTitle>
-      </CardHeader>
-      <CardContent className="divide-y">
+    <Section>
+      <SectionHeader>
+        <SectionTitle><h2>Security</h2></SectionTitle>
+      </SectionHeader>
+      <SectionContent className="divide-y">
         <div className="grid gap-2 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="font-semibold">Password</p>
@@ -83,8 +83,8 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
         )}
         {providers.length ? <ConnectedProviders providers={providers} initialError={providerError} /> : null}
         <PasskeySettings />
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }
 
@@ -120,9 +120,9 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
   return (
     <div className="grid gap-3 py-4">
       <p className="font-semibold">Sign-in providers</p>
-      <ul className="divide-y rounded-md border">
+      <ul className="divide-y">
         {providers.map(({ id, connected }) => (
-          <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
+          <li key={id} className="flex items-center justify-between gap-3 py-2">
             <span id={`connect-provider-${id}`} className="flex items-center gap-2 font-medium">
               <SocialProviderIcon provider={id} />
               {socialProviderNames[id]}
@@ -187,9 +187,9 @@ function PasskeySettings() {
       {isPending && !passkeys ? <p role="status" className="text-sm text-muted-foreground">Loading passkeys…</p> : null}
       {passkeys?.length === 0 ? <p className="text-sm text-muted-foreground">No passkeys added.</p> : null}
       {passkeys?.length ? (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y">
           {passkeys.map(({ id, name }) => (
-            <li key={id} className="flex items-center justify-between gap-3 px-3 py-2">
+            <li key={id} className="flex items-center justify-between gap-3 py-2">
               <span className="min-w-0 wrap-anywhere">{name || "Passkey"}</span>
               <AccountActionDialog
                 trigger={<Button type="button" variant="ghost" size="sm" aria-label={`Remove ${name || "passkey"}`}>Remove</Button>}

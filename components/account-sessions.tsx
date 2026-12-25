@@ -9,7 +9,7 @@ import { AccountActionDialog } from "@/components/account-action-dialog";
 import { SessionManagementCard, SessionRowLayout } from "@/components/account-session-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
 import type { AccountSession } from "@/lib/account-sessions";
 import { authClient } from "@/lib/auth-client";
 
@@ -20,24 +20,19 @@ const sessionDateTime = new Intl.DateTimeFormat("en", {
 
 export function ActiveSessionSummary({ sessions }: { sessions: AccountSession[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h2>Active sessions</h2></CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <Section>
+      <SectionHeader>
+        <SectionTitle><h2>Active sessions</h2></SectionTitle>
+      </SectionHeader>
+      <SectionContent className="space-y-4">
         <ul className="divide-y">
           {sessions.map((session) => <SessionRow key={session.id} session={session} />)}
         </ul>
-        <div className="grid border-t pt-2">
-          <Button asChild variant="ghost" className="justify-start gap-3">
-            <Link href="/account/sessions">
-              <Monitor aria-hidden="true" />
-              Manage sessions
-            </Link>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        <Button asChild variant="outline">
+          <Link href="/account/sessions">Manage sessions</Link>
+        </Button>
+      </SectionContent>
+    </Section>
   );
 }
 
@@ -107,9 +102,7 @@ function SessionRow({ session, showActivity, children }: {
     <SessionRowLayout
       action={children}
       icon={(
-        <span className="gym-icon-tile grid size-8 shrink-0 place-items-center rounded-md">
-          <Icon aria-hidden="true" className="size-4" />
-        </span>
+        <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
       )}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

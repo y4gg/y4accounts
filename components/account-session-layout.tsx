@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 
 export function SessionManagementCard({ recentHours, rows, footer }: {
   recentHours: number;
@@ -8,16 +8,16 @@ export function SessionManagementCard({ recentHours, rows, footer }: {
   footer: ReactNode;
 }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h2>Signed-in devices</h2></CardTitle>
-        <CardDescription>Sessions with recorded activity in the past {recentHours} hours are marked Active.</CardDescription>
-      </CardHeader>
-      <CardContent className="@container/sessions space-y-3">
+    <Section className="border-t-0 pt-0">
+      <SectionHeader>
+        <SectionTitle><h2>Signed-in devices</h2></SectionTitle>
+        <SectionDescription>Sessions with recorded activity in the past {recentHours} hours are marked Active.</SectionDescription>
+      </SectionHeader>
+      <SectionContent className="@container/sessions space-y-3">
         <ul className="divide-y">{rows}</ul>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">{footer}</div>
-      </CardContent>
-    </Card>
+      </SectionContent>
+    </Section>
   );
 }
 
@@ -33,7 +33,7 @@ export function SessionRowLayout({ icon, children, action }: {
         <div className="min-w-0 space-y-0.5 wrap-anywhere">{children}</div>
       </div>
       {action ? (
-        <div className="ms-11 justify-self-start @sm/sessions:ms-0 @sm/sessions:self-center @sm/sessions:justify-self-end">
+        <div className="ms-8 justify-self-start @sm/sessions:ms-0 @sm/sessions:self-center @sm/sessions:justify-self-end">
           {action}
         </div>
       ) : null}

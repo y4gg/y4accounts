@@ -7,7 +7,7 @@ import { updateApplicationAction } from "@/app/admin/actions";
 import { ApplicationFormFields } from "@/components/application-form-fields";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
 import type { ApplicationSummary } from "@/lib/db/schema";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
@@ -43,13 +43,13 @@ export function AdminApplicationSettings({ application }: { application: Applica
           <AlertDescription>{feedback.message}</AlertDescription>
         </Alert>
       ) : null}
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Card>
-          <CardHeader>
-            <CardTitle><h2>Registration</h2></CardTitle>
-            <CardDescription>Update the registration details. Changes apply to new sign-ins.</CardDescription>
-          </CardHeader>
-          <CardContent>
+      <div>
+        <Section>
+          <SectionHeader>
+            <SectionTitle><h2>Registration</h2></SectionTitle>
+            <SectionDescription>Update the registration details. Changes apply to new sign-ins.</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <form id="admin-application-settings" className="grid gap-4" onSubmit={submit}>
               <fieldset disabled={pending} className="grid min-w-0 gap-4">
                 <ApplicationFormFields app={application} />
@@ -59,30 +59,29 @@ export function AdminApplicationSettings({ application }: { application: Applica
                 <Button type="button" variant="outline" disabled={pending} onClick={() => router.push("/admin/applications")}>Cancel</Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle><h2>Application details</h2></CardTitle>
-          </CardHeader>
-          <CardContent>
+          </SectionContent>
+        </Section>
+        <Section>
+          <SectionHeader>
+            <SectionTitle><h2>Application details</h2></SectionTitle>
+          </SectionHeader>
+          <SectionContent>
             <dl className="grid gap-3 text-sm">
-              <div className="flex min-w-0 justify-between gap-4">
+              <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
                 <dt className="text-muted-foreground">Client ID</dt>
-                <dd className="min-w-0 wrap-anywhere text-right font-mono">{application.clientId}</dd>
+                <dd className="min-w-0 wrap-anywhere font-mono">{application.clientId}</dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
                 <dt className="text-muted-foreground">Created</dt>
                 <dd>{application.createdAt ? dateFormat.format(application.createdAt) : "Unknown"}</dd>
               </div>
-              <div className="flex justify-between gap-4">
+              <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
                 <dt className="text-muted-foreground">Sign-in access</dt>
                 <dd>{application.restricted ? "Restricted accounts" : "All Y4 accounts"}</dd>
               </div>
             </dl>
-          </CardContent>
-        </Card>
+          </SectionContent>
+        </Section>
       </div>
     </div>
   );

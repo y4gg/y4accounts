@@ -8,13 +8,12 @@ import { CircleAlert, LockKeyhole, MoreHorizontal, Pencil, Plus, RotateCw, Trash
 import { registerClientAction, rotateClientSecretAction } from "@/app/account/developer/actions";
 import { createApplicationAction, deleteApplicationAction, rotateApplicationSecretAction } from "@/app/admin/actions";
 import { ApplicationFormFields } from "@/components/application-form-fields";
-import { AdminPageHeading } from "@/components/admin-page-heading";
+import { PageHeading } from "@/components/page-layout";
 import { applicationMetadataClassName, applicationRowClassName, ApplicationsList } from "@/components/applications-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CardDescription } from "@/components/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -174,11 +173,11 @@ export function ApplicationsManager({ applications, compact = false, developer =
   return (
     <Dialog open={isDialogOpen} onOpenChange={handleOpenChange}>
       {!compact && !developer ? (
-        <AdminPageHeading
+        <PageHeading
           title="Applications"
           action={(
             <DialogTrigger asChild>
-              <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+              <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
                 <Plus aria-hidden="true" /> Add application
               </Button>
             </DialogTrigger>
@@ -195,14 +194,14 @@ export function ApplicationsManager({ applications, compact = false, developer =
         compact={compact}
         developerAction={developer ? (
           <DialogTrigger asChild>
-            <Button type="button" aria-disabled={isPending} className="h-10 px-3 aria-disabled:opacity-50">
+            <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
               <Plus aria-hidden="true" /> Register client
             </Button>
           </DialogTrigger>
         ) : undefined}
       >
         {visibleApplications === null ? (
-          <div className="p-4 sm:p-6">
+          <div className="py-6">
             <Alert variant="destructive">
               <CircleAlert />
               <AlertDescription>{developer ? "Clients couldn’t be loaded." : "Applications couldn’t be loaded."} Refresh the page to try again.</AlertDescription>
@@ -213,13 +212,13 @@ export function ApplicationsManager({ applications, compact = false, developer =
             {visibleApplications.map((app) => (
               <li key={app.id} className={applicationRowClassName}>
                 <div className="flex items-start gap-3">
-                  <Avatar aria-hidden="true" className="gym-icon-tile mt-1 rounded-md">
-                    <AvatarFallback className="rounded-md bg-transparent text-base font-semibold text-inherit">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
+                  <Avatar aria-hidden="true" size="lg" className="rounded-md">
+                    <AvatarFallback className="rounded-md text-base">{app.name?.slice(0, 1).toUpperCase() ?? "?"}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1 wrap-anywhere">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <ApplicationName className="text-lg leading-snug font-semibold">{app.name ?? "Unnamed application"}</ApplicationName>
-                      <Badge variant={app.disabled ? "outline" : "secondary"}>{app.disabled ? "Inactive" : "Active"}</Badge>
+                      {app.disabled ? <Badge variant="outline">Inactive</Badge> : null}
                       {app.restricted ? <Badge variant="outline"><LockKeyhole aria-hidden="true" /> Restricted</Badge> : null}
                     </div>
                     {app.metadata?.description ? (
@@ -262,11 +261,11 @@ export function ApplicationsManager({ applications, compact = false, developer =
             ))}
           </ul>
         ) : (
-          <div className="grid justify-items-center gap-3 px-6 py-6 text-center">
-            <CardDescription>{developer ? "No clients registered yet." : "No applications yet."}</CardDescription>
+          <div className="grid justify-items-start gap-3 py-6">
+            <p className="text-muted-foreground">{developer ? "No clients registered yet." : "No applications yet."}</p>
             {compact ? (
               <DialogTrigger asChild>
-                <Button type="button" aria-disabled={isPending} className="h-11 gap-2 px-3 text-base aria-disabled:opacity-50">
+                <Button type="button" aria-disabled={isPending} className="aria-disabled:opacity-50">
                   <Plus aria-hidden="true" /> Add your first app
                 </Button>
               </DialogTrigger>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AdminPageHeading } from "@/components/admin-page-heading";
+import { PageHeading } from "@/components/page-layout";
 import { ApplicationsSkeleton } from "@/components/applications-list";
 import { ApplicationsManager } from "@/components/applications-manager";
 import { OverviewStats } from "@/components/overview-stats";
@@ -14,9 +14,9 @@ export default function AdminPage() {
 
   return (
     <>
-      <AdminPageHeading
-        title="Admin dashboard"
-        action={<Button asChild variant="outline" className="h-10"><Link href="/admin/users">Manage users</Link></Button>}
+      <PageHeading
+        title="Overview"
+        action={<Button asChild variant="outline"><Link href="/admin/users">Manage users</Link></Button>}
       />
       <OverviewStats
         userCount={counts.then((data) => data?.userCount ?? null)}

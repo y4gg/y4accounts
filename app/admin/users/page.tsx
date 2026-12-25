@@ -2,10 +2,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { AdminPageHeading } from "@/components/admin-page-heading";
+import { PageHeading } from "@/components/page-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
@@ -20,10 +19,10 @@ const filters = [
   { value: "2fa", label: "2FA required" },
 ] as const;
 
-const directoryCardClassName = "@container/users gap-0 py-0";
-const directorySearchClassName = "grid items-end gap-3 border-b p-4 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto] @lg/users:px-6";
+const directoryClassName = "@container/users";
+const directorySearchClassName = "grid items-end gap-3 pb-6 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto]";
 const directoryColumnsClassName = "grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
-const directoryRowClassName = "grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 px-4 py-4 @lg/users:px-6 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
+const directoryRowClassName = "grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 py-4 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
 const directoryAccountClassName = "grid min-w-0 gap-0.5 wrap-anywhere leading-snug";
 const directoryChevronClassName = "col-start-2 row-span-2 row-start-1 @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto";
 
@@ -34,7 +33,7 @@ type UsersPageProps = {
 export default function UsersPage({ searchParams }: UsersPageProps) {
   return (
     <>
-      <AdminPageHeading title="Users" />
+      <PageHeading title="Users" />
       <Suspense fallback={<UserDirectorySkeleton />}>
         <UserDirectory searchParams={searchParams} />
       </Suspense>
@@ -44,7 +43,7 @@ export default function UsersPage({ searchParams }: UsersPageProps) {
 
 function UserDirectoryColumns() {
   return (
-    <div aria-hidden="true" className={cn(directoryColumnsClassName, "hidden gap-4 border-b bg-muted px-6 py-3 text-sm font-semibold text-muted-foreground @3xl/users:grid")}>
+    <div aria-hidden="true" className={cn(directoryColumnsClassName, "hidden gap-4 border-b border-input pb-2 text-sm font-semibold text-muted-foreground @3xl/users:grid")}>
       <span>Account</span><span>Access</span><span>Two-factor authentication</span>
     </div>
   );
@@ -52,20 +51,20 @@ function UserDirectoryColumns() {
 
 function UserDirectorySkeleton() {
   return (
-    <Card className={directoryCardClassName}>
+    <div className={directoryClassName}>
       <div className={directorySearchClassName}>
         <div className="grid gap-2">
           <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-40" /></div>
-          <Skeleton className="h-11 rounded-xl" />
+          <Skeleton className="h-11 rounded-md" />
         </div>
         <div className="grid gap-2 @lg/users:w-33">
           <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-22" /></div>
-          <Skeleton className="h-11 rounded-xl" />
+          <Skeleton className="h-11 rounded-md" />
         </div>
-        <Skeleton className="h-11 w-18 rounded-xl" />
+        <Skeleton className="h-11 w-18 rounded-md" />
       </div>
       <UserDirectoryResultsSkeleton />
-    </Card>
+    </div>
   );
 }
 
@@ -79,7 +78,6 @@ function UserDirectoryResultsSkeleton() {
           <li key={width} className={directoryRowClassName}>
             <div className={directoryAccountClassName}>
               <span className="grid h-lh items-center"><Skeleton className={`h-3.5 ${width}`} /></span>
-              <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-24" /></span>
               <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-44" /></span>
             </div>
             <div className="flex items-center gap-3 @3xl/users:contents">
@@ -101,7 +99,7 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
   const pageNumber = typeof params.page === "string" ? Number(params.page) : 1;
   const page = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
   return (
-    <Card className={directoryCardClassName}>
+    <div className={directoryClassName}>
       <form action="/admin/users" className={directorySearchClassName}>
         <div className="grid gap-2">
           <Label htmlFor="user-search">Name, username, or email</Label>
@@ -109,7 +107,7 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
         </div>
         <div className="grid gap-2">
           <Label htmlFor="user-filter">Account status</Label>
-          <select id="user-filter" className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base" name="filter" defaultValue={filter}>
+          <select id="user-filter" className="field focus-ring" name="filter" defaultValue={filter}>
             {filters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
@@ -118,7 +116,7 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
       <Suspense fallback={<UserDirectoryResultsSkeleton />}>
         <UserDirectoryResults query={query} filter={filter} page={page} />
       </Suspense>
-    </Card>
+    </div>
   );
 }
 
@@ -142,15 +140,17 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
           <ul className="divide-y">
             {users.map((entry) => (
               <li key={entry.id}>
-                <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}>
+                <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "focus-ring group hover:bg-muted")}>
                   <span className={directoryAccountClassName}>
-                    <span className="font-semibold">{entry.name}</span>
-                    <span className="text-sm text-muted-foreground">{entry.username}</span>
+                    <span>
+                      <span className="font-semibold group-hover:underline">{entry.name}</span>{" "}
+                      <span className="text-sm text-muted-foreground">{entry.username}</span>
+                    </span>
                     <span className="text-sm text-muted-foreground">{entry.email}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
-                    <span className="flex flex-wrap gap-1">
-                      <Badge variant={getAccountRole(entry.role) === "admin" ? "secondary" : "outline"}>{accountRoleLabels[getAccountRole(entry.role)]}</Badge>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-sm">{accountRoleLabels[getAccountRole(entry.role)]}</span>
                       {!entry.emailVerified ? <Badge variant="secondary">Email unverified</Badge> : null}
                       {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
                       {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
@@ -169,11 +169,11 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
           </ul>
         </>
       ) : (
-        <p className="px-4 py-6 text-muted-foreground @lg/users:px-6">{query || filter || page > 1 ? "No users match this search." : "No users have registered yet."}</p>
+        <p className="border-t py-6 text-muted-foreground">{query || filter || page > 1 ? "No users match this search." : "No users have registered yet."}</p>
       )}
 
       {page > 1 || hasNextPage ? (
-        <nav aria-label="User directory pages" className="flex flex-wrap items-center justify-between gap-2 border-t p-4 @lg/users:px-6">
+        <nav aria-label="User directory pages" className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
           {page > 1 ? <Button asChild variant="outline"><Link href={pageLink(page - 1)}><ChevronLeft aria-hidden="true" /> Previous</Link></Button> : <span />}
           <span className="text-sm text-muted-foreground">Page {page}</span>
           {hasNextPage ? <Button asChild variant="outline"><Link href={pageLink(page + 1)}>Next <ChevronRight aria-hidden="true" /></Link></Button> : <span />}

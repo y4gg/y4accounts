@@ -409,13 +409,16 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
         </div>
       ) : null}
       {providers.length > 0 && (enteringIdentifier || isRegister) ? (
-        <div className="grid gap-2 border-t pt-4">
-          {providers.map((provider) => (
-            <Button key={provider} type="button" variant="outline" className={authActionClassName} disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
-              {pending === provider ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <SocialProviderIcon provider={provider} />}
-              Continue with {socialProviderNames[provider]}
-            </Button>
-          ))}
+        <div role="group" aria-labelledby="social-sign-in" className="grid gap-3 pt-2">
+          <p id="social-sign-in" className="text-sm text-muted-foreground">Or continue with</p>
+          <div className="grid grid-flow-col auto-cols-fr gap-2">
+            {providers.map((provider) => (
+              <Button key={provider} type="button" variant="outline" className="min-w-0 px-2" aria-label={`Continue with ${socialProviderNames[provider]}`} disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
+                {pending === provider ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <SocialProviderIcon provider={provider} />}
+                {socialProviderNames[provider]}
+              </Button>
+            ))}
+          </div>
         </div>
       ) : null}
     </form>

@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
-import { AccountSidebar } from "@/components/account-sidebar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppHeader } from "@/components/app-header";
+import { PageHeading, PageMain } from "@/components/page-layout";
 import { hasAdminRole, hasDeveloperRole } from "@/lib/account-policy";
 import type { Session } from "@/lib/auth";
-import { cn } from "@/lib/utils";
 
 const pageTitles = {
   "/account": "Account settings",
@@ -18,27 +17,24 @@ export function AccountDashboard({ page, session, children }: {
   children: ReactNode;
 }) {
   const user = session?.user;
+  const showDeveloper = hasDeveloperRole(user?.role) && !session?.session.impersonatedBy;
 
   return (
-    <SidebarProvider>
-      <AccountSidebar
+    <>
+      <AppHeader
+        area="Account"
+        navigation={[
+          { href: "/account", label: "Settings" },
+          { href: "/account/sessions", label: "Sessions" },
+          ...(showDeveloper ? [{ href: "/account/developer", label: "Developer" }] : []),
+        ]}
+        crossLink={hasAdminRole(user?.role) ? { href: "/admin", label: "Admin" } : undefined}
         currentAccount={user ? { id: user.id, name: user.name, email: user.email } : undefined}
-        isAdmin={hasAdminRole(user?.role)}
-        showDeveloper={hasDeveloperRole(user?.role) && !session?.session.impersonatedBy}
-        page={page}
       />
-      <div className="min-h-svh min-w-0 flex-1">
-        <main className={cn(
-          "mx-auto flex w-full flex-col gap-6 px-4 py-6 sm:px-6 md:py-10",
-          page === "/account/sessions" ? "max-w-3xl" : "max-w-6xl",
-        )}>
-          <header className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="gym-page-title">{pageTitles[page]}</h1>
-            <SidebarTrigger className="size-11 md:hidden" aria-label="Open account navigation" />
-          </header>
-          {children}
-        </main>
-      </div>
-    </SidebarProvider>
+      <PageMain>
+        <PageHeading title={pageTitles[page]} />
+        {children}
+      </PageMain>
+    </>
   );
 }
