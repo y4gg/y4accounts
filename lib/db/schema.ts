@@ -1,5 +1,8 @@
 import { sql } from "drizzle-orm";
 import { bigint, boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import type { ApplicationAccess } from "../application-access";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -107,6 +110,10 @@ export const jwks = pgTable("jwks", {
   crv: text("crv"),
 });
 
+// Better Auth owns the client INSERT. Supply the private policy in that same
+// statement without putting email addresses into OAuth client metadata.
+export const registrationAccess = new AsyncLocalStorage<ApplicationAccess | null>();
+
 export const oauthClient = pgTable(
   "oauth_client",
   {
@@ -116,6 +123,7 @@ export const oauthClient = pgTable(
     clientDiscoveryId: text("client_discovery_id"),
     disabled: boolean("disabled").default(false),
     skipConsent: boolean("skip_consent"),
+    accessList: jsonb("access_list").$type<ApplicationAccess>().$defaultFn(() => registrationAccess.getStore() ?? sql`null`),
     enableEndSession: boolean("enable_end_session"),
     subjectType: text("subject_type"),
     scopes: text("scopes").array(),
@@ -300,4 +308,4 @@ export const oauthClientAssertion = pgTable("oauth_client_assertion", {
 export type ApplicationSummary = Pick<
   typeof oauthClient.$inferSelect,
   "id" | "name" | "clientId" | "uri" | "redirectUris" | "createdAt" | "disabled" | "skipConsent" | "tokenEndpointAuthMethod" | "metadata"
-> & { canRotateSecret: boolean };
+> & { canRotateSecret: boolean; restricted: boolean; accessList?: string[] };

@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CircleAlert, MoreHorizontal, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
+import { CircleAlert, LockKeyhole, MoreHorizontal, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
 
 import { registerClientAction, rotateClientSecretAction } from "@/app/account/developer/actions";
 import { createApplicationAction, deleteApplicationAction, rotateApplicationSecretAction, updateApplicationAction } from "@/app/admin/actions";
@@ -29,6 +29,46 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApplicationSummary } from "@/lib/db/schema";
+
+function ApplicationAccessFields({ app }: { app: ApplicationSummary | null }) {
+  const [restricted, setRestricted] = useState(app?.restricted ?? false);
+  return (
+    <div className="grid gap-3">
+      <div className="grid gap-2">
+        <Label htmlFor="app-access">Who can sign in</Label>
+        <select
+          id="app-access"
+          name="access"
+          className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base"
+          value={restricted ? "restricted" : "open"}
+          onChange={(event) => setRestricted(event.target.value === "restricted")}
+        >
+          <option value="open">Anyone with a Y4 account</option>
+          <option value="restricted">Restricted to listed accounts</option>
+        </select>
+      </div>
+      <div hidden={!restricted} className="grid gap-2">
+        <Label htmlFor="app-access-list">Allowed emails and usernames</Label>
+        <Textarea
+          id="app-access-list"
+          name="accessList"
+          className="max-h-56 resize-y"
+          defaultValue={app?.accessList?.join("\n")}
+          disabled={!restricted}
+          required={restricted}
+          placeholder={"alex@example.com\n@sam"}
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-describedby="app-access-help"
+        />
+        <p id="app-access-help" className="text-sm text-muted-foreground">
+          Enter up to 500 entries, one per line. A verified email or an existing Y4 username grants access.
+          Changing a username removes that match. Include yourself if you need access.
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function ApplicationActions({ name, disabled, onEdit, onRotate, onRemove }: {
   name: string;
@@ -131,16 +171,15 @@ export function ApplicationsManager({ applications, compact = false, developer =
 
     startTransition(async () => {
       try {
-        const result = editing ? await updateApplicationAction(editing.id, formData) : await createAction(formData);
-        if (!result.ok) {
-          setError(result.error);
-          return;
-        }
-        if ("clientSecret" in result) {
-          setCredentials(result);
-        } else {
+        if (editing) {
+          const result = await updateApplicationAction(editing.id, formData);
+          if (!result.ok) return setError(result.error);
           setIsDialogOpen(false);
           setFeedback({ ok: true, message: "Application updated." });
+        } else {
+          const result = await createAction(formData);
+          if (!result.ok) return setError(result.error);
+          setCredentials(result);
         }
         router.refresh();
       } catch {
@@ -233,6 +272,7 @@ export function ApplicationsManager({ applications, compact = false, developer =
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <ApplicationName className="text-lg leading-snug font-semibold">{app.name ?? "Unnamed application"}</ApplicationName>
                       <Badge variant={app.disabled ? "outline" : "secondary"}>{app.disabled ? "Inactive" : "Active"}</Badge>
+                      {app.restricted ? <Badge variant="outline"><LockKeyhole aria-hidden="true" /> Restricted</Badge> : null}
                     </div>
                     {app.metadata?.description ? (
                       <p className="mt-1 max-w-[65ch] text-sm text-muted-foreground">{app.metadata.description}</p>
@@ -376,6 +416,7 @@ export function ApplicationsManager({ applications, compact = false, developer =
                     </select>
                   </div>
                 ) : null}
+                {!developer ? <ApplicationAccessFields app={editing} /> : null}
                 {!developer ? (
                   <div className="flex items-start gap-2.5">
                     <Checkbox
@@ -388,7 +429,7 @@ export function ApplicationsManager({ applications, compact = false, developer =
                     <div className="grid gap-0.5">
                       <Label htmlFor="app-skip-consent" className="leading-snug">Skip consent screen</Label>
                       <p id="app-skip-consent-help" className="text-sm text-muted-foreground">
-                        Let signed-in users continue directly to this app.
+                        Let eligible users continue directly to this app.
                       </p>
                     </div>
                   </div>

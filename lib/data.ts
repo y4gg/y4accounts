@@ -1,4 +1,4 @@
-import { desc, gt, type SQL } from "drizzle-orm";
+import { desc, gt, sql } from "drizzle-orm";
 
 import { oauthClient, session, user, type ApplicationSummary } from "@/lib/db/schema";
 import { db } from "@/lib/db";
@@ -12,12 +12,12 @@ export async function getApplications(): Promise<ApplicationSummary[] | null> {
 
 export async function getDeveloperApplications(): Promise<ApplicationSummary[] | null> {
   const { user } = await requireDeveloperSession();
-  return listApplications(developerApplicationCondition(user.id));
+  return listApplications(user.id);
 }
 
-async function listApplications(condition?: SQL): Promise<ApplicationSummary[] | null> {
+async function listApplications(developerId?: string): Promise<ApplicationSummary[] | null> {
   try {
-    return await db.select({
+    const rows = await db.select({
       id: oauthClient.id,
       name: oauthClient.name,
       clientId: oauthClient.clientId,
@@ -26,10 +26,18 @@ async function listApplications(condition?: SQL): Promise<ApplicationSummary[] |
       createdAt: oauthClient.createdAt,
       disabled: oauthClient.disabled,
       skipConsent: oauthClient.skipConsent,
+      restricted: sql<boolean>`${oauthClient.accessList} is not null`,
+      ...(developerId === undefined ? { accessList: oauthClient.accessList } : {}),
       tokenEndpointAuthMethod: oauthClient.tokenEndpointAuthMethod,
       metadata: oauthClient.metadata,
       canRotateSecret: clientCanRotateSecret,
-    }).from(oauthClient).where(condition).orderBy(desc(oauthClient.createdAt));
+    }).from(oauthClient)
+      .where(developerId === undefined ? undefined : developerApplicationCondition(developerId))
+      .orderBy(desc(oauthClient.createdAt));
+    return rows.map(({ accessList, ...client }) => ({
+      ...client,
+      accessList: accessList ? [...accessList.emails, ...accessList.accounts.map(({ username }) => `@${username}`)] : undefined,
+    }));
   } catch (error) {
     console.error("Could not load applications.", error);
     return null;

@@ -6,6 +6,7 @@ import { AuthShell, InvalidSignInRequest } from "@/components/auth-shell";
 import { ConsentForm } from "@/components/consent-form";
 import { auth } from "@/lib/auth";
 import { needsTwoFactor, twoFactorRequiredPath } from "@/lib/account-policy";
+import { canAccessApplication } from "@/lib/oauth-access";
 import { getVerifiedOAuthQuery, type AuthSearchParams } from "@/lib/oauth-query";
 import { getCurrentSession } from "@/lib/session";
 
@@ -24,6 +25,7 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
   const session = await getCurrentSession();
   if (!session) redirect(`/login?${query.toString()}`);
   if (needsTwoFactor(session)) redirect(`${twoFactorRequiredPath}?${query.toString()}`);
+  if (!await canAccessApplication(clientId, session.user.id)) redirect(`/app-restricted?${query}`);
 
   let name: string;
   try {

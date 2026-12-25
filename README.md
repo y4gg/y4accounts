@@ -79,6 +79,14 @@ UserInfo includes `preferred_username` when the user grants the `profile` scope 
 
 To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loopback issuer accepts HTTP loopback callbacks on a registered port. Deployed HTTPS issuers require HTTPS callbacks.
 
+### Restrict sign-in to an internal app
+
+In **Admin → Applications**, add an app or choose **Edit application**. Under **Who can sign in**, choose **Restricted to listed accounts**. Enter up to 500 email addresses or Y4 usernames, one per line, and save. Existing apps and new registrations default to **Anyone with a Y4 account**.
+
+- An account can sign in if its verified email or its username matches. Include your own account if you need access. Administrators follow the same rules.
+- You can list an email before its owner registers. Usernames such as `@alex` must already exist. A username grant stops matching when the account changes its name and never transfers to another account that claims it.
+- Y4 Accounts enforces the list even when the app skips consent or the user has already granted it. Removing access blocks new sign-ins, pending code exchanges, UserInfo and token introspection. To end an existing session inside the connected app, revoke it there.
+
 ## Deploy with Dokploy
 
 Select the Dockerfile build type, use the repository root as the build context, and route traffic to container port `3000`. The image runs `bun run start`, which applies the checked-in PostgreSQL migrations before starting Next.js.

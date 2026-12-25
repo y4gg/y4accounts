@@ -71,6 +71,13 @@
       "when": 1796420986170,
       "tag": "0009_require_usernames",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798155582639,
+      "tag": "0010_restricted_app_access",
+      "breakpoints": true
     }
   ]
 }

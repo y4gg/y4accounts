@@ -1,6 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
-import { oauthProvider } from "@better-auth/oauth-provider";
+import { getOAuthProviderState, oauthProvider } from "@better-auth/oauth-provider";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware, createEmailVerificationToken, formCsrfMiddleware, freshSessionMiddleware, getAuthoritativeSessionFromCtx } from "better-auth/api";
 import { admin } from "better-auth/plugins/admin";
@@ -21,6 +21,7 @@ import { hasAdminRole, hasDeveloperRole, isAccountBanned, needsTwoFactor, twoFac
 import { authRateLimit, rateLimitOptions } from "@/lib/auth-rate-limit";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
+import { canAccessApplication } from "@/lib/oauth-access";
 import { isLoopbackHost, validateApplicationRedirectUri } from "@/lib/oauth-callbacks";
 import { socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 import { isValidUsername, usernameHelp, usernameLockedMessage } from "@/lib/usernames";
@@ -253,6 +254,11 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       const result = ctx.context.returned;
       if (!result || typeof result !== "object") return;
+      if (ctx.path === "/oauth2/introspect" && "active" in result && result.active === true) {
+        if (!("client_id" in result && "sub" in result && await canAccessApplication(result.client_id, result.sub))) {
+          return ctx.json({ active: false });
+        }
+      }
       if (ctx.path === "/get-session" && ctx.request && "user" in result && "session" in result) {
         const currentSession = result as Parameters<typeof needsTwoFactor>[0];
         if (isAccountBanned(currentSession.user) || needsTwoFactor(currentSession)) return ctx.json(null);
@@ -299,7 +305,16 @@ export const auth = betterAuth({
     emailSignInLink(issuer),
     oauthProvider({
       loginPage: "/login",
-      signup: { page: "/register" },
+      signup: {
+        page: "/register",
+        // Runs after the provider validates the request, including on consent
+        // and post-login continuations, before it can issue a code.
+        async shouldRedirect({ user }) {
+          const state = await getOAuthProviderState();
+          const clientId = new URLSearchParams(state?.query).get("client_id");
+          return await canAccessApplication(clientId, user.id) ? false : "/app-restricted";
+        },
+      },
       consentPage: "/consent",
       postLogin: {
         page: twoFactorRequiredPath,
@@ -313,7 +328,17 @@ export const auth = betterAuth({
           "name", "picture", "given_name", "family_name", "email", "email_verified", "preferred_username",
         ],
       },
-      customUserInfoClaims: ({ user, scopes, requestedClaims }) => {
+      async customTokenResponseFields({ user, verificationValue }) {
+        // Access may have changed since this authorization code was issued.
+        if (!await canAccessApplication(verificationValue?.query.client_id, user?.id)) {
+          throw new APIError("BAD_REQUEST", { error: "invalid_grant", error_description: "Application access denied." });
+        }
+        return {};
+      },
+      async customUserInfoClaims({ user, scopes, requestedClaims, jwt }) {
+        if (!await canAccessApplication(jwt.client_id ?? jwt.azp, user.id)) {
+          throw new APIError("UNAUTHORIZED", { error: "invalid_token", error_description: "Application access denied." });
+        }
         if (typeof user.username === "string" && (scopes.includes("profile") || requestedClaims.includes("preferred_username"))) {
           return { preferred_username: user.username };
         }
