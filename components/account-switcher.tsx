@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink, LogOut, UserPlus } from "lucide-react";
+import { ExternalLink, LogOut, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -92,21 +92,19 @@ export function AccountSwitcher({ currentAccount }: { currentAccount: AccountIde
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="focus-ring flex min-h-11 min-w-0 items-center gap-2 rounded-md text-left text-brand-foreground"
+          className="focus-ring shrink-0 rounded-full transition-opacity hover:opacity-85"
           aria-label={`Switch account, current account ${currentAccount.email}`}
           onPointerEnter={() => void loadAccounts()}
           onFocus={() => void loadAccounts()}
         >
-          <AccountAvatar account={currentAccount} />
-          <span className="hidden max-w-40 truncate text-[0.9375rem] font-semibold lg:block">{currentAccount.name}</span>
-          <ChevronDown className="size-4 shrink-0 text-brand-accent" aria-hidden="true" />
+          <AccountAvatar account={currentAccount} className="size-11 text-base" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         ref={menuContent}
         align="end"
         sideOffset={6}
-        className="w-80 max-w-[calc(100vw-2rem)] rounded-md p-1.5 motion-reduce:animate-none"
+        className="w-80 max-w-[calc(100vw-2rem)] motion-reduce:animate-none"
       >
         <DropdownMenuRadioGroup value={currentAccount.id} aria-label="Signed-in accounts">
           {[{ ...currentAccount, sessionToken: null }, ...accounts].map(({ sessionToken, ...account }) => (
@@ -202,10 +200,10 @@ async function signOutAccount(accountId: string, sessionToken: string | null) {
   return true;
 }
 
-function AccountAvatar({ account: { name, email } }: { account: AccountIdentity }) {
+function AccountAvatar({ account: { name, email }, className }: { account: AccountIdentity; className?: string }) {
   return (
-    <Avatar aria-hidden="true">
-      <AvatarFallback>{(name || email).slice(0, 1).toUpperCase()}</AvatarFallback>
+    <Avatar aria-hidden="true" className={className}>
+      <AvatarFallback className="text-[length:inherit]">{(name || email).slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
 }

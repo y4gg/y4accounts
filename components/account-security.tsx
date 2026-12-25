@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Check, Trash2 } from "lucide-react";
+import { Check } from "lucide-react";
 
 import { setPasswordAction } from "@/app/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
@@ -10,7 +10,7 @@ import { SocialProviderIcon } from "@/components/social-provider-icon";
 import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Section, SectionContent, SectionHeader, SectionTitle } from "@/components/ui/section";
+import { Section, SectionHeader, SettingRow } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient, followAuthRedirect } from "@/lib/auth-client";
@@ -30,14 +30,14 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
   const passwordAction = hasPassword ? "Change password" : "Add password";
 
   return (
-    <Section>
-      <SectionHeader>
-        <SectionTitle><h2>Security</h2></SectionTitle>
-      </SectionHeader>
-      <SectionContent className="divide-y">
-        <div className="grid gap-2 pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="font-semibold">Password</p>
+    <>
+      <Section>
+        <SectionHeader title="Security" />
+        <div className="segments">
+          <SettingRow
+            title="Password"
+            detail={<span role="status">{passwordStatus || (hasPassword ? "Used with your email address or username" : "Not set")}</span>}
+          >
             <AccountActionDialog
               trigger={<Button type="button" variant="outline">{passwordAction}</Button>}
               title={passwordAction}
@@ -72,19 +72,15 @@ export function AccountSecurity({ hasPassword, providers, providerError, twoFact
                 <Input id="new-password" name="new-password" type="password" autoComplete="new-password" minLength={8} required />
               </div>
             </AccountActionDialog>
-          </div>
-          {passwordStatus ? <p role="status" className="text-sm text-muted-foreground">{passwordStatus}</p> : null}
-        </div>
-        {hasPassword || twoFactorEnabled ? <TwoFactorSettings enabled={twoFactorEnabled} required={twoFactorRequired} hasPassword={hasPassword} /> : (
-          <div className="space-y-1 py-4">
-            <p className="font-semibold">Two-factor authentication</p>
-            <p className="text-sm text-muted-foreground">Add a password to set up an authenticator app for password sign-in.</p>
-          </div>
+          </SettingRow>
+          {hasPassword || twoFactorEnabled ? <TwoFactorSettings enabled={twoFactorEnabled} required={twoFactorRequired} hasPassword={hasPassword} /> : (
+          <SettingRow title="Two-factor authentication" detail="Add a password to set up an authenticator app for password sign-in." />
         )}
-        {providers.length ? <ConnectedProviders providers={providers} initialError={providerError} /> : null}
-        <PasskeySettings />
-      </SectionContent>
-    </Section>
+        </div>
+      </Section>
+      <PasskeySettings />
+      {providers.length ? <ConnectedProviders providers={providers} initialError={providerError} /> : null}
+    </>
   );
 }
 
@@ -118,22 +114,22 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
   }
 
   return (
-    <div className="grid gap-3 py-4">
-      <p className="font-semibold">Sign-in providers</p>
-      <ul className="divide-y">
+    <Section>
+      <SectionHeader title="Connected accounts" description="Sign in to y4 with any account you connect." />
+      <ul className="segments">
         {providers.map(({ id, connected }) => (
-          <li key={id} className="flex items-center justify-between gap-3 py-2">
-            <span id={`connect-provider-${id}`} className="flex items-center gap-2 font-medium">
+          <li key={id} className="flex items-center justify-between gap-3 py-3!">
+            <span id={`connect-provider-${id}`} className="flex items-center gap-3 font-medium">
               <SocialProviderIcon provider={id} />
               {socialProviderNames[id]}
             </span>
             {connected ? (
-              <span className="inline-flex min-h-11 w-26 shrink-0 items-center justify-center gap-1.5 font-semibold text-(color:--success)">
+              <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-medium text-(color:--success)">
                 <Check aria-hidden="true" className="size-4 shrink-0" />
                 Connected
               </span>
             ) : (
-              <Button type="button" variant="outline" className="w-26" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
+              <Button type="button" variant="outline" className="w-30" aria-describedby={`connect-provider-${id}`} disabled={pending !== null} onClick={() => void connect(id)}>
                 {pending === id ? "Connecting…" : "Connect"}
               </Button>
             )}
@@ -141,7 +137,7 @@ function ConnectedProviders({ providers, initialError }: { providers: ProviderCo
         ))}
       </ul>
       {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
-    </div>
+    </Section>
   );
 }
 
@@ -150,9 +146,8 @@ function PasskeySettings() {
   const [message, setMessage] = useState("");
 
   return (
-    <div className="grid gap-3 pt-4">
-      <div className="flex items-center justify-between gap-4">
-        <p className="font-semibold">Passkeys</p>
+    <Section>
+      <SectionHeader title="Passkeys" description="Sign in with your fingerprint, face, or screen lock." action={(
         <AccountActionDialog
           trigger={<Button type="button" variant="outline">Add passkey</Button>}
           title="Add passkey"
@@ -175,7 +170,7 @@ function PasskeySettings() {
             <Input id="passkey-name" name="name" placeholder="Work laptop" maxLength={80} />
           </div>
         </AccountActionDialog>
-      </div>
+      )} />
       {listError ? (
         <Alert variant="destructive">
           <AlertDescription>
@@ -184,13 +179,13 @@ function PasskeySettings() {
           </AlertDescription>
         </Alert>
       ) : null}
-      {isPending && !passkeys ? <p role="status" className="text-sm text-muted-foreground">Loading passkeys…</p> : null}
-      {passkeys?.length === 0 ? <p className="text-sm text-muted-foreground">No passkeys added.</p> : null}
+      {isPending && !passkeys ? <div className="segments"><p role="status" className="text-muted-foreground">Loading passkeys…</p></div> : null}
+      {passkeys?.length === 0 ? <div className="segments"><p className="text-muted-foreground">No passkeys added.</p></div> : null}
       {passkeys?.length ? (
-        <ul className="divide-y">
+        <ul className="segments">
           {passkeys.map(({ id, name }) => (
-            <li key={id} className="flex items-center justify-between gap-3 py-2">
-              <span className="min-w-0 wrap-anywhere">{name || "Passkey"}</span>
+            <li key={id} className="flex items-center justify-between gap-3">
+              <span className="min-w-0 font-medium wrap-anywhere">{name || "Passkey"}</span>
               <AccountActionDialog
                 trigger={<Button type="button" variant="ghost" size="sm" aria-label={`Remove ${name || "passkey"}`}>Remove</Button>}
                 title="Remove passkey"
@@ -208,8 +203,8 @@ function PasskeySettings() {
           ))}
         </ul>
       ) : null}
-      {message ? <p role="status" className="text-sm text-muted-foreground">{message}</p> : null}
-    </div>
+      {message ? <p role="status" className="px-1 text-sm text-muted-foreground">{message}</p> : null}
+    </Section>
   );
 }
 
@@ -220,7 +215,6 @@ export function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
     <AccountActionDialog
       trigger={(
         <Button type="button" variant="destructive">
-          <Trash2 aria-hidden="true" />
           Delete account
         </Button>
       )}

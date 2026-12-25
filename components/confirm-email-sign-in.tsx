@@ -37,7 +37,7 @@ export function ConfirmEmailSignIn({ token, oauthSignIn, promptCreate }: {
   return (
     <div className="grid gap-4">
       {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
-      <Button type="button" className="h-11 w-full text-base font-semibold" disabled={pending} onClick={() => void confirm()}>
+      <Button type="button" size="lg" className="w-full" disabled={pending} onClick={() => void confirm()}>
         {pending ? "Signing in…" : "Sign in"}
       </Button>
     </div>

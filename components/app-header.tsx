@@ -4,13 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { AccountSwitcher, type AccountIdentity } from "@/components/account-switcher";
-import { BrandLetters } from "@/components/brand-mark";
+import { BrandMark } from "@/components/brand-mark";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { pageWidthClassName } from "@/lib/page-width";
 
 type HeaderLink = { href: string; label: string };
 
-/** The logo tile, stretched across the page. The current tab opens into the page below it. */
+/** Logo and account at the edges, navigation pill between them. On phones the pill floats at the bottom. */
 export function AppHeader({ area, navigation, crossLink, currentAccount }: {
   area: "Account" | "Admin";
   navigation: HeaderLink[];
@@ -23,34 +23,34 @@ export function AppHeader({ area, navigation, crossLink, currentAccount }: {
     pathname === href || (index > 0 && pathname.startsWith(`${href}/`));
 
   return (
-    <header className="bg-brand text-brand-foreground">
-      <div className={`${pageWidthClassName} flex flex-wrap items-center gap-x-8 md:flex-nowrap`}>
-        <Link href={navigation[0].href} className="focus-ring flex shrink-0 items-center gap-3 rounded-sm py-4">
-          <BrandLetters className="h-7" />
-          <span className="font-heading text-lg leading-none font-bold">{area}</span>
-        </Link>
-        <nav aria-label={`${area} navigation`} className="order-last -mx-1 flex w-full gap-1 self-end overflow-x-auto px-1 pt-1 md:order-none md:w-auto">
-          {navigation.map((link, index) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={isCurrent(link, index) ? "page" : undefined}
-              className="focus-ring rounded-t-md px-3 py-2.5 text-[0.9375rem] leading-6 font-semibold whitespace-nowrap text-brand-accent hover:text-brand-foreground focus-visible:-outline-offset-2! aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:outline-ring! sm:px-4"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ms-auto flex min-w-0 items-center gap-3 sm:gap-5">
-          {crossLink ? (
-            <Link href={crossLink.href} className="focus-ring rounded-sm py-2 text-[0.9375rem] font-semibold whitespace-nowrap text-brand-accent hover:text-brand-foreground">
-              {crossLink.label}
-            </Link>
-          ) : null}
-          {currentAccount
-            ? <AccountSwitcher currentAccount={currentAccount} />
-            : <Skeleton className="size-8 rounded-full bg-brand-accent/30" />}
-        </div>
+    <header className="flex items-center justify-between gap-4 px-4 py-4 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <Link href={navigation[0].href} aria-label={`y4 ${area.toLowerCase()}`} className="focus-ring justify-self-start rounded-md">
+        <BrandMark size={44} />
+      </Link>
+      <nav
+        aria-label={`${area} navigation`}
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 gap-0.5 rounded-full bg-brand p-1.5 shadow-xl shadow-brand/30 md:static md:translate-x-0 md:shadow-none"
+      >
+        {navigation.map((link, index) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={isCurrent(link, index) ? "page" : undefined}
+            className="focus-ring grid h-11 place-items-center rounded-full px-4.5 text-[0.9375rem] font-medium whitespace-nowrap text-brand-accent transition-colors hover:text-white aria-[current=page]:bg-brand-accent aria-[current=page]:text-brand md:h-9"
+          >
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="flex min-w-0 items-center gap-2 justify-self-end">
+        {crossLink ? (
+          <Button asChild variant="ghost" className="px-4 text-[0.9375rem]">
+            <Link href={crossLink.href}>{crossLink.label}</Link>
+          </Button>
+        ) : null}
+        {currentAccount
+          ? <AccountSwitcher currentAccount={currentAccount} />
+          : <Skeleton className="size-11 rounded-full" />}
       </div>
     </header>
   );

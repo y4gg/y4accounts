@@ -4,7 +4,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { AccountSwitchBack } from "@/components/account-switch-back";
 import { AuthForm } from "@/components/auth-form";
-import { BrandLetters } from "@/components/brand-mark";
+import { BrandBackdrop } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { enabledSocialProviders } from "@/lib/auth";
@@ -21,20 +21,16 @@ export function AuthShell({ title, description, back, children, footer, after }:
   after?: ReactNode;
 }) {
   return (
-    <div className="grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-1">
-      <div className="flex items-end bg-brand px-4 pt-8 pb-6 sm:px-8 lg:sticky lg:top-0 lg:h-svh lg:p-12">
-        <BrandLetters className="h-12 lg:h-auto lg:w-full lg:max-w-md" />
-      </div>
-      <main className="px-4 py-8 sm:px-8 sm:py-12 lg:grid lg:content-center lg:px-20">
-        <div className="grid w-full max-w-md gap-7">
-          <header className="grid gap-2">
-            {back}
-            <h1 className="text-3xl leading-tight font-extrabold tracking-tight wrap-anywhere sm:text-4xl">{title}</h1>
-            {description ? <p className="leading-relaxed wrap-anywhere text-muted-foreground">{description}</p> : null}
-          </header>
-          {children ? <div className="min-w-0">{children}</div> : null}
-          {footer || after ? <div className="grid gap-3 text-sm">{footer}{after}</div> : null}
-        </div>
+    <div className="isolate flex min-h-svh flex-col bg-brand-accent pt-36 sm:items-center sm:justify-center sm:px-6 sm:py-10 dark:bg-brand">
+      <BrandBackdrop />
+      <main className="grid w-full flex-1 content-start gap-7 rounded-t-2xl bg-card px-5 pt-8 pb-10 sm:max-w-md sm:flex-none sm:rounded-2xl sm:p-9">
+        <header className="grid gap-2">
+          {back}
+          <h1 className="text-3xl leading-[1.1] font-semibold tracking-[-0.03em] wrap-anywhere sm:text-4xl">{title}</h1>
+          {description ? <p className="leading-relaxed wrap-anywhere text-muted-foreground">{description}</p> : null}
+        </header>
+        {children ? <div className="min-w-0">{children}</div> : null}
+        {footer || after ? <div className="grid justify-items-start gap-2 text-sm">{footer}{after}</div> : null}
       </main>
     </div>
   );
@@ -56,7 +52,7 @@ export function AuthErrorScreen({ title, description, returnTo = "/login", back 
 }) {
   return (
     <AuthShell title={title} description={description} back={back}>
-      <Button asChild className="h-11 w-full">
+      <Button asChild size="lg" className="w-full">
         <Link href={returnTo}>{returnLabels[returnTo]}</Link>
       </Button>
     </AuthShell>
@@ -101,18 +97,18 @@ function AuthPageSkeleton({ mode }: Pick<AuthPageProps, "mode">) {
         {(isRegister ? ["w-17", "w-23", "w-32", "w-16"] : ["w-40"]).map((width) => (
           <div key={width} className="grid gap-2">
             <div className="grid h-5.5 content-center"><Skeleton className={`h-3.5 ${width}`} /></div>
-            <Skeleton className="h-11 rounded-md" />
+            <Skeleton className="h-12 rounded-md" />
           </div>
         ))}
         <div className="grid gap-2">
-          <Skeleton className="h-11 rounded-md" />
-          {!isRegister ? <Skeleton className="h-11 rounded-md" /> : null}
+          <Skeleton className="h-12 rounded-full" />
+          {!isRegister ? <Skeleton className="h-12 rounded-full" /> : null}
         </div>
         {enabledSocialProviders.length ? (
           <div className="grid gap-3 pt-2">
             <div className="grid h-5 content-center"><Skeleton className="h-3 w-28" /></div>
             <div className="grid grid-flow-col auto-cols-fr gap-2">
-              {enabledSocialProviders.map((provider) => <Skeleton key={provider} className="h-11 rounded-md" />)}
+              {enabledSocialProviders.map((provider) => <Skeleton key={provider} className="h-12 rounded-full" />)}
             </div>
           </div>
         ) : null}
@@ -150,7 +146,7 @@ async function AuthPageContent({ mode, searchParams }: AuthPageProps) {
       footer={(
         <p className="text-muted-foreground">
           {isRegister ? "Already have an account? " : "New to y4? "}
-          <Link className="focus-ring rounded-sm font-semibold text-foreground underline underline-offset-4" href={otherLink}>
+          <Link className="focus-ring rounded-sm font-medium text-foreground underline underline-offset-4" href={otherLink}>
             {isRegister ? "Sign in" : "Create an account"}
           </Link>
         </p>

@@ -7,7 +7,7 @@ import { updateApplicationAction } from "@/app/admin/actions";
 import { ApplicationFormFields } from "@/components/application-form-fields";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
+import { Section, SectionHeader } from "@/components/ui/section";
 import type { ApplicationSummary } from "@/lib/db/schema";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
@@ -37,21 +37,18 @@ export function AdminApplicationSettings({ application }: { application: Applica
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-9">
       {feedback ? (
         <Alert role={feedback.error ? "alert" : "status"} variant={feedback.error ? "destructive" : "default"}>
           <AlertDescription>{feedback.message}</AlertDescription>
         </Alert>
       ) : null}
-      <div>
+      <div className="grid gap-9">
         <Section>
-          <SectionHeader>
-            <SectionTitle><h2>Registration</h2></SectionTitle>
-            <SectionDescription>Update the registration details. Changes apply to new sign-ins.</SectionDescription>
-          </SectionHeader>
-          <SectionContent>
-            <form id="admin-application-settings" className="grid gap-4" onSubmit={submit}>
-              <fieldset disabled={pending} className="grid min-w-0 gap-4">
+          <SectionHeader title="Registration" description="Update the registration details. Changes apply to new sign-ins." />
+          <div className="segments">
+            <form id="admin-application-settings" className="grid gap-6 py-5!" onSubmit={submit}>
+              <fieldset disabled={pending} className="grid min-w-0 gap-5">
                 <ApplicationFormFields app={application} />
               </fieldset>
               <div className="flex flex-wrap items-center gap-2">
@@ -59,14 +56,12 @@ export function AdminApplicationSettings({ application }: { application: Applica
                 <Button type="button" variant="outline" disabled={pending} onClick={() => router.push("/admin/applications")}>Cancel</Button>
               </div>
             </form>
-          </SectionContent>
+          </div>
         </Section>
         <Section>
-          <SectionHeader>
-            <SectionTitle><h2>Application details</h2></SectionTitle>
-          </SectionHeader>
-          <SectionContent>
-            <dl className="grid gap-3 text-sm">
+          <SectionHeader title="Application details" />
+          <div className="segments">
+            <dl className="grid gap-3">
               <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
                 <dt className="text-muted-foreground">Client ID</dt>
                 <dd className="min-w-0 wrap-anywhere font-mono">{application.clientId}</dd>
@@ -80,7 +75,7 @@ export function AdminApplicationSettings({ application }: { application: Applica
                 <dd>{application.restricted ? "Restricted accounts" : "All Y4 accounts"}</dd>
               </div>
             </dl>
-          </SectionContent>
+          </div>
         </Section>
       </div>
     </div>

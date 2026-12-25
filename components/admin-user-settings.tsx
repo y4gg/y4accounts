@@ -6,10 +6,10 @@ import { manageUserAction } from "@/app/admin/users/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Section, SectionContent, SectionDescription, SectionHeader, SectionTitle } from "@/components/ui/section";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Section, SectionHeader, SettingRow } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { UsernameField } from "@/components/username-field";
 import type { AccountRole } from "@/lib/account-policy";
@@ -49,14 +49,12 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-9">
       {feedback ? <Alert role={feedback.error ? "alert" : "status"} variant={feedback.error ? "destructive" : "default"}><AlertDescription>{feedback.message}</AlertDescription></Alert> : null}
-      <div>
+      <div className="grid gap-9">
         <Section>
-          <SectionHeader>
-            <SectionTitle><h2>Profile</h2></SectionTitle>
-          </SectionHeader>
-          <SectionContent className="grid gap-4">
+          <SectionHeader title="Profile" />
+          <div className="segments"><div className="grid gap-5 py-5!">
             <form id="admin-user-profile" className="grid gap-4" onSubmit={(event) => submit(event, "profile", "Profile saved.")}>
               <div className="grid gap-2">
                 <Label htmlFor="admin-user-name">Full name</Label>
@@ -84,43 +82,37 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                 />
               ) : null}
             </div>
-          </SectionContent>
+          </div></div>
         </Section>
         <Section>
-          <SectionHeader>
-            <SectionTitle><h2>Access and sign-in</h2></SectionTitle>
-            {isSelf ? <SectionDescription>Another administrator can change your access settings.</SectionDescription> : null}
-          </SectionHeader>
-          <SectionContent>
+          <SectionHeader title="Access and sign-in" description={isSelf ? "Another administrator can change your access settings." : undefined} />
+          <div className="segments"><div className="py-5!">
             <form className="grid gap-4" onSubmit={(event) => submit(event, "access", "Access settings saved.")}>
               <fieldset className="grid min-w-0 gap-4" disabled={isSelf || pending}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <Label htmlFor="admin-user-role">Role</Label>
+                  <Label htmlFor="admin-user-role" className="text-base">Role</Label>
                   <select className={`${selectClassName} w-full max-w-48`} id="admin-user-role" name="role" key={role} defaultValue={role}>
                     <option value="user">User</option>
                     <option value="developer">Developer</option>
                     <option value="admin">Administrator</option>
                   </select>
                 </div>
-                <div className="divide-y border-y">
-                  <div className="flex items-center gap-2.5 py-2.5">
-                    <Checkbox id="admin-username-locked" name="usernameLocked" defaultChecked={user.usernameLocked} />
-                    <Label htmlFor="admin-username-locked" className="leading-snug">Lock username editing</Label>
-                  </div>
-                  <div className="flex items-center gap-2.5 py-2.5">
-                    <Checkbox id="admin-profile-locked" name="profileLocked" defaultChecked={user.profileLocked} />
-                    <Label htmlFor="admin-profile-locked" className="leading-snug">Lock profile editing</Label>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <Checkbox id="admin-two-factor-required" name="twoFactorRequired" defaultChecked={user.twoFactorRequired} aria-describedby="admin-two-factor-help" />
-                      <Label htmlFor="admin-two-factor-required" className="leading-snug">Require two-factor authentication</Label>
+                {[
+                  { id: "admin-username-locked", name: "usernameLocked", label: "Lock username editing", checked: user.usernameLocked },
+                  { id: "admin-profile-locked", name: "profileLocked", label: "Lock profile editing", checked: user.profileLocked },
+                  {
+                    id: "admin-two-factor-required", name: "twoFactorRequired", label: "Require two-factor authentication", checked: user.twoFactorRequired,
+                    help: user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll.",
+                  },
+                ].map(({ id, name, label, checked, help }) => (
+                  <div key={id} className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <Label htmlFor={id} className="text-base">{label}</Label>
+                      {help ? <p id={`${id}-help`} className="text-sm text-muted-foreground">{help}</p> : null}
                     </div>
-                    <p id="admin-two-factor-help" className="ms-auto text-end text-sm text-muted-foreground">
-                      {user.twoFactorEnabled ? "User enrolled." : "The user will be prompted to enroll."}
-                    </p>
+                    <Switch id={id} name={name} defaultChecked={checked} aria-describedby={help ? `${id}-help` : undefined} />
                   </div>
-                </div>
+                ))}
               </fieldset>
               {!isSelf ? (
                 <>
@@ -129,12 +121,12 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                 </>
               ) : null}
             </form>
-          </SectionContent>
+          </div></div>
         </Section>
         <Section>
-          <SectionHeader><SectionTitle><h2>Account activity</h2></SectionTitle></SectionHeader>
-          <SectionContent className="grid gap-4">
-            <dl className="grid gap-2 text-sm">
+          <SectionHeader title="Account activity" />
+          <div className="segments"><div className="grid gap-5 py-5!">
+            <dl className="grid gap-2">
               <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]"><dt className="text-muted-foreground">Joined</dt><dd>{dateFormat.format(user.createdAt)}</dd></div>
               <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]"><dt className="text-muted-foreground">Last sign-in method</dt><dd className="min-w-0 wrap-anywhere capitalize">{user.lastLoginMethod ?? "Unknown"}</dd></div>
               <div className="grid gap-x-4 sm:grid-cols-[12rem_minmax(0,1fr)]"><dt className="text-muted-foreground">Active sessions</dt><dd className="tabular-nums">{user.activeSessions}</dd></div>
@@ -149,19 +141,18 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                 onConfirm={(data) => save("revoke", data, "Sessions revoked.")}
               />
             ) : null}
-          </SectionContent>
+          </div></div>
         </Section>
-        <Section>
-          <SectionHeader>
-            <SectionTitle><h2>{banned ? "Account banned" : "Account status"}</h2></SectionTitle>
-            <SectionDescription>
-              {banned
+        <section className="segments">
+          <SettingRow
+            title={<h2>{banned ? "Account banned" : "Account status"}</h2>}
+            detail={<>
+              <p>{banned
                 ? user.banExpires ? `Banned until ${dateTimeFormat.format(user.banExpires)} UTC.` : "Permanently banned."
-                : "This account can sign in."}
-            </SectionDescription>
-          </SectionHeader>
-          <SectionContent className="grid justify-items-start gap-4">
-            {banned && user.banReason ? <p className="wrap-anywhere whitespace-pre-wrap">{user.banReason}</p> : null}
+                : "This account can sign in."}</p>
+              {banned && user.banReason ? <p className="mt-1 whitespace-pre-wrap">{user.banReason}</p> : null}
+            </>}
+          >
             {isSelf ? null : banned ? (
               <AccountActionDialog
                 trigger={<Button type="button" variant="outline">Unban user</Button>}
@@ -196,8 +187,8 @@ export function AdminUserSettings({ user, role, isSelf, banned }: {
                 </div>
               </AccountActionDialog>
             )}
-          </SectionContent>
-        </Section>
+          </SettingRow>
+        </section>
       </div>
     </div>
   );

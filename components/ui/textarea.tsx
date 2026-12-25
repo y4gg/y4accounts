@@ -6,7 +6,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
     <textarea
       data-slot="textarea"
       className={cn(
-        "field focus-ring flex field-sizing-content min-h-20 placeholder:text-muted-foreground",
+        "field focus-ring flex field-sizing-content min-h-24 placeholder:text-muted-foreground",
         className
       )}
       {...props}

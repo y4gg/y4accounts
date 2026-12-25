@@ -1,8 +1,9 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageHeading } from "@/components/page-layout";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,12 +20,8 @@ const filters = [
   { value: "2fa", label: "2FA required" },
 ] as const;
 
-const directoryClassName = "@container/users";
-const directorySearchClassName = "grid items-end gap-3 pb-6 @lg/users:grid-cols-[minmax(0,1fr)_auto_auto]";
-const directoryColumnsClassName = "grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
-const directoryRowClassName = "grid grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-2 py-4 @3xl/users:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1fr)_1rem]";
-const directoryAccountClassName = "grid min-w-0 gap-0.5 wrap-anywhere leading-snug";
-const directoryChevronClassName = "col-start-2 row-span-2 row-start-1 @3xl/users:col-start-auto @3xl/users:row-span-1 @3xl/users:row-start-auto";
+const directoryRowClassName = "flex items-center gap-4";
+const directoryDetailsClassName = "grid min-w-0 flex-1 gap-x-4 gap-y-2 @xl/page:grid-cols-[minmax(0,1fr)_auto] @xl/page:items-center";
 
 type UsersPageProps = {
   searchParams: Promise<{ q?: string; filter?: string; page?: string }>;
@@ -41,27 +38,12 @@ export default function UsersPage({ searchParams }: UsersPageProps) {
   );
 }
 
-function UserDirectoryColumns() {
-  return (
-    <div aria-hidden="true" className={cn(directoryColumnsClassName, "hidden gap-4 border-b border-input pb-2 text-sm font-semibold text-muted-foreground @3xl/users:grid")}>
-      <span>Account</span><span>Access</span><span>Two-factor authentication</span>
-    </div>
-  );
-}
-
 function UserDirectorySkeleton() {
   return (
-    <div className={directoryClassName}>
-      <div className={directorySearchClassName}>
-        <div className="grid gap-2">
-          <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-40" /></div>
-          <Skeleton className="h-11 rounded-md" />
-        </div>
-        <div className="grid gap-2 @lg/users:w-33">
-          <div className="grid h-5.5 content-center"><Skeleton className="h-3.5 w-22" /></div>
-          <Skeleton className="h-11 rounded-md" />
-        </div>
-        <Skeleton className="h-11 w-18 rounded-md" />
+    <div className="grid gap-4">
+      <Skeleton className="h-14 rounded-full" />
+      <div className="flex flex-wrap gap-2">
+        {["w-28", "w-20", "w-30", "w-29"].map((width) => <Skeleton key={width} className={`h-9 rounded-full ${width}`} />)}
       </div>
       <UserDirectoryResultsSkeleton />
     </div>
@@ -72,19 +54,14 @@ function UserDirectoryResultsSkeleton() {
   return (
     <>
       <LoadingStatus>Loading users…</LoadingStatus>
-      <UserDirectoryColumns />
-      <ul aria-hidden="true" className="divide-y">
+      <ul aria-hidden="true" className="segments">
         {["w-23", "w-30", "w-26"].map((width) => (
           <li key={width} className={directoryRowClassName}>
-            <div className={directoryAccountClassName}>
-              <span className="grid h-lh items-center"><Skeleton className={`h-3.5 ${width}`} /></span>
+            <Skeleton className="size-11 rounded-full" />
+            <div className="min-w-0 flex-1">
+              <span className="grid h-lh items-center"><Skeleton className={`h-4 ${width}`} /></span>
               <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-44" /></span>
             </div>
-            <div className="flex items-center gap-3 @3xl/users:contents">
-              <Skeleton className="h-5.5 w-11" />
-              <Skeleton className="h-3 w-20 shrink" />
-            </div>
-            <ChevronRight className={cn(directoryChevronClassName, "size-4 text-muted-foreground/50")} />
           </li>
         ))}
       </ul>
@@ -99,20 +76,27 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
   const pageNumber = typeof params.page === "string" ? Number(params.page) : 1;
   const page = Number.isSafeInteger(pageNumber) && pageNumber > 0 ? pageNumber : 1;
   return (
-    <div className={directoryClassName}>
-      <form action="/admin/users" className={directorySearchClassName}>
-        <div className="grid gap-2">
-          <Label htmlFor="user-search">Name, username, or email</Label>
-          <Input id="user-search" type="search" name="q" defaultValue={query} maxLength={200} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="user-filter">Account status</Label>
-          <select id="user-filter" className="field focus-ring" name="filter" defaultValue={filter}>
-            {filters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </div>
-        <Button className="justify-self-start" type="submit">Search</Button>
+    <div className="grid gap-4">
+      <form action="/admin/users" role="search" className="relative">
+        <Label htmlFor="user-search" className="sr-only">Name, username, or email</Label>
+        <Input id="user-search" type="search" name="q" defaultValue={query} maxLength={200} placeholder="Name, username, or email" className="h-14 rounded-full bg-card ps-6 pe-16" />
+        {filter ? <input type="hidden" name="filter" value={filter} /> : null}
+        <Button type="submit" size="icon" className="absolute top-1.5 right-1.5 size-11" aria-label="Search">
+          <Search className="size-5" aria-hidden="true" />
+        </Button>
       </form>
+      <nav aria-label="Account status" className="flex flex-wrap gap-2">
+        {filters.map(({ value, label }) => (
+          <Link
+            key={value}
+            href={directoryLink({ query, filter: value })}
+            aria-current={value === filter ? "true" : undefined}
+            className="focus-ring rounded-full bg-tonal px-4 py-1.5 text-sm leading-6 font-medium transition-colors hover:bg-tonal-hover aria-[current=true]:bg-primary aria-[current=true]:text-primary-foreground"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
       <Suspense fallback={<UserDirectoryResultsSkeleton />}>
         <UserDirectoryResults query={query} filter={filter} page={page} />
       </Suspense>
@@ -120,60 +104,60 @@ async function UserDirectory({ searchParams }: UsersPageProps) {
   );
 }
 
+function directoryLink({ query, filter, page = 1 }: { query: string; filter: string; page?: number }) {
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (filter) params.set("filter", filter);
+  if (page > 1) params.set("page", String(page));
+  return `/admin/users${params.size ? `?${params}` : ""}`;
+}
+
 async function UserDirectoryResults({ query, filter, page }: Parameters<typeof listAdminUsers>[0]) {
   const { users, hasNextPage } = await listAdminUsers({ query, filter, page });
   const now = Date.now();
 
-  function pageLink(value: number) {
-    const params = new URLSearchParams();
-    if (query) params.set("q", query);
-    if (filter) params.set("filter", filter);
-    if (value > 1) params.set("page", String(value));
-    return `/admin/users${params.size ? `?${params}` : ""}`;
-  }
+  const pageLink = (value: number) => directoryLink({ query, filter, page: value });
 
   return (
     <>
       {users.length ? (
-        <>
-          <UserDirectoryColumns />
-          <ul className="divide-y">
-            {users.map((entry) => (
-              <li key={entry.id}>
-                <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "focus-ring group hover:bg-muted")}>
-                  <span className={directoryAccountClassName}>
+        <ul className="segments">
+          {users.map((entry) => (
+            <li key={entry.id} className="p-0!">
+              <Link href={`/admin/users/${encodeURIComponent(entry.id)}`} className={cn(directoryRowClassName, "focus-ring group rounded-[inherit] px-5 py-4 transition-colors hover:bg-tonal-subtle")}>
+                <Avatar aria-hidden="true" className="size-11">
+                  <AvatarFallback className="text-base">{(entry.name || entry.email).slice(0, 1).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <span className={directoryDetailsClassName}>
+                  <span className="grid min-w-0 leading-snug wrap-anywhere">
                     <span>
-                      <span className="font-semibold group-hover:underline">{entry.name}</span>{" "}
+                      <span className="font-medium">{entry.name}</span>{" "}
                       <span className="text-sm text-muted-foreground">{entry.username}</span>
                     </span>
                     <span className="text-sm text-muted-foreground">{entry.email}</span>
                   </span>
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-2 @3xl/users:contents">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-sm">{accountRoleLabels[getAccountRole(entry.role)]}</span>
-                      {!entry.emailVerified ? <Badge variant="secondary">Email unverified</Badge> : null}
-                      {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
-                      {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
-                      {entry.usernameLocked ? <Badge variant="outline">Username locked</Badge> : null}
-                    </span>
-                    <span className="text-sm leading-snug text-muted-foreground">
-                      {entry.twoFactorRequired
-                        ? entry.twoFactorEnabled ? "2FA required (enrolled)" : "2FA required (setup pending)"
-                        : entry.twoFactorEnabled ? "2FA enabled" : "2FA off"}
-                    </span>
+                  <span className="flex flex-wrap items-center gap-1.5 @xl/page:max-w-72 @xl/page:justify-end">
+                    {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
+                    {getAccountRole(entry.role) !== "user" ? <Badge variant="secondary">{accountRoleLabels[getAccountRole(entry.role)]}</Badge> : null}
+                    {!entry.emailVerified ? <Badge variant="outline">Email unverified</Badge> : null}
+                    {entry.profileLocked ? <Badge variant="outline">Profile locked</Badge> : null}
+                    {entry.usernameLocked ? <Badge variant="outline">Username locked</Badge> : null}
+                    {entry.twoFactorRequired
+                      ? <Badge variant="outline">{entry.twoFactorEnabled ? "2FA required" : "2FA setup pending"}</Badge>
+                      : entry.twoFactorEnabled ? <Badge variant="outline">2FA on</Badge> : null}
                   </span>
-                  <ChevronRight className={cn(directoryChevronClassName, "size-4 text-muted-foreground")} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : (
-        <p className="border-t py-6 text-muted-foreground">{query || filter || page > 1 ? "No users match this search." : "No users have registered yet."}</p>
+        <div className="segments"><p className="text-muted-foreground">{query || filter || page > 1 ? "No users match this search." : "No users have registered yet."}</p></div>
       )}
 
       {page > 1 || hasNextPage ? (
-        <nav aria-label="User directory pages" className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+        <nav aria-label="User directory pages" className="flex flex-wrap items-center justify-between gap-2">
           {page > 1 ? <Button asChild variant="outline"><Link href={pageLink(page - 1)}><ChevronLeft aria-hidden="true" /> Previous</Link></Button> : <span />}
           <span className="text-sm text-muted-foreground">Page {page}</span>
           {hasNextPage ? <Button asChild variant="outline"><Link href={pageLink(page + 1)}>Next <ChevronRight aria-hidden="true" /></Link></Button> : <span />}

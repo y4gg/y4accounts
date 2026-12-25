@@ -2,12 +2,13 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --font-sans: var(--font-madefor-text);
-  --font-heading: var(--font-madefor-display);
+  --font-sans: var(--font-host-grotesk);
   --font-mono: var(--font-geist-mono);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) * 1.4);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -25,6 +26,10 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-tonal: var(--tonal);
+  --color-tonal-hover: var(--tonal-hover);
+  --color-tonal-subtle: var(--tonal-subtle);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -33,14 +38,14 @@
 
 :root {
   color-scheme: light dark;
-  --radius: 0.375rem;
 
   /* The three logo colors. They stay the same in light and dark mode. */
   --brand: #30354d;
   --brand-foreground: #f8f6ff;
   --brand-accent: #d9d4ff;
+  --brand-accent-hover: #c8c1fb;
 
-  --background: #ffffff;
+  --background: #f3f2f9;
   --foreground: #1f2336;
   --card: #ffffff;
   --card-foreground: var(--foreground);
@@ -48,40 +53,47 @@
   --popover-foreground: var(--foreground);
   --primary: var(--brand);
   --primary-foreground: #ffffff;
-  --primary-hover: #1f2336;
+  --primary-hover: #424967;
   --secondary: var(--brand-accent);
   --secondary-foreground: var(--foreground);
-  --secondary-hover: #c8c1fb;
-  --muted: #f3f2fa;
+  --secondary-hover: var(--brand-accent-hover);
+  --muted: #edecf6;
   --muted-foreground: #585d78;
-  --accent: #eceaf9;
+  --accent: #e9e7f5;
   --accent-foreground: var(--foreground);
-  --border: #dcdde9;
+  --border: #e2e1ee;
   --input: #8287a3;
   --ring: #6256c9;
+  /* Translucent fills for quiet controls, so they work on the page and on tiles. */
+  --tonal: #4a3fb017;
+  --tonal-hover: #4a3fb02b;
+  --tonal-subtle: #4a3fb00d;
   --success: #12654b;
   --destructive: #a92739;
   --destructive-foreground: #ffffff;
   --danger-surface: #fdecef;
-  --scrim: #1f233699;
+  --scrim: #1f233666;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #171a28;
+    --background: #12141e;
     --foreground: #f1f0fa;
-    --card: #212538;
+    --card: #1e2130;
     --primary: var(--brand-accent);
     --primary-foreground: #1f2336;
     --primary-hover: #f1efff;
     --secondary: #3f4566;
     --secondary-hover: #4d547a;
-    --muted: #212538;
+    --muted: #272b3d;
     --muted-foreground: #b1b5cd;
-    --accent: #2c3149;
-    --border: #353a54;
+    --accent: #2e3349;
+    --border: #2e3349;
     --input: #767c9d;
     --ring: #b3aaff;
+    --tonal: #d9d4ff17;
+    --tonal-hover: #d9d4ff2b;
+    --tonal-subtle: #d9d4ff0d;
     --success: #88ddbb;
     --destructive: #ffa7b1;
     --destructive-foreground: #3a1119;
@@ -103,12 +115,6 @@
     @apply text-base leading-relaxed text-foreground;
   }
 
-  h1,
-  h2,
-  h3 {
-    @apply font-heading;
-  }
-
   button:not(:disabled),
   [role="menuitem"]:not([data-disabled]) {
     cursor: pointer;
@@ -118,19 +124,50 @@
 @layer components {
   /* Shared by inputs, textareas, and native selects. */
   .field {
-    @apply min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-base;
+    @apply min-h-12 w-full min-w-0 rounded-md border border-foreground/10 bg-tonal-subtle px-4 py-2.5 text-base transition-colors;
   }
 
-  .field:read-only:not(select) {
-    @apply bg-muted;
+  .field:hover:not(:disabled, :read-only) {
+    @apply border-foreground/25;
+  }
+
+  select.field {
+    appearance: none;
+    padding-inline-end: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23858aa6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 1rem center;
+    background-repeat: no-repeat;
+  }
+
+  select.field option {
+    @apply bg-card text-foreground;
   }
 
   .field:disabled {
-    @apply cursor-not-allowed border-border bg-muted text-muted-foreground;
+    @apply cursor-not-allowed text-muted-foreground opacity-70;
   }
 
   .field[aria-invalid="true"] {
     @apply border-destructive bg-(--danger-surface);
+  }
+
+  /* A list split into tiles. Only the outer corners are fully rounded, so the tiles read as one group. */
+  .segments {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  .segments > * {
+    @apply rounded-sm bg-card px-5 py-4;
+  }
+
+  .segments > :first-child {
+    @apply rounded-t-xl;
+  }
+
+  .segments > :last-child {
+    @apply rounded-b-xl;
   }
 
   .skeleton {
@@ -155,7 +192,7 @@
 }
 
 .bg-brand .focus-ring:focus-visible {
-  outline-color: var(--brand-accent);
+  outline-color: var(--brand-foreground);
 }
 
 @keyframes skeleton-pulse {
