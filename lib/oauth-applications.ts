@@ -46,8 +46,8 @@ export function readApplicationDetails(formData: FormData, allowWildcards = true
   const skipConsent = formData.has("skipConsent");
   const tokenEndpointAuthMethod = formData.get("tokenEndpointAuthMethod") ?? undefined;
 
-  if (!name || name.length > 120 || !description || description.length > 1000) {
-    return { ok: false as const, error: "Add a name up to 120 characters and a description up to 1,000 characters." };
+  if (!name || name.length > 120 || description.length > 1000) {
+    return { ok: false as const, error: "Add a name up to 120 characters. Descriptions can be up to 1,000 characters." };
   }
   if (websiteUrl && (websiteUrl.length > 2048 || !isAllowedApplicationUrl(websiteUrl, "website", false))) {
     return { ok: false as const, error: "Enter a valid HTTPS website URL without credentials or fragments." };

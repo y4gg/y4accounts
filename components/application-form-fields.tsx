@@ -62,8 +62,8 @@ export function ApplicationFormFields({ app, developer = false }: {
         <Input id="app-name" name="name" defaultValue={app?.name ?? ""} maxLength={120} required />
       </div>
       <div className="grid gap-2">
-        <Label htmlFor="app-description">Description</Label>
-        <Textarea id="app-description" name="description" defaultValue={app?.metadata?.description ?? ""} placeholder="What is this app for?" className="resize-y" maxLength={1000} required />
+        <Label htmlFor="app-description">Description <span className="text-muted-foreground">(optional)</span></Label>
+        <Textarea id="app-description" name="description" defaultValue={app?.metadata?.description ?? ""} placeholder="What is this app for?" className="resize-y" maxLength={1000} />
       </div>
       <div className="grid gap-2">
         <Label htmlFor="app-website">Website URL <span className="text-muted-foreground">(optional)</span></Label>
