@@ -75,7 +75,7 @@ Let your OIDC library generate and validate `state` and `nonce` and verify the I
 
 UserInfo includes `preferred_username` when the user grants the `profile` scope or approves that individual claim. Usernames can change.
 
-`https://*.preview.example.com/auth/callback` matches one subdomain label under `preview.example.com`. `https://app.example.com/auth/*` matches paths starting with `/auth/`. You can combine both forms. The scheme, port, and query string match the registered pattern.
+`https://*.preview.example.com/auth/callback` matches one subdomain label under `preview.example.com`. `https://preview-*.example.com/auth/callback` matches a single label that starts with `preview-`, such as `preview-42.example.com`. `https://app.example.com/auth/*` matches paths starting with `/auth/`. You can combine both forms. The scheme, port, and query string match the registered pattern.
 
 To develop locally, use your local `BETTER_AUTH_URL` as the issuer. An HTTP loopback issuer accepts HTTP loopback callbacks on a registered port. Deployed HTTPS issuers require HTTPS callbacks.
 

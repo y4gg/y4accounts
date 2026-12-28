@@ -25,14 +25,16 @@ function readWildcardCallback(value: string) {
   if (!parsed) return null;
 
   const { url, authority, query } = parsed;
-  const wildcardHost = authority.startsWith("*.");
+  const wildcardHost = authority.split(".")[0].includes("*");
   const wildcardPath = url.pathname.endsWith("/*");
   const wildcardCount = Number(wildcardHost) + Number(wildcardPath);
   if (!wildcardCount || value.split("*").length !== wildcardCount + 1) return null;
 
   if (wildcardHost) {
-    const domain = url.hostname.slice(2);
-    if (url.protocol !== "https:" || !url.hostname.startsWith("*.") ||
+    const [label, ...parents] = url.hostname.split(".");
+    const domain = parents.join(".");
+    // The wildcard can sit beside literal text, as in preview-*, but the whole label must stay valid DNS.
+    if (url.protocol !== "https:" || !label.includes("*") || !dnsLabel.test(label.replace("*", "a")) ||
         !domain.split(".").every((label) => dnsLabel.test(label)) ||
         !getDomain(domain, { allowPrivateDomains: true, extractHostname: false })) return null;
   } else if (url.hostname.includes("*")) {
@@ -60,8 +62,12 @@ export function validateApplicationRedirectUri(redirectUri: string, registeredUr
     if (protocol !== pattern.url.protocol || port !== pattern.url.port || requested.query !== pattern.query) return false;
 
     if (pattern.wildcardHost) {
-      const suffix = pattern.url.hostname.slice(1);
-      if (!hostname.endsWith(suffix) || !dnsLabel.test(hostname.slice(0, -suffix.length))) return false;
+      const [prefix, suffix] = pattern.url.hostname.split("*");
+      const label = hostname.split(".")[0];
+      // The length check stops the prefix and suffix from overlapping and makes * match at least one character.
+      if (hostname.length <= prefix.length + suffix.length || !hostname.startsWith(prefix) ||
+          !hostname.endsWith(suffix) || !dnsLabel.test(label) ||
+          hostname.slice(label.length) !== suffix.slice(suffix.indexOf("."))) return false;
     } else if (hostname !== pattern.url.hostname) {
       return false;
     }
