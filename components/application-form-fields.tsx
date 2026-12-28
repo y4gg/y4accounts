@@ -83,7 +83,7 @@ export function ApplicationFormFields({ app, developer = false }: {
         />
         <p id="app-callbacks-help" className="text-sm text-muted-foreground">
           {developer ? "Enter one exact callback URL per line." : (
-            <>Enter one URL per line. Use <code>*.example.com</code> for one subdomain label or <code>/auth/*</code> for a path prefix.</>
+            <>Enter one URL per line. Use <code>*.example.com</code> or <code>preview-*.example.com</code> for one subdomain label, or <code>/auth/*</code> for a path prefix.</>
           )}
         </p>
       </div>
