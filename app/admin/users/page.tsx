@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { accountRoleLabels, getAccountRole, isAccountBanned } from "@/lib/account-policy";
-import { listAdminUsers } from "@/lib/admin-users";
+import { adminUserPageSize, listAdminUsers } from "@/lib/admin-users";
 import { cn } from "@/lib/utils";
 
 const filters = [
@@ -19,6 +19,8 @@ const filters = [
   { value: "locked", label: "Profile locked" },
   { value: "2fa", label: "2FA required" },
 ] as const;
+
+const skeletonNameWidths = ["w-23", "w-30", "w-26"];
 
 const directoryRowClassName = "flex items-center gap-4";
 const directoryDetailsClassName = "grid min-w-0 flex-1 gap-x-4 gap-y-2 @xl/page:grid-cols-[minmax(0,1fr)_auto] @xl/page:items-center";
@@ -54,12 +56,12 @@ function UserDirectoryResultsSkeleton() {
   return (
     <>
       <LoadingStatus>Loading users…</LoadingStatus>
-      <ul aria-hidden="true" className="segments">
-        {["w-23", "w-30", "w-26"].map((width) => (
-          <li key={width} className={directoryRowClassName}>
+      <ul aria-hidden="true" className="segments max-h-svh overflow-hidden">
+        {Array.from({ length: adminUserPageSize }, (_, index) => (
+          <li key={index} className={directoryRowClassName}>
             <Skeleton className="size-11 rounded-full" />
-            <div className="min-w-0 flex-1">
-              <span className="grid h-lh items-center"><Skeleton className={`h-4 ${width}`} /></span>
+            <div className="min-w-0 flex-1 leading-snug">
+              <span className="grid h-lh items-center"><Skeleton className={`h-4 ${skeletonNameWidths[index % skeletonNameWidths.length]}`} /></span>
               <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-44" /></span>
             </div>
           </li>
@@ -136,7 +138,7 @@ async function UserDirectoryResults({ query, filter, page }: Parameters<typeof l
                     </span>
                     <span className="text-sm text-muted-foreground">{entry.email}</span>
                   </span>
-                  <span className="flex flex-wrap items-center gap-1.5 @xl/page:max-w-72 @xl/page:justify-end">
+                  <span className="flex flex-wrap items-center gap-1.5 empty:hidden @xl/page:max-w-72 @xl/page:justify-end">
                     {isAccountBanned(entry, now) ? <Badge variant="destructive">Banned</Badge> : null}
                     {getAccountRole(entry.role) !== "user" ? <Badge variant="secondary">{accountRoleLabels[getAccountRole(entry.role)]}</Badge> : null}
                     {!entry.emailVerified ? <Badge variant="outline">Email unverified</Badge> : null}

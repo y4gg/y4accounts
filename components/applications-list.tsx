@@ -9,6 +9,10 @@ import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 
 export const overviewApplicationLimit = 4;
 
+// The full list has no maximum, so its skeleton renders enough rows to fill a tall screen.
+const fullListSkeletonRows = 12;
+const developerSkeletonRows = 2;
+
 const skeletonNameWidths = ["w-28", "w-36", "w-24", "w-32"];
 
 export const applicationMetadataClassName = "mt-4 grid grid-cols-1 gap-x-8 gap-y-3 wrap-anywhere text-sm sm:ps-16 @md/applications:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]";
@@ -31,7 +35,7 @@ export function ApplicationsList({ compact, developerAction, children }: {
 }
 
 export function ApplicationsSkeleton({ compact, developer }: { compact?: boolean; developer?: boolean }) {
-  const rowCount = compact ? overviewApplicationLimit : 2;
+  const rowCount = compact ? overviewApplicationLimit : developer ? developerSkeletonRows : fullListSkeletonRows;
   const actionSkeleton = <Skeleton className="h-11 w-44 rounded-full" />;
 
   return (
@@ -39,7 +43,7 @@ export function ApplicationsSkeleton({ compact, developer }: { compact?: boolean
       {!compact && !developer ? <PageHeading title="Applications" action={actionSkeleton} /> : null}
       <ApplicationsList compact={compact} developerAction={developer ? actionSkeleton : undefined}>
         <LoadingStatus>{developer ? "Loading clients…" : "Loading applications…"}</LoadingStatus>
-        <ul aria-hidden="true" className="segments">
+        <ul aria-hidden="true" className="segments max-h-svh overflow-hidden">
           {Array.from({ length: rowCount }, (_, index) => (
             <li key={index}>
               <div className="flex items-center gap-4">
