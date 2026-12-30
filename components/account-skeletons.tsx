@@ -51,7 +51,7 @@ export function AccountSecuritySkeleton({ providers, twoFactorEnabled }: {
           description="Sign in with your fingerprint, face, or screen lock."
           action={<Skeleton className="h-11 w-32 rounded-full" />}
         />
-        <div className="segments"><div className="grid h-14 items-center"><Skeleton className="h-4 w-36" /></div></div>
+        <PasskeyListSkeleton />
       </Section>
       {providers.length ? (
         <Section>
@@ -105,6 +105,15 @@ export function SessionManagementSkeleton({ recentHours }: { recentHours: number
         action={<Skeleton className="h-11 w-48 rounded-full" />}
       />
     </>
+  );
+}
+
+/** Matches one passkey row, which is as tall as its small button plus the segment padding. */
+export function PasskeyListSkeleton() {
+  return (
+    <div aria-hidden="true" className="segments">
+      <div className="flex min-h-17 items-center"><Skeleton className="h-4 w-28" /></div>
+    </div>
   );
 }
 

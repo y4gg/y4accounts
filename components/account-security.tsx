@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 import { setPasswordAction } from "@/app/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
+import { PasskeyListSkeleton } from "@/components/account-skeletons";
 import { SocialProviderIcon } from "@/components/social-provider-icon";
 import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Section, SectionHeader, SettingRow } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LoadingStatus } from "@/components/ui/skeleton";
 import { authClient, followAuthRedirect } from "@/lib/auth-client";
 import { socialAuthErrorURL, socialProviderNames, type SocialProvider } from "@/lib/social-auth";
 
@@ -179,12 +181,12 @@ function PasskeySettings() {
           </AlertDescription>
         </Alert>
       ) : null}
-      {isPending && !passkeys ? <div className="segments"><p role="status" className="text-muted-foreground">Loading passkeys…</p></div> : null}
-      {passkeys?.length === 0 ? <div className="segments"><p className="text-muted-foreground">No passkeys added.</p></div> : null}
+      {isPending && !passkeys ? <div><LoadingStatus>Loading passkeys…</LoadingStatus><PasskeyListSkeleton /></div> : null}
+      {passkeys?.length === 0 ? <div className="segments"><p className="flex min-h-17 items-center text-muted-foreground">No passkeys added.</p></div> : null}
       {passkeys?.length ? (
         <ul className="segments">
           {passkeys.map(({ id, name }) => (
-            <li key={id} className="flex items-center justify-between gap-3">
+            <li key={id} className="flex min-h-17 items-center justify-between gap-3">
               <span className="min-w-0 font-medium wrap-anywhere">{name || "Passkey"}</span>
               <AccountActionDialog
                 trigger={<Button type="button" variant="ghost" size="sm" aria-label={`Remove ${name || "passkey"}`}>Remove</Button>}
