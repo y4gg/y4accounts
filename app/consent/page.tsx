@@ -54,8 +54,8 @@ export default async function ConsentPage({ searchParams }: { searchParams: Prom
 
   return (
     <AuthShell title={`Share your account information with ${name}?`} description={`Sign in at ${callback.host} with ${session.user.email}.`}>
-      <p className="font-semibold">Information this app is requesting</p>
-      <ul className="mt-2 list-disc space-y-2 wrap-anywhere ps-5 text-muted-foreground">
+      <h2 className="font-medium">Information this app is requesting</h2>
+      <ul className="mt-3 grid list-disc gap-2 rounded-md bg-tonal-subtle py-4 pe-4 ps-9 wrap-anywhere text-muted-foreground">
         {scopes.map((scope) => <li key={scope}>{scopeLabels[scope] ?? scope}</li>)}
         {userInfoClaims.length ? <li>Profile fields ({userInfoClaims.join(", ")})</li> : null}
       </ul>

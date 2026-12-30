@@ -17,7 +17,9 @@ type AuthMode = "login" | "register";
 type EmailAction = "code" | "link" | "reset";
 type AuthStep = "identifier" | "credentials" | EmailAction | "authenticator" | "recovery";
 
-const authActionClassName = "h-auto min-h-11 w-full gap-2 px-4 py-2 text-base whitespace-normal";
+const authActionClassName = "h-auto min-h-12 w-full py-2 whitespace-normal";
+const stepClassName = "animate-in fade-in-0 slide-in-from-right-3 duration-200";
+const codeInputClassName = "h-14 text-center text-2xl font-medium tracking-[0.35em]";
 const emailActions = {
   code: { button: "Send sign-in code", message: "If this address is linked to a Y4 account, a six-digit sign-in code is on its way." },
   link: { button: "Send sign-in link", message: "If this address is linked to a Y4 account, a sign-in link is on its way." },
@@ -190,7 +192,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
     const isRecovery = step === "recovery";
 
     return (
-      <form method="post" className="grid gap-5" onSubmit={(event) => {
+      <form key={step} method="post" className={`grid gap-5 ${stepClassName}`} onSubmit={(event) => {
         event.preventDefault();
         const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
         void authenticate(() => isRecovery
@@ -209,7 +211,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
             inputMode={isRecovery ? "text" : "numeric"}
             pattern={isRecovery ? undefined : "[0-9]{6}"}
             maxLength={isRecovery ? undefined : 6}
-            className="h-11 px-3"
+            className={isRecovery ? undefined : codeInputClassName}
             required
             autoFocus
             disabled={pending !== null}
@@ -243,7 +245,6 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
       </div>
       <Input
         key={editingEmail ? "editable-email" : "selected-email"}
-        className="h-11 px-3"
         id="email"
         name="email"
         type="email"
@@ -264,7 +265,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
     const emailSubmitLabel = pending === "email" ? "Sending email…" : emailActions[emailAction].button;
     const codeSubmitLabel = pending === "form" ? "Verifying…" : "Verify and sign in";
     return (
-      <form method="post" className="grid gap-4" onSubmit={(event) => {
+      <form key={step} method="post" className={`grid gap-5 ${stepClassName}`} onSubmit={(event) => {
         event.preventDefault();
         if (pending !== null) return;
         const formData = new FormData(event.currentTarget);
@@ -288,7 +289,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
         {enteringCode ? (
           <div className="grid gap-2">
             <Label htmlFor="email-sign-in-code">Email code</Label>
-            <Input className="h-11 px-3" id="email-sign-in-code" name="otp" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoFocus required disabled={pending !== null} />
+            <Input className={codeInputClassName} id="email-sign-in-code" name="otp" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoFocus required disabled={pending !== null} />
           </div>
         ) : null}
         {feedback}
@@ -314,12 +315,12 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
   const submitLabel = isRegister ? "Create account" : enteringIdentifier ? "Continue" : "Sign in";
 
   return (
-    <form method="post" className="grid gap-4" onSubmit={handleSubmit}>
+    <form key={step} method="post" className={`grid gap-5 ${stepClassName}`} onSubmit={handleSubmit}>
       {isRegister ? (
         <>
           <div className="grid gap-2">
             <Label htmlFor="name">Your name</Label>
-            <Input className="h-11 px-3" id="name" name="name" placeholder="Ada Lovelace" autoComplete="name" required />
+            <Input id="name" name="name" placeholder="Ada Lovelace" autoComplete="name" required />
           </div>
           {emailField}
           <UsernameField id="register-username" />
@@ -354,7 +355,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
           </div>
           <div className="relative">
             <Input
-              className="h-11 pr-12 pl-3"
+              className="pr-13"
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
@@ -368,7 +369,7 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
             <Button
               variant="ghost"
               size="icon-sm"
-              className="absolute top-1 right-1 size-9 text-muted-foreground"
+              className="absolute top-1.5 right-1.5 size-9 text-muted-foreground"
               type="button"
               aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((visible) => !visible)}
@@ -409,13 +410,16 @@ export function AuthForm({ mode, providers, initialError, startWithPasswordReset
         </div>
       ) : null}
       {providers.length > 0 && (enteringIdentifier || isRegister) ? (
-        <div className="grid gap-2 border-t pt-4">
-          {providers.map((provider) => (
-            <Button key={provider} type="button" variant="outline" className={authActionClassName} disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
-              {pending === provider ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <SocialProviderIcon provider={provider} />}
-              Continue with {socialProviderNames[provider]}
-            </Button>
-          ))}
+        <div role="group" aria-labelledby="social-sign-in" className="grid gap-3 pt-2">
+          <p id="social-sign-in" className="text-sm text-muted-foreground">Or continue with</p>
+          <div className="grid grid-flow-col auto-cols-fr gap-2">
+            {providers.map((provider) => (
+              <Button key={provider} type="button" variant="outline" size="lg" className="min-w-0 px-2" aria-label={`Continue with ${socialProviderNames[provider]}`} disabled={pending !== null} onClick={() => void signInWithProvider(provider)}>
+                {pending === provider ? <LoaderCircle aria-hidden="true" className="animate-spin" /> : <SocialProviderIcon provider={provider} />}
+                {socialProviderNames[provider]}
+              </Button>
+            ))}
+          </div>
         </div>
       ) : null}
     </form>

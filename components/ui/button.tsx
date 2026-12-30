@@ -4,25 +4,25 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button gym-pressable gym-focus inline-flex shrink-0 items-center justify-center rounded-xl border border-transparent bg-clip-padding text-base leading-snug font-semibold whitespace-nowrap outline-none select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
+  "group/button focus-ring inline-flex transition duration-150 active:not-aria-[haspopup]:scale-97 shrink-0 items-center justify-center rounded-full text-base leading-snug font-medium whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
   {
     variants: {
       variant: {
-        default: "gym-action",
-        destructive: "gym-danger",
-        outline: "bg-muted text-foreground shadow-sm hover:bg-card aria-expanded:bg-card",
-        secondary: "gym-secondary aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost: "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline decoration-1 underline-offset-4 hover:text-accent-foreground",
+        default: "bg-primary text-primary-foreground hover:bg-(--primary-hover)",
+        destructive: "bg-(--danger-surface) text-destructive hover:bg-destructive hover:text-(--destructive-foreground)",
+        outline: "bg-tonal text-foreground hover:bg-tonal-hover aria-expanded:bg-tonal-hover",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-(--secondary-hover)",
+        ghost: "text-foreground hover:bg-tonal aria-expanded:bg-tonal",
+        link: "rounded-sm text-sm text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4",
       },
       size: {
-        default: "h-11 gap-2 px-3",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-9 gap-1.5 px-2.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-12 gap-2 px-4 text-base",
+        default: "h-11 gap-2 px-5",
+        xs: "h-6 gap-1 px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-9 gap-1.5 px-4 text-sm [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-12 gap-2 px-6 text-base",
         icon: "size-8",
-        "icon-xs": "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+        "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-7",
         "icon-lg": "size-9",
       },
     },

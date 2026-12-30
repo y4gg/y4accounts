@@ -27,8 +27,8 @@ export function ConsentForm() {
         </Alert>
       ) : null}
       <div className="grid grid-cols-2 gap-3">
-        <Button type="button" variant="outline" disabled={pending} onClick={() => submit(false)}>Cancel</Button>
-        <Button type="button" disabled={pending} onClick={() => submit(true)}>Allow</Button>
+        <Button type="button" size="lg" variant="outline" disabled={pending} onClick={() => submit(false)}>Cancel</Button>
+        <Button type="button" size="lg" disabled={pending} onClick={() => submit(true)}>Allow</Button>
       </div>
     </div>
   );

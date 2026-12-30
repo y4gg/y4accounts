@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { ApplicationSummary } from "@/lib/db/schema";
 
@@ -18,7 +18,7 @@ function ApplicationAccessFields({ app }: { app: ApplicationSummary | null }) {
         <select
           id="app-access"
           name="access"
-          className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base"
+          className="field focus-ring"
           value={restricted ? "restricted" : "open"}
           onChange={(event) => setRestricted(event.target.value === "restricted")}
         >
@@ -93,7 +93,7 @@ export function ApplicationFormFields({ app, developer = false }: {
           <select
             id="app-token-auth-method"
             name="tokenEndpointAuthMethod"
-            className="gym-well gym-focus h-11 min-w-0 rounded-xl px-3 text-base"
+            className="field focus-ring"
             defaultValue={tokenEndpointAuthMethod}
           >
             <option value="client_secret_basic">client_secret_basic (Authorization header)</option>
@@ -103,20 +103,14 @@ export function ApplicationFormFields({ app, developer = false }: {
       ) : null}
       {!developer ? <ApplicationAccessFields app={app} /> : null}
       {!developer ? (
-        <div className="flex items-start gap-2.5">
-          <Checkbox
-            id="app-skip-consent"
-            name="skipConsent"
-            className="mt-0.5"
-            defaultChecked={app?.skipConsent === true}
-            aria-describedby="app-skip-consent-help"
-          />
+        <div className="flex items-center justify-between gap-4">
           <div className="grid gap-0.5">
-            <Label htmlFor="app-skip-consent" className="leading-snug">Skip consent screen</Label>
+            <Label htmlFor="app-skip-consent">Skip consent screen</Label>
             <p id="app-skip-consent-help" className="text-sm text-muted-foreground">
               Let eligible users continue directly to this app.
             </p>
           </div>
+          <Switch id="app-skip-consent" name="skipConsent" defaultChecked={app?.skipConsent === true} aria-describedby="app-skip-consent-help" />
         </div>
       ) : null}
     </>

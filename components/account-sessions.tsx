@@ -1,15 +1,15 @@
 "use client";
 
-import { LogOut, Monitor, Smartphone } from "lucide-react";
+import { Monitor, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { revokeAccountSessions } from "@/app/account/sessions/actions";
 import { AccountActionDialog } from "@/components/account-action-dialog";
-import { SessionManagementCard, SessionRowLayout } from "@/components/account-session-layout";
+import { SessionManagementLayout, SessionRowLayout } from "@/components/account-session-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Section, SectionHeader } from "@/components/ui/section";
 import type { AccountSession } from "@/lib/account-sessions";
 import { authClient } from "@/lib/auth-client";
 
@@ -20,24 +20,16 @@ const sessionDateTime = new Intl.DateTimeFormat("en", {
 
 export function ActiveSessionSummary({ sessions }: { sessions: AccountSession[] }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><h2>Active sessions</h2></CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <ul className="divide-y">
-          {sessions.map((session) => <SessionRow key={session.id} session={session} />)}
-        </ul>
-        <div className="grid border-t pt-2">
-          <Button asChild variant="ghost" className="justify-start gap-3">
-            <Link href="/account/sessions">
-              <Monitor aria-hidden="true" />
-              Manage sessions
-            </Link>
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <Section className="@container/sessions">
+      <SectionHeader title="Active sessions" action={(
+        <Button asChild variant="outline">
+          <Link href="/account/sessions">Manage sessions</Link>
+        </Button>
+      )} />
+      <ul className="segments">
+        {sessions.map((session) => <SessionRow key={session.id} session={session} />)}
+      </ul>
+    </Section>
   );
 }
 
@@ -57,7 +49,7 @@ export function SessionManagement({ sessions, currentSessionId, recentHours }: {
   }
 
   return (
-    <SessionManagementCard
+    <SessionManagementLayout
       recentHours={recentHours}
       rows={sessions.map((session) => (
         <SessionRow key={session.id} session={session} showActivity>
@@ -74,21 +66,21 @@ export function SessionManagement({ sessions, currentSessionId, recentHours }: {
           )}
         </SessionRow>
       ))}
-      footer={(
-        <>
-          {hasOtherSessions ? (
-            <AccountActionDialog
-              trigger={<Button type="button" variant="outline">Sign out other sessions</Button>}
-              title="Sign out other sessions?"
-              description="This will sign out your other devices from Y4 Accounts. You’ll stay signed in here."
-              confirmLabel="Sign out other sessions"
-              pendingLabel="Signing out…"
-              destructive
-              onConfirm={() => signOut("others")}
-            />
-          ) : <p className="text-sm text-muted-foreground">This is your only signed-in session.</p>}
-          <div role="status" className="text-sm text-muted-foreground">{feedback}</div>
-        </>
+      action={hasOtherSessions ? (
+        <AccountActionDialog
+          trigger={<Button type="button" variant="outline">Sign out other sessions</Button>}
+          title="Sign out other sessions?"
+          description="This will sign out your other devices from Y4 Accounts. You’ll stay signed in here."
+          confirmLabel="Sign out other sessions"
+          pendingLabel="Signing out…"
+          destructive
+          onConfirm={() => signOut("others")}
+        />
+      ) : null}
+      feedback={(
+        <p role="status" className="px-1 text-sm text-muted-foreground">
+          {feedback || (hasOtherSessions ? "" : "This is your only signed-in session.")}
+        </p>
       )}
     />
   );
@@ -107,13 +99,13 @@ function SessionRow({ session, showActivity, children }: {
     <SessionRowLayout
       action={children}
       icon={(
-        <span className="gym-icon-tile grid size-8 shrink-0 place-items-center rounded-md">
-          <Icon aria-hidden="true" className="size-4" />
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-tonal">
+          <Icon aria-hidden="true" className="size-5" />
         </span>
       )}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <p className="font-semibold">{device}</p>
+        <p className="font-medium">{device}</p>
         {current ? <Badge variant="secondary">Current</Badge> : null}
         {showActivity && !current && recent ? <Badge variant="secondary">Active</Badge> : null}
       </div>
@@ -152,8 +144,7 @@ function SignOutButton() {
 
   return (
     <div className="grid gap-2">
-      <Button type="button" variant="ghost" onClick={() => void signOut()} disabled={pending}>
-        <LogOut aria-hidden="true" />
+      <Button type="button" variant="outline" onClick={() => void signOut()} disabled={pending}>
         {pending ? "Signing out…" : "Sign out"}
       </Button>
       {error ? <p role="alert" className="max-w-52 text-sm wrap-anywhere text-destructive">{error}</p> : null}

@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { session, user } from "@/lib/db/schema";
 import { requireAdminSession } from "@/lib/session";
 
+export const adminUserPageSize = 25;
+
 const userFields = {
   id: user.id,
   name: user.name,
@@ -36,12 +38,11 @@ export async function listAdminUsers({ query, filter, page }: {
     locked: eq(user.profileLocked, true),
     "2fa": eq(user.twoFactorRequired, true),
   }[filter];
-  const pageSize = 25;
 
   const rows = await db.select(userFields).from(user)
     .where(and(query ? or(ilike(user.name, search), ilike(user.username, search), ilike(user.email, search)) : undefined, condition))
-    .orderBy(desc(user.createdAt), desc(user.id)).limit(pageSize + 1).offset((page - 1) * pageSize);
-  return { users: rows.slice(0, pageSize), hasNextPage: rows.length > pageSize };
+    .orderBy(desc(user.createdAt), desc(user.id)).limit(adminUserPageSize + 1).offset((page - 1) * adminUserPageSize);
+  return { users: rows.slice(0, adminUserPageSize), hasNextPage: rows.length > adminUserPageSize };
 }
 
 export async function getAdminUser(id: string) {

@@ -1,7 +1,7 @@
-import { Activity, ArrowUpRight, Users, type LucideIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 
-import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -11,49 +11,46 @@ type OverviewStatsProps = {
   applicationCount: Promise<number | null>;
 };
 
+const tileClassName = "relative grid content-between min-h-32 gap-4 rounded-sm bg-brand-accent p-4 text-brand first:rounded-l-xl last:rounded-r-xl @lg/page:min-h-44 @lg/page:p-5";
+
 export function OverviewStats({ userCount, activeSessionCount, applicationCount }: OverviewStatsProps) {
   const metrics = [
-    { label: "Total users", value: userCount, icon: Users },
-    { label: "Active sessions", value: activeSessionCount, icon: Activity },
-    { label: "Applications", value: applicationCount, icon: ArrowUpRight },
+    { label: "Total users", value: userCount, href: "/admin/users" },
+    { label: "Applications", value: applicationCount, href: "/admin/applications" },
+    { label: "Active sessions", value: activeSessionCount },
   ];
 
   return (
-    <section aria-label="Overview metrics" className="grid gap-3 @xl/admin:grid-cols-3 @xl/admin:gap-4">
-      {metrics.map((metric) => <OverviewMetric key={metric.label} {...metric} />)}
+    <section aria-label="Overview metrics" className="grid grid-cols-3 gap-[3px]">
+      {metrics.map(({ label, value, href }) => {
+        const content = (
+          <>
+            <span className="text-sm leading-snug font-medium @lg/page:text-base">{label}</span>
+            <span className="text-4xl leading-none @lg/page:text-5xl font-semibold tracking-[-0.04em] tabular-nums">
+              <Suspense fallback={(
+                <span className="flex h-[1em] items-center">
+                  <LoadingStatus>{`Loading count of ${label.toLowerCase()}…`}</LoadingStatus>
+                  <Skeleton className="h-9 w-12 bg-brand/20" />
+                </span>
+              )}>
+                <MetricValue value={value} />
+              </Suspense>
+            </span>
+          </>
+        );
+        return href ? (
+          <Link key={label} href={href} className={cn(tileClassName, "focus-ring transition-colors hover:bg-brand-accent-hover")}>
+            {content}
+            <ArrowUpRight className="absolute top-5 right-5 hidden size-5 @lg/page:block" aria-hidden="true" />
+          </Link>
+        ) : <div key={label} className={tileClassName}>{content}</div>;
+      })}
     </section>
-  );
-}
-
-const valueClassName = "wrap-anywhere text-3xl leading-tight font-semibold tracking-tight tabular-nums";
-
-function OverviewMetric({ label, value, icon: Icon }: { label: string; value: Promise<number | null>; icon: LucideIcon }) {
-  return (
-    <Card className="gap-2 py-4">
-      <CardHeader className="flex items-start justify-between gap-2">
-        <CardDescription className="text-sm font-semibold text-foreground">{label}</CardDescription>
-        <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <Suspense fallback={(
-          <div className={cn(valueClassName, "flex min-h-[1.25em] items-center")}>
-            <LoadingStatus>{`Loading count of ${label.toLowerCase()}…`}</LoadingStatus>
-            <Skeleton className="h-6 w-10 rounded-md" />
-          </div>
-        )}>
-          <MetricValue value={value} />
-        </Suspense>
-      </CardContent>
-    </Card>
   );
 }
 
 async function MetricValue({ value }: { value: Promise<number | null> }) {
   const count = await value;
-  return (
-    <>
-      <p className={valueClassName}>{count?.toLocaleString("en-US") ?? "—"}</p>
-      {count === null ? <p className="mt-1 text-sm text-muted-foreground">Unavailable</p> : null}
-    </>
-  );
+  if (count === null) return <span className="text-base font-medium tracking-normal">Unavailable</span>;
+  return count.toLocaleString("en-US");
 }

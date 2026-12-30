@@ -1,44 +1,60 @@
 import type { ReactNode } from "react";
 
-import { AccountSidebar } from "@/components/account-sidebar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { AppHeader } from "@/components/app-header";
+import { PageHeading, PageMain } from "@/components/page-layout";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { hasAdminRole, hasDeveloperRole } from "@/lib/account-policy";
 import type { Session } from "@/lib/auth";
-import { cn } from "@/lib/utils";
 
 const pageTitles = {
-  "/account": "Account settings",
   "/account/sessions": "Sessions",
   "/account/developer": "Developer",
 } as const;
 
 export function AccountDashboard({ page, session, children }: {
-  page: keyof typeof pageTitles;
+  page: "/account" | keyof typeof pageTitles;
   session?: Session;
   children: ReactNode;
 }) {
   const user = session?.user;
+  const showDeveloper = hasDeveloperRole(user?.role) && !session?.session.impersonatedBy;
 
   return (
-    <SidebarProvider>
-      <AccountSidebar
+    <>
+      <AppHeader
+        area="Account"
+        navigation={[
+          { href: "/account", label: "Settings" },
+          { href: "/account/sessions", label: "Sessions" },
+          ...(showDeveloper ? [{ href: "/account/developer", label: "Developer" }] : []),
+        ]}
+        crossLink={hasAdminRole(user?.role) ? { href: "/admin", label: "Admin" } : undefined}
         currentAccount={user ? { id: user.id, name: user.name, email: user.email } : undefined}
-        isAdmin={hasAdminRole(user?.role)}
-        showDeveloper={hasDeveloperRole(user?.role) && !session?.session.impersonatedBy}
-        page={page}
       />
-      <div className="min-h-svh min-w-0 flex-1">
-        <main className={cn(
-          "mx-auto flex w-full flex-col gap-6 px-4 py-6 sm:px-6 md:py-10",
-          page === "/account/sessions" ? "max-w-3xl" : "max-w-6xl",
-        )}>
-          <header className="flex min-h-11 items-center justify-between gap-3">
-            <h1 className="gym-page-title">{pageTitles[page]}</h1>
-            <SidebarTrigger className="size-11 md:hidden" aria-label="Open account navigation" />
-          </header>
-          {children}
-        </main>
-      </div>
-    </SidebarProvider>
+      <PageMain>
+        {page === "/account" ? <AccountHeading user={user} /> : <PageHeading title={pageTitles[page]} />}
+        {children}
+      </PageMain>
+    </>
+  );
+}
+
+function AccountHeading({ user }: { user?: Session["user"] }) {
+  const initials = user?.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+
+  return (
+    <PageHeading
+      title={user ? user.name : <><span className="sr-only">Account settings</span><Skeleton className="my-1 h-9 w-52 rounded-md" /></>}
+      media={user ? (
+        <Avatar aria-hidden="true" className="size-20 sm:size-24">
+          <AvatarFallback className="text-2xl sm:text-3xl">{initials}</AvatarFallback>
+        </Avatar>
+      ) : <Skeleton className="size-20 rounded-full sm:size-24" />}
+    >
+      {user
+        ? <p className="wrap-anywhere text-muted-foreground">{user.email}</p>
+        : <div className="grid h-lh items-center"><Skeleton className="h-4 w-40" /></div>}
+    </PageHeading>
   );
 }

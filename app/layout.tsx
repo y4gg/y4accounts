@@ -1,24 +1,17 @@
+import { InfiniteSans } from "@byinfinite/font/sans";
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
-import { Barlow_Semi_Condensed } from "next/font/google";
 
 import "./globals.css";
 
-const barlowSemiCondensed = Barlow_Semi_Condensed({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-barlow-semi-condensed",
-  fallback: ["sans-serif"],
-});
-
 export const metadata: Metadata = {
   title: "Account",
-  description: "Identity infrastructure for every app you build.",
+  description: "One account for every y4 app.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`antialiased ${barlowSemiCondensed.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={`antialiased ${InfiniteSans.variable} ${GeistMono.variable}`}>
       <body>{children}</body>
     </html>
   );

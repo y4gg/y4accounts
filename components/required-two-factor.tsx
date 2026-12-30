@@ -48,11 +48,13 @@ export function RequiredTwoFactor({ enrolled, verified, hasPassword, oauthSignIn
   return (
     <div className="grid gap-4">
       {verified ? (
-        <Button type="button" className="h-10" disabled={pending} onClick={() => void continueSignIn()}>Continue to your app</Button>
+        <Button type="button" size="lg" disabled={pending} onClick={() => void continueSignIn()}>Continue to your app</Button>
       ) : enrolled ? (
         <AuthForm mode="login" providers={[]} initialError="" requiredTwoFactor oauthSignIn={oauthSignIn} />
       ) : (
-        <TwoFactorSettings enabled={false} required hasPassword={hasPassword} onEnrollmentComplete={(data) => finishRequiredTwoFactor(oauthSignIn, data)} />
+        <div className="rounded-md bg-tonal-subtle px-5 py-2">
+          <TwoFactorSettings enabled={false} required hasPassword={hasPassword} onEnrollmentComplete={(data) => finishRequiredTwoFactor(oauthSignIn, data)} />
+        </div>
       )}
       {error ? <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert> : null}
       <Button type="button" variant="link" className="h-auto justify-self-start p-0" disabled={pending} onClick={() => void signOut()}>Sign out</Button>
