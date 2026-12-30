@@ -7,6 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 
+export const overviewApplicationLimit = 4;
+
+const skeletonNameWidths = ["w-28", "w-36", "w-24", "w-32"];
+
 export const applicationMetadataClassName = "mt-4 grid grid-cols-1 gap-x-8 gap-y-3 wrap-anywhere text-sm sm:ps-16 @md/applications:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]";
 
 export function ApplicationsList({ compact, developerAction, children }: {
@@ -27,6 +31,7 @@ export function ApplicationsList({ compact, developerAction, children }: {
 }
 
 export function ApplicationsSkeleton({ compact, developer }: { compact?: boolean; developer?: boolean }) {
+  const rowCount = compact ? overviewApplicationLimit : 2;
   const actionSkeleton = <Skeleton className="h-11 w-44 rounded-full" />;
 
   return (
@@ -35,12 +40,12 @@ export function ApplicationsSkeleton({ compact, developer }: { compact?: boolean
       <ApplicationsList compact={compact} developerAction={developer ? actionSkeleton : undefined}>
         <LoadingStatus>{developer ? "Loading clients…" : "Loading applications…"}</LoadingStatus>
         <ul aria-hidden="true" className="segments">
-          {["w-28", "w-36"].map((width) => (
-            <li key={width}>
+          {Array.from({ length: rowCount }, (_, index) => (
+            <li key={index}>
               <div className="flex items-center gap-4">
                 <Skeleton className="size-12 rounded-md" />
                 <div className="min-w-0 flex-1">
-                  <span className="grid h-lh items-center"><Skeleton className={`h-4 ${width}`} /></span>
+                  <span className="grid h-lh items-center"><Skeleton className={`h-4 ${skeletonNameWidths[index % skeletonNameWidths.length]}`} /></span>
                   <span className="grid h-lh items-center text-sm"><Skeleton className="h-3 w-56" /></span>
                 </div>
                 {!developer ? (

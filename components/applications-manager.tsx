@@ -9,7 +9,7 @@ import { registerClientAction, rotateClientSecretAction } from "@/app/account/de
 import { createApplicationAction, deleteApplicationAction, rotateApplicationSecretAction } from "@/app/admin/actions";
 import { ApplicationFormFields } from "@/components/application-form-fields";
 import { PageHeading } from "@/components/page-layout";
-import { applicationMetadataClassName, ApplicationsList } from "@/components/applications-list";
+import { applicationMetadataClassName, ApplicationsList, overviewApplicationLimit } from "@/components/applications-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -86,7 +86,7 @@ export function ApplicationsManager({ applications, compact = false, developer =
   const [rowDialog, setRowDialog] = useState<{ mode: "rotate"; app: ApplicationSummary } | null>(null);
   const [credentials, setCredentials] = useState<{ clientId: string; clientSecret: string } | null>(null);
   const rowDialogTrigger = useRef<HTMLButtonElement | null>(null);
-  const visibleApplications = applications && compact ? applications.slice(0, 4) : applications;
+  const visibleApplications = applications && compact ? applications.slice(0, overviewApplicationLimit) : applications;
   const ApplicationName = compact || developer ? "h3" : "h2";
   const createAction = developer ? registerClientAction : createApplicationAction;
   const rotating = rowDialog?.mode === "rotate" ? rowDialog.app : null;
