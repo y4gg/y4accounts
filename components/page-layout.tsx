@@ -32,7 +32,7 @@ export function PageHeading({ title, back, action, media, children }: {
       <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
         {media}
         <div className={cn("grid min-w-0 gap-1.5", action ? "grow basis-60" : "flex-1")}>
-          <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.035em] wrap-anywhere sm:text-5xl">{title}</h1>
+          <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.02em] wrap-anywhere sm:text-5xl">{title}</h1>
           {children}
         </div>
         {action}

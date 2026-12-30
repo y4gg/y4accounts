@@ -26,7 +26,7 @@ export function AuthShell({ title, description, back, children, footer, after }:
       <main className="grid w-full flex-1 content-start gap-7 rounded-t-2xl bg-card px-5 pt-8 pb-10 sm:max-w-md sm:flex-none sm:rounded-2xl sm:p-9">
         <header className="grid gap-2">
           {back}
-          <h1 className="text-3xl leading-[1.1] font-semibold tracking-[-0.03em] wrap-anywhere sm:text-4xl">{title}</h1>
+          <h1 className="text-3xl leading-[1.1] font-semibold tracking-[-0.015em] wrap-anywhere sm:text-[2.125rem]">{title}</h1>
           {description ? <p className="leading-relaxed wrap-anywhere text-muted-foreground">{description}</p> : null}
         </header>
         {children ? <div className="min-w-0">{children}</div> : null}

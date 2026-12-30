@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 
 @theme inline {
-  --font-sans: var(--font-host-grotesk);
+  --font-sans: var(--font-infinite-sans);
   --font-mono: var(--font-geist-mono);
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;

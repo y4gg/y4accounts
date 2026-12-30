@@ -1,14 +1,8 @@
+import { InfiniteSans } from "@byinfinite/font/sans";
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
-import { Host_Grotesk } from "next/font/google";
 
 import "./globals.css";
-
-const hostGrotesk = Host_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-host-grotesk",
-  fallback: ["sans-serif"],
-});
 
 export const metadata: Metadata = {
   title: "Account",
@@ -17,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`antialiased ${hostGrotesk.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={`antialiased ${InfiniteSans.variable} ${GeistMono.variable}`}>
       <body>{children}</body>
     </html>
   );

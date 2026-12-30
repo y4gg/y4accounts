@@ -14,7 +14,7 @@ function SectionHeader({ title, description, action }: {
   return (
     <div data-slot="section-header" className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
       <div className="min-w-0 wrap-anywhere">
-        <h2 className="text-xl leading-tight font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-xl leading-tight font-semibold tracking-[-0.01em]">{title}</h2>
         {description ? <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{description}</p> : null}
       </div>
       {action}
