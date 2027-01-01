@@ -124,11 +124,10 @@ export const auth = betterAuth({
       if (!resetUrl.searchParams.get("callbackURL")) resetUrl.searchParams.set("callbackURL", "/reset-password");
       await sendAccountEmail(user.email, {
         subject: "Reset your Y4 Accounts password",
-        paragraphs: [
-          "Use this link within 30 minutes to choose a new password.",
-          "You can ignore this message if you didn’t request a reset.",
-        ],
+        title: "Reset your password",
+        paragraphs: ["Use this link within 30 minutes to choose a new password."],
         action: { label: "Reset password", url: resetUrl.href },
+        note: "You can ignore this message if you didn’t request a reset.",
       });
     },
     async onPasswordReset({ user }) {
@@ -142,12 +141,13 @@ export const auth = betterAuth({
         }
         await sendAccountEmail(user.email, {
           subject: "Your Y4 Accounts password was reset",
+          title: "Your password was reset",
           paragraphs: [
-            "Your password was reset and your previous Y4 Accounts sessions were signed out.",
+            "Your previous Y4 Accounts sessions were signed out.",
             ...(verificationUrl ? ["Use the link below to verify this email address for your Y4 account."] : []),
-            "If you didn’t make this change, reset your password again and review your account security.",
           ],
           action: verificationUrl ? { label: "Verify email address", url: verificationUrl.href } : undefined,
+          note: "If you didn’t make this change, reset your password again and review your account security.",
         });
       } catch (error) {
         console.error("[Y4 Accounts] Password reset notification failed.", error);

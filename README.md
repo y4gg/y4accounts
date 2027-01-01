@@ -27,6 +27,8 @@ bun run db:migrate
 
 Set `RESEND_API_KEY` to a Resend sending API key and `RESEND_FROM_EMAIL` to a sender on a domain verified in Resend, such as `Y4 Accounts <accounts@example.com>`. Disable click tracking on the sender domain so sign-in and reset links go directly to Y4 Accounts. Local development with an empty API key prints emails to the development console.
 
+[`lib/email-template.ts`](lib/email-template.ts) lays out every email like the sign-in pages. Emails load their logo and font from `/email/` on the `BETTER_AUTH_URL` origin, so keep the files in `public/email` at the same paths for messages that were already delivered.
+
 Existing accounts can sign in with a six-digit email code or a one-time email link. Both expire after five minutes and require an authenticator or recovery code when two-factor authentication is enabled. Users who registered with a password can verify their address from the sign-up email or Account settings. Better Auth revokes credentials and sessions associated with an unverified account when its mailbox owner first signs in by email. Verify your address from Account settings first to keep your existing sign-in methods.
 
 Password reset links expire after 30 minutes. Successful resets sign out the account’s existing Y4 Accounts sessions. Y4 Accounts also emails users when an administrator requires two-factor authentication, bans their account, or lifts an active ban.
