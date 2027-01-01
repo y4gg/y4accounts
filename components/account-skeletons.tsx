@@ -15,9 +15,6 @@ export function ProfileSettingsSkeleton() {
         <FieldRow title="Username" detail={usernameHelp}>
           <Skeleton className="h-12 w-full rounded-md" />
         </FieldRow>
-        <div className="flex justify-end">
-          <Skeleton className="h-11 w-36 rounded-full" />
-        </div>
       </div>
     </Section>
   );

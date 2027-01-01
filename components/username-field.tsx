@@ -2,38 +2,31 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usernameHelp, usernamePattern } from "@/lib/usernames";
 
-type UsernameInputProps = {
-  id: string;
-  defaultValue?: string;
-  disabled?: boolean;
-  autoComplete?: string;
+export const usernameInputProps = {
+  autoCapitalize: "none",
+  spellCheck: false,
+  maxLength: 30,
+  pattern: usernamePattern,
 };
 
-/** The input alone. Its description needs the id `${id}-help`. */
-export function UsernameInput({ id, defaultValue, disabled, autoComplete = "username" }: UsernameInputProps) {
-  return (
-    <Input
-      id={id}
-      name="username"
-      autoComplete={autoComplete}
-      autoCapitalize="none"
-      spellCheck={false}
-      defaultValue={defaultValue}
-      maxLength={30}
-      pattern={usernamePattern}
-      aria-describedby={`${id}-help`}
-      disabled={disabled}
-      required
-    />
-  );
-}
-
-export function UsernameField(props: UsernameInputProps) {
+export function UsernameField({ id, defaultValue, autoComplete = "username" }: {
+  id: string;
+  defaultValue?: string;
+  autoComplete?: string;
+}) {
   return (
     <div className="grid gap-2">
-      <Label htmlFor={props.id}>Username</Label>
-      <UsernameInput {...props} />
-      <p id={`${props.id}-help`} className="text-sm text-muted-foreground">{usernameHelp}</p>
+      <Label htmlFor={id}>Username</Label>
+      <Input
+        {...usernameInputProps}
+        id={id}
+        name="username"
+        autoComplete={autoComplete}
+        defaultValue={defaultValue}
+        aria-describedby={`${id}-help`}
+        required
+      />
+      <p id={`${id}-help`} className="text-sm text-muted-foreground">{usernameHelp}</p>
     </div>
   );
 }

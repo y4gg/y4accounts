@@ -14,8 +14,9 @@ import { getCurrentSession } from "@/lib/session";
 import { parseUsername, usernameLockedMessage, usernameTaken } from "@/lib/usernames";
 
 export async function updateProfileAction(formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name || name.length > 200) return { ok: false, error: "Enter a name up to 200 characters." };
+  // Each field saves by itself, so a missing one stays unchanged.
+  const name = formData.has("name") ? String(formData.get("name")).trim() : undefined;
+  if (name !== undefined && (!name || name.length > 200)) return { ok: false, error: "Enter a name up to 200 characters." };
   const { username, error } = parseUsername(formData.get("username"));
   if (error) return { ok: false, error };
 
@@ -44,7 +45,7 @@ export async function updateProfileAction(formData: FormData) {
     throw error;
   }
   revalidatePath("/account");
-  return { ok: true, name };
+  return { ok: true, name, username };
 }
 
 export async function setPasswordAction(newPassword: string) {
