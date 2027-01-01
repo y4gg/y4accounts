@@ -101,6 +101,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           if (newlyRequired) {
             notice = {
               subject: "Two-factor authentication is required on Y4 Accounts",
+              title: "Two-factor authentication is required",
               paragraphs: [
                 "An administrator now requires two-factor authentication for your account. Your previous sessions were signed out.",
                 target.twoFactorEnabled
@@ -120,11 +121,12 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           revokeSessions = true;
           notice = {
             subject: "Your Y4 Accounts account was banned",
+            title: "Your account was banned",
             paragraphs: [
               changes.banExpires ? `You can sign in again after ${changes.banExpires.toUTCString()}.` : "An administrator permanently banned your account from signing in.",
               ...(banReason ? [`Reason: ${banReason}`] : []),
-              "Contact your Y4 Accounts administrator if you believe this was a mistake.",
             ],
+            note: "Contact your Y4 Accounts administrator if you believe this was a mistake.",
           };
           break;
         case "unban":
@@ -134,6 +136,7 @@ export async function manageUserAction(id: string, operation: UserOperation, for
           if (isAccountBanned(target)) {
             notice = {
               subject: "Your Y4 Accounts ban was lifted",
+              title: "Your ban was lifted",
               paragraphs: ["An administrator restored sign-in access to your account."],
               action: { label: "Sign in to Y4 Accounts", url: new URL("/login", auth.options.baseURL).href },
             };

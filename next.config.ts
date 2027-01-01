@@ -51,7 +51,11 @@ export default function config(phase: string): NextConfig {
   return {
     ...nextConfig,
     async headers() {
-      return [{ source: "/(.*)", headers }];
+      return [
+        { source: "/(.*)", headers },
+        // Mail apps load the email font from their own origin.
+        { source: "/email/:path*", headers: [{ key: "Access-Control-Allow-Origin", value: "*" }] },
+      ];
     },
   };
 }

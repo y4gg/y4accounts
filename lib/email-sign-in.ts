@@ -19,10 +19,10 @@ export function emailSignInCode() {
       if (type !== "sign-in") return;
       await sendAccountEmail(email, {
         subject: "Your Y4 Accounts sign-in code",
-        paragraphs: [
-          `Enter this code to sign in: ${otp}`,
-          `The code expires in ${expiryMinutes} minutes. You can ignore this message if you didn’t request it.`,
-        ],
+        title: "Your sign-in code",
+        paragraphs: [`Enter this code to sign in. It expires in ${expiryMinutes} minutes.`],
+        code: otp,
+        note: "You can ignore this message if you didn’t request it.",
       });
     },
   });
@@ -46,11 +46,10 @@ export function emailSignInLink(issuer: string) {
 
       await ctx.context.runInBackgroundOrAwait(sendAccountEmail(account.user.email, {
         subject: "Your Y4 Accounts sign-in link",
-        paragraphs: [
-          "Open this link to confirm your sign-in.",
-          `The link expires in ${expiryMinutes} minutes. You can ignore this message if you didn’t request it.`,
-        ],
+        title: "Your sign-in link",
+        paragraphs: [`Open this link to confirm your sign-in. It expires in ${expiryMinutes} minutes.`],
         action: { label: "Open sign-in link", url: url.href },
+        note: "You can ignore this message if you didn’t request it.",
       }));
     },
   });

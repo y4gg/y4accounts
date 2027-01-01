@@ -17,6 +17,7 @@ RUN bun install --frozen-lockfile --production
 RUN find node_modules -type d \( -name esbuild -o -name '@esbuild-kit' -o -name drizzle-kit -o -name tsx \) -prune -exec rm -rf {} +
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/scripts ./scripts
+COPY --from=build /app/public ./public
 COPY --from=build /app/assets/oauth/LICENSE /app/assets/oauth/NOTICE ./licenses/dashboard-icons/
 COPY --from=build --chown=bun:bun /app/.next ./.next
 USER bun
