@@ -38,4 +38,9 @@ function SettingRow({ title, detail, children, className, ...props }: Omit<React
   )
 }
 
-export { Section, SectionHeader, SettingRow }
+/** A `SettingRow` whose control is a text field. The field goes below its label when the page is narrow. */
+function FieldRow({ className, ...props }: React.ComponentProps<typeof SettingRow>) {
+  return <SettingRow className={cn("grid grid-cols-[minmax(0,1fr)] @xl/page:grid-cols-[minmax(0,1fr)_20rem]", className)} {...props} />
+}
+
+export { FieldRow, Section, SectionHeader, SettingRow }

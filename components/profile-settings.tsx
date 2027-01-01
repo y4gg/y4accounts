@@ -6,12 +6,12 @@ import { CircleAlert, CircleCheck } from "lucide-react";
 import { updateProfileAction } from "@/app/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Section, SectionHeader, SettingRow } from "@/components/ui/section";
+import { FieldRow, Section, SectionHeader, SettingRow } from "@/components/ui/section";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UsernameField } from "@/components/username-field";
+import { UsernameInput } from "@/components/username-field";
 import { authClient } from "@/lib/auth-client";
-import { usernameLockedMessage } from "@/lib/usernames";
+import { usernameHelp, usernameLockedMessage } from "@/lib/usernames";
 
 export function ProfileSettings({ initialName, initialUsername, initialEmail, emailVerified, profileLocked, usernameLocked }: {
   initialName: string;
@@ -56,7 +56,7 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
   return (
     <Section>
       <SectionHeader title="Profile" description={profileLocked ? "An administrator has locked profile editing for your account." : undefined} />
-      <div className="segments">
+      <form className="segments" onSubmit={handleSubmit}>
         {!emailVerified ? (
           <SettingRow title="Verify your email" detail={`We’ll send a link to ${initialEmail}.`}>
             <Button type="button" variant="secondary" disabled={verificationPending} onClick={verifyEmail}>
@@ -64,33 +64,36 @@ export function ProfileSettings({ initialName, initialUsername, initialEmail, em
             </Button>
           </SettingRow>
         ) : null}
-        <form className="grid gap-5 py-5!" onSubmit={handleSubmit}>
-          <div className="grid items-start gap-5 @xl/page:grid-cols-2 @xl/page:gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="profile-name">Full name</Label>
-              <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
-            </div>
-            <UsernameField
-              id="profile-username"
-              key={initialUsername}
-              defaultValue={initialUsername}
-              disabled={profileLocked || usernameLocked}
-              description={usernameLocked ? usernameLockedMessage : undefined}
-            />
+        <FieldRow title={<Label htmlFor="profile-name" className="text-base">Full name</Label>}>
+          <Input id="profile-name" name="name" autoComplete="name" defaultValue={initialName} maxLength={200} required disabled={profileLocked} />
+        </FieldRow>
+        <FieldRow
+          title={<Label htmlFor="profile-username" className="text-base">Username</Label>}
+          detail={<p id="profile-username-help">{usernameLocked ? usernameLockedMessage : usernameHelp}</p>}
+        >
+          <UsernameInput
+            id="profile-username"
+            key={initialUsername}
+            defaultValue={initialUsername}
+            disabled={profileLocked || usernameLocked}
+          />
+        </FieldRow>
+        {feedback || !profileLocked ? (
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {feedback ? (
+              <Alert className="w-auto grow basis-60" role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
+                {feedback.ok ? <CircleCheck /> : <CircleAlert />}
+                <AlertDescription>{feedback.message}</AlertDescription>
+              </Alert>
+            ) : null}
+            {!profileLocked ? (
+              <Button type="submit" disabled={isPending}>
+                {isPending ? "Saving…" : "Save changes"}
+              </Button>
+            ) : null}
           </div>
-          {feedback ? (
-            <Alert role={feedback.ok ? "status" : "alert"} variant={feedback.ok ? "default" : "destructive"}>
-              {feedback.ok ? <CircleCheck /> : <CircleAlert />}
-              <AlertDescription>{feedback.message}</AlertDescription>
-            </Alert>
-          ) : null}
-          {!profileLocked ? (
-            <Button className="justify-self-start" type="submit" disabled={isPending}>
-              {isPending ? "Saving…" : "Save changes"}
-            </Button>
-          ) : null}
-        </form>
-      </div>
+        ) : null}
+      </form>
     </Section>
   );
 }
