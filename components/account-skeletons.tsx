@@ -1,5 +1,5 @@
 import { SessionManagementLayout, SessionRowLayout } from "@/components/account-session-layout";
-import { Section, SectionHeader, SettingRow } from "@/components/ui/section";
+import { FieldRow, Section, SectionHeader, SettingRow } from "@/components/ui/section";
 import { LoadingStatus, Skeleton } from "@/components/ui/skeleton";
 import type { SocialProvider } from "@/lib/social-auth";
 import { usernameHelp } from "@/lib/usernames";
@@ -9,20 +9,12 @@ export function ProfileSettingsSkeleton() {
     <Section>
       <SectionHeader title="Profile" />
       <div aria-hidden="true" className="segments">
-        <div className="grid gap-5 py-5!">
-          <div className="grid items-start gap-5 @xl/page:grid-cols-2 @xl/page:gap-4">
-            <div className="grid gap-2">
-              <p className="text-sm leading-snug font-medium">Full name</p>
-              <Skeleton className="h-12 w-full rounded-md" />
-            </div>
-            <div className="grid gap-2">
-              <p className="text-sm leading-snug font-medium">Username</p>
-              <Skeleton className="h-12 w-full rounded-md" />
-              <p className="text-sm text-muted-foreground">{usernameHelp}</p>
-            </div>
-          </div>
-          <Skeleton className="h-11 w-36 rounded-full" />
-        </div>
+        <FieldRow title="Full name">
+          <Skeleton className="h-12 w-full rounded-md" />
+        </FieldRow>
+        <FieldRow title="Username" detail={usernameHelp}>
+          <Skeleton className="h-12 w-full rounded-md" />
+        </FieldRow>
       </div>
     </Section>
   );
